@@ -471,7 +471,12 @@ case "vendor_flagged_for_review":
           (n.snippet ? `: <span class="snippet">${esc(n.snippet)}</span>` : "."),
     url: "vendor-portal.html"
   };
-                        
+     case "letter_report_threshold":
+  return {
+    icon: "🚩",
+    text: `<strong>${esc(actor)}</strong> flagged a letter <span class="snippet">"${esc(n.snippet || '')}"</span> — 3+ reports, needs review`,
+    url: "#"    // update once you have an admin moderation page
+  };                   
                     default:
                         return { icon: "🔔", text: "New activity", url: "#" };
                 }

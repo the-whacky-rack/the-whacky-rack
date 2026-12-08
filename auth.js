@@ -358,7 +358,12 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
           text: `Your gift to <strong>${esc(actor)}</strong> was delivered.`,
           url: n.target_id ? `letters-gift-awb.html?id=${n.target_id}` : "#"
         };
-
+            case "letter_report_threshold":
+            return {
+            icon: "🚩",
+            text: `<strong>${esc(actor)}</strong> flagged a letter <span class="snippet">"${esc(n.snippet || '')}"</span> — 3+ reports, needs review`,
+            url: "#"    // update once you have an admin moderation page
+            };
 
             default:
             return { icon: "🔔", text: "New activity", url: "#" };

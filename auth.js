@@ -317,6 +317,19 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
             url: "vendor-portal.html"
             };
+            case "vendor_needs_review":
+            return {
+            icon: "📋",
+            text: `<strong>${esc(actor)}</strong> — ${esc(n.snippet || "requested business info changes")}`,
+            url: "#"
+            };
+            case "vendor_flagged_for_review":
+            return {
+            icon: "📝",
+            text: `Your business info change was sent for admin review` +
+            (n.snippet ? `: <span class="snippet">${esc(n.snippet)}</span>` : "."),
+            url: "vendor-portal.html"
+            };
       /* ---------- Gift Courier ---------- */
       case "gift_awb_to_you":
         return {

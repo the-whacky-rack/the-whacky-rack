@@ -428,7 +428,48 @@
                             text: `Your gift to <strong>${esc(actor)}</strong> was delivered.`,
                             url: n.target_id ? `letters-gift-awb.html?id=${n.target_id}` : "#"
                         };
-
+case "vendor_approved":
+  return {
+    icon: "🎉",
+    text: `Your vendor application was <strong>approved</strong>! Welcome to the Side Rack.`,
+    url: "vendor-portal.html"
+  };
+case "vendor_rejected":
+  return {
+    icon: "❌",
+    text: `Your vendor application was rejected. ${n.snippet ? `<span class="snippet">"${esc(n.snippet)}"</span>` : ""}`,
+    url: "vendor-apply.html"
+  };
+case "vendor_suspended":
+  return {
+    icon: "⚠️",
+    text: `Your vendor account was suspended. ${n.snippet ? `<span class="snippet">"${esc(n.snippet)}"</span>` : ""}`,
+    url: "vendor-portal.html"
+  };
+case "vendor_product_approved":
+  return {
+    icon: "✅",
+    text: `Your product <strong>${esc(n.snippet || "Product")}</strong> was approved and is now live!`,
+    url: "vendor-portal.html"
+  };
+case "vendor_product_rejected":
+  return {
+    icon: "🚫",
+    text: `Your product was rejected: <span class="snippet">${esc(n.snippet || "")}</span>`,
+    url: "vendor-portal.html"
+  };
+case "vendor_needs_review":
+  return {
+    icon: "📋",
+    text: `<strong>${esc(actor)}</strong> — ${esc(n.snippet || "requested business info changes")}`,
+    url: "#"        // ⚠️ update to your admin page URL once we know it
+  };
+case "vendor_flagged_for_review":
+  return {
+    icon: "📝",
+    text: `Your business info change was sent for admin review.`,
+    url: "vendor-portal.html"
+  };
                         
                     default:
                         return { icon: "🔔", text: "New activity", url: "#" };

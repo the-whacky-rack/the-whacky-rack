@@ -1690,7 +1690,19 @@
       </div>
     `).join("");
 
-                return filtersHtml + `<div class="card">${rows}</div>`;
+                return filtersHtml + `<div class="card">${rows}</div>` + `
+    <div class="card" style="border-color: #fecaca; margin-top: 30px;">
+      <div style="padding: 22px 24px;">
+        <h3 style="margin:0 0 6px; font-size:16px; font-weight:900; color:#dc2626;">Danger Zone</h3>
+        <p style="margin:0 0 16px; color:#666; font-size:13px; line-height:1.6;">
+          This will permanently delete all NPC personas and every piece of content they have ever posted or queued. Real users and shop products will not be affected.
+        </p>
+        <button class="rep-btn reject" id="npc-purge-btn" type="button" style="padding: 10px 20px;">
+          🗑️ Purge All NPCs & Content
+        </button>
+      </div>
+    </div>
+  `;
             }
 
             /* ---------- Queue content sub-tab ---------- */
@@ -3088,6 +3100,35 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                     render();
                     return;
                 }
+        if (e.target.id === "npc-queue-open-btn") { openNpcQueueContentModal();   return; }
+        if (e.target.id === "npc-queue-refresh")  { await Promise.all([loadNpcQueue(), loadNpcStats()]); render(); return; }
+
+     
+        if (e.target.id === "npc-purge-btn") {
+          const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
+          if (confirmText !== "PURGE") {
+            if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
+            return;
+          }
+          
+          e.target.disabled = true;
+          e.target.textContent = "Purging...";
+          
+          try {
+            const { error } = await sb.rpc("admin_purge_all_npcs");
+            if (error) throw error;
+            toast("All NPCs and content purged successfully.", "ok");
+            await loadAllNpc();
+            render();
+          } catch (err) {
+            console.error(err);
+            toast(err.message || "Purge failed.", "err");
+            e.target.disabled = false;
+            e.target.textContent = "🗑️ Purge All NPCs & Content";
+          }
+          return;
+        }
+  
 
                 const vf = e.target.closest("[data-vendor-filter]");
                 if (vf) {

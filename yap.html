@@ -1784,6 +1784,7 @@
                     return;
                 }
 
+                // Product mode (either no filter, or filterTarget.type === "product")
                 els.modalProduct.innerHTML = `<option value="">Loading products…</option>`;
                 els.modalProduct.disabled = true;
                 els.modalSubmit.disabled = true;
@@ -1800,18 +1801,21 @@
 
                 const products = await loadProductsForModal();
 
-                if (filterProductId) {
-                    els.modalProduct.innerHTML = `<option value="${filterProductId}" selected>${esc(filterProduct?.name || "Product #" + filterProductId)}</option>`;
+                if (filterTarget && filterTarget.type === "product") {
+                    const pid = parseInt(filterTarget.id, 10);
+                    const pname = (filterTargetContext && filterTargetContext.title) || ("Product #" + pid);
+                    els.modalProduct.innerHTML = `<option value="${pid}" selected>${esc(pname)}</option>`;
                     els.modalProduct.disabled = true;
+                    renderProductPreview(pid);
                 } else {
                     els.modalProduct.disabled = false;
                     els.modalProduct.innerHTML = `<option value="">— Choose a product —</option>` +
                         products.map(p =>
                             `<option value="${p.id}">${esc(p.name)} — ${esc(p.category)}</option>`
                         ).join("");
+                    els.modalPreview.innerHTML = "";
                 }
 
-                renderProductPreview(filterProductId);
                 validateModal();
             }
 
@@ -1889,7 +1893,16 @@
                 const y = yaps.find(x => x.id === yapId);
                 if (!y) return;
 
-                els.modalProduct.innerHTML = `<option value="${y.product_id}" selected>${esc(y.product?.name || "Product #" + y.product_id)}</option>`;
+                if (y.product_id) {
+                    els.modalProduct.innerHTML = `<option value="${y.product_id}" selected>${esc(y.product?.name || "Product #" + y.product_id)}</option>`;
+                    renderProductPreview(y.product_id);
+                } else {
+                    const typeLabel = y.target_type ?
+                        y.target_type.charAt(0).toUpperCase() + y.target_type.slice(1) + " story" :
+                        "Story";
+                    els.modalProduct.innerHTML = `<option value="" selected>${esc(typeLabel)}</option>`;
+                    els.modalPreview.innerHTML = "";
+                }
                 els.modalProduct.disabled = true;
                 els.modalTitle.value = y.title;
                 els.modalBody.value = y.body;
@@ -1898,7 +1911,6 @@
                 els.modalSubmit.textContent = "Save changes";
                 els.modalSubmit.disabled = false;
                 els.modalStatus.className = "status";
-                renderProductPreview(y.product_id);
 
                 els.modal.classList.add("open");
                 els.modal.setAttribute("aria-hidden", "false");

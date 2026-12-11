@@ -1607,8 +1607,8 @@
                     if (!el) return;
                     if (npcSubTab === "personas") el.innerHTML = renderNpcPersonas();
                     else if (npcSubTab === "queue-content") el.innerHTML = renderNpcQueueContent();
-                    else el.innerHTML = renderNpcQueueStatus();
                     else if (npcSubTab === "ai-prompts") el.innerHTML = renderNpcAiPrompts();
+                    else el.innerHTML = renderNpcQueueStatus();
                 }
 
                 /* ---------- Personas sub-tab ---------- */
@@ -3748,8 +3748,8 @@ ${csvRows}`;
                     root.innerHTML = ` < div class = "err-card" >
                             <
                             h2 > Sign in required < /h2> <
-                                p > You must be signed in as an admin to view this page. < /p> <
-                                p > < a href = "login.html" > Sign in → < /a></p >
+                            p > You must be signed in as an admin to view this page. < /p> <
+                            p > < a href = "login.html" > Sign in → < /a></p >
                                 <
                                 /div>`;
                             return;

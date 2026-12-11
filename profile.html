@@ -915,7 +915,7 @@
                     data,
                     error
                 } = await sb.from("profiles")
-                    .select("id, username, rank, bio, country, gender, age, avatar_url, created_at, passport_number")
+                    .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number")
                     .eq("id", id)
                     .maybeSingle();
                 if (error) throw error;
@@ -1045,9 +1045,14 @@
       <section class="hero">
         <div class="hero-avatar">${esc(profile.avatar_url || "🧙")}</div>
         <div class="hero-info">
-                    <h1 class="hero-name">
-            ${esc(profile.username)}
-            <span class="rank-badge">#${profile.rank}</span>
+                       <h1 class="hero-name" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+       ${profile.first_name ? `<strong>${esc(profile.first_name)} ${esc(profile.last_name || "")}</strong>` : esc(profile.username)}
+       <span class="rank-badge">#${profile.rank}</span>
+       ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
+     </div>
+     ${profile.first_name ? `<span style="font-size: 14px; color: #777; font-family: inherit;">@${esc(profile.username)}</span>` : ""}
+   </h1>
             ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
           </h1>
           <p class="hero-meta">

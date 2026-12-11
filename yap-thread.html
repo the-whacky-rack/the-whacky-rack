@@ -1126,7 +1126,8 @@
                     error
                 } = await sb.from("yaps")
                     .select(`
-                        id, product_id, title, body, upvotes, downvotes, net_votes,
+                        id, product_id, target_type, target_id,
+                        title, body, upvotes, downvotes, net_votes,
                         comment_count, is_deleted, edited_at, created_at,
                         author:profiles!yaps_author_id_fkey(id, username),
                         product:products!yaps_product_id_fkey(id, name, image, category, vendor_id)
@@ -1139,6 +1140,20 @@
                     return;
                 }
                 yap = data;
+
+                // For non-product targets, fetch context via RPC
+                if (yap.target_type && yap.target_type !== "product") {
+                    const {
+                        data: ctx,
+                        error: ctxErr
+                    } = await sb.rpc("get_yap_target_context", {
+                        p_target_type: yap.target_type,
+                        p_target_id: yap.target_id
+                    });
+                    if (!ctxErr && ctx && ctx[0] && ctx[0].found) {
+                        yap.target_context = ctx[0];
+                    }
+                }
 
                 if (session) {
                     const {
@@ -1160,7 +1175,6 @@
                     isBookmarked = !!bm;
                 }
             }
-
             async function loadComments() {
                 const {
                     data,
@@ -1273,6 +1287,38 @@
                 const netClass = net > 0 ? "positive" : net < 0 ? "negative" : "";
                 const isAuthor = me && author.id === me.id;
 
+                // Build polymorphic target chip
+                let targetChipHtml = "";
+                if (product.id) {
+                    targetChipHtml = `
+                        <a class="yap-product-chip" href="yap.html?type=product&id=${esc(product.id)}">
+                            <img src="${esc(product.image || "")}" alt="">
+                            <span>
+                                <span class="cat">${esc(product.category || "")}</span>
+                                <span class="name">${esc(product.name || "")}</span>
+                            </span>
+                        </a>
+                    `;
+                } else if (yap.target_context) {
+                    const ctx = yap.target_context;
+                    const typeLabel = yap.target_type === "world" ? "World" :
+                        yap.target_type === "history" ? "History" :
+                        yap.target_type === "blog" ? "Blog" :
+                        "Story";
+                    const imageHtml = ctx.image ?
+                        `<img src="${esc(ctx.image)}" alt="">` :
+                        `<div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:20px;background:#f1eee8;border-radius:50%">${esc(ctx.subtitle && ctx.subtitle.length <= 2 ? ctx.subtitle : "📖")}</div>`;
+                    targetChipHtml = `
+                        <a class="yap-product-chip" href="yap.html?type=${esc(yap.target_type)}&id=${esc(yap.target_id)}">
+                            ${imageHtml}
+                            <span>
+                                <span class="cat">${esc(typeLabel)}${ctx.subtitle ? ` · ${esc(ctx.subtitle)}` : ""}</span>
+                                <span class="name">${esc(ctx.title || "")}</span>
+                            </span>
+                        </a>
+                    `;
+                }
+
                 card.innerHTML = `
                     <div class="yap-votes">
                         <button class="vote-btn up${myYapVote === 1 ? " active" : ""}"
@@ -1286,15 +1332,7 @@
 
                     <div class="yap-body-col">
                         <h1 class="yap-title">${esc(yap.title)}</h1>
-                        ${product.id ? `
-                            <a class="yap-product-chip" href="yap.html?product=${esc(product.id)}">
-                                <img src="${esc(product.image || "")}" alt="">
-                                <span>
-                                    <span class="cat">${esc(product.category || "")}</span>
-                                    <span class="name">${esc(product.name || "")}</span>
-                                </span>
-                            </a>
-                        ` : ""}
+                                               ${targetChipHtml}
                         <div class="yap-full-body" id="yap-full-body">${esc(yap.body)}</div>
 
                         <div class="edit-panel" id="edit-panel">

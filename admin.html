@@ -1168,341 +1168,341 @@
     <script src="auth.js"></script>
     <script>
         (function() {
-            const sb = window.wr.sb;
-            const root = document.getElementById("root");
-            const toastBox = document.getElementById("toast-container");
-            const vendorModal = document.getElementById("vendor-modal");
-            const vendorModalBody = document.getElementById("vendor-modal-body");
-            const shopProductModal = document.getElementById("shop-product-modal");
-            const shopProductModalBody = document.getElementById("shop-product-modal-body");
-            const bulkImportModal = document.getElementById("bulk-import-modal");
-            const bulkImportModalBody = document.getElementById("bulk-import-modal-body");
-            const giftModal = document.getElementById("gift-modal");
-            const giftModalBody = document.getElementById("gift-modal-body");
+                const sb = window.wr.sb;
+                const root = document.getElementById("root");
+                const toastBox = document.getElementById("toast-container");
+                const vendorModal = document.getElementById("vendor-modal");
+                const vendorModalBody = document.getElementById("vendor-modal-body");
+                const shopProductModal = document.getElementById("shop-product-modal");
+                const shopProductModalBody = document.getElementById("shop-product-modal-body");
+                const bulkImportModal = document.getElementById("bulk-import-modal");
+                const bulkImportModalBody = document.getElementById("bulk-import-modal-body");
+                const giftModal = document.getElementById("gift-modal");
+                const giftModalBody = document.getElementById("gift-modal-body");
 
-            let me = null;
-            let tab = "vendors";
-            let reports = [];
-            let logs = [];
-            let vendors = [];
-            let vendorFilter = "pending";
-            let vendorProducts = [];
-            let productFilter = "pending";
-            let categories = [];
-            let shopProducts = [];
-            let shopFilterCountry = "";
-            let shopFilterSearch = "";
-            let countries = [];
-            // NPC state
-            let npcs = [];
-            let npcStats = null;
-            let npcQueue = [];
-            let npcSubTab = "personas"; // personas | queue-content | queue-status
-            let npcFilter = {
-                tier: null,
-                active: null,
-                search: "",
-                status: "pending"
-            };
+                let me = null;
+                let tab = "vendors";
+                let reports = [];
+                let logs = [];
+                let vendors = [];
+                let vendorFilter = "pending";
+                let vendorProducts = [];
+                let productFilter = "pending";
+                let categories = [];
+                let shopProducts = [];
+                let shopFilterCountry = "";
+                let shopFilterSearch = "";
+                let countries = [];
+                // NPC state
+                let npcs = [];
+                let npcStats = null;
+                let npcQueue = [];
+                let npcSubTab = "personas"; // personas | queue-content | queue-status
+                let npcFilter = {
+                    tier: null,
+                    active: null,
+                    search: "",
+                    status: "pending"
+                };
 
-            // Letter Globe state
-            let letterReports = [];
-            let letters = [];
-            let letterFilter = "all";
+                // Letter Globe state
+                let letterReports = [];
+                let letters = [];
+                let letterFilter = "all";
 
-            // Gift Courier state
-            let gifts = [];
-            let giftsFilter = "all";
+                // Gift Courier state
+                let gifts = [];
+                let giftsFilter = "all";
 
-            function esc(s) {
-                return String(s ?? "").replace(/[&<>"']/g, c => ({
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    '"': "&quot;",
-                    "'": "&#39;"
-                } [c]));
-            }
-
-            function timeAgo(iso) {
-                if (!iso) return "—";
-                const d = new Date(iso);
-                const s = Math.floor((Date.now() - d.getTime()) / 1000);
-                if (s < 60) return "just now";
-                if (s < 3600) return Math.floor(s / 60) + "m ago";
-                if (s < 86400) return Math.floor(s / 3600) + "h ago";
-                if (s < 604800) return Math.floor(s / 86400) + "d ago";
-                return d.toLocaleDateString();
-            }
-
-            function fmtDate(iso) {
-                if (!iso) return "—";
-                return new Date(iso).toLocaleString(undefined, {
-                    year: "numeric",
-                    month: "short",
-                    day: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit"
-                });
-            }
-
-            function toast(msg, kind = "ok") {
-                const el = document.createElement("div");
-                el.className = "toast " + kind;
-                el.textContent = msg;
-                toastBox.appendChild(el);
-                setTimeout(() => el.remove(), 2800);
-            }
-
-            function labelTarget(t) {
-                return ({
-                    yap: "Yap",
-                    yap_comment: "Yap comment",
-                    tape: "Tape",
-                    tape_comment: "Tape comment",
-                    profile: "Profile",
-                    letter: "Letter",
-                    gift: "Gift",
-                    gift_catalog: "Gift Catalog"
-                })[t] || t;
-            }
-
-            async function loadReports() {
-                const {
-                    data,
-                    error
-                } = await sb.rpc("get_pending_reports", {
-                    p_limit: 100
-                });
-                if (error) {
-                    console.error(error);
-                    reports = [];
-                    return;
+                function esc(s) {
+                    return String(s ?? "").replace(/[&<>"']/g, c => ({
+                        "&": "&amp;",
+                        "<": "&lt;",
+                        ">": "&gt;",
+                        '"': "&quot;",
+                        "'": "&#39;"
+                    } [c]));
                 }
-                reports = data || [];
-            }
-            async function loadLogs() {
-                const {
-                    data,
-                    error
-                } = await sb.from("moderation_log")
-                    .select(`
+
+                function timeAgo(iso) {
+                    if (!iso) return "—";
+                    const d = new Date(iso);
+                    const s = Math.floor((Date.now() - d.getTime()) / 1000);
+                    if (s < 60) return "just now";
+                    if (s < 3600) return Math.floor(s / 60) + "m ago";
+                    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+                    if (s < 604800) return Math.floor(s / 86400) + "d ago";
+                    return d.toLocaleDateString();
+                }
+
+                function fmtDate(iso) {
+                    if (!iso) return "—";
+                    return new Date(iso).toLocaleString(undefined, {
+                        year: "numeric",
+                        month: "short",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    });
+                }
+
+                function toast(msg, kind = "ok") {
+                    const el = document.createElement("div");
+                    el.className = "toast " + kind;
+                    el.textContent = msg;
+                    toastBox.appendChild(el);
+                    setTimeout(() => el.remove(), 2800);
+                }
+
+                function labelTarget(t) {
+                    return ({
+                        yap: "Yap",
+                        yap_comment: "Yap comment",
+                        tape: "Tape",
+                        tape_comment: "Tape comment",
+                        profile: "Profile",
+                        letter: "Letter",
+                        gift: "Gift",
+                        gift_catalog: "Gift Catalog"
+                    })[t] || t;
+                }
+
+                async function loadReports() {
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("get_pending_reports", {
+                        p_limit: 100
+                    });
+                    if (error) {
+                        console.error(error);
+                        reports = [];
+                        return;
+                    }
+                    reports = data || [];
+                }
+                async function loadLogs() {
+                    const {
+                        data,
+                        error
+                    } = await sb.from("moderation_log")
+                        .select(`
         id, action, target_type, target_id, note, created_at,
         moderator:profiles!moderation_log_moderator_id_fkey(username)
       `)
-                    .order("created_at", {
-                        ascending: false
-                    })
-                    .limit(100);
-                if (error) {
-                    console.error(error);
-                    logs = [];
-                    return;
+                        .order("created_at", {
+                            ascending: false
+                        })
+                        .limit(100);
+                    if (error) {
+                        console.error(error);
+                        logs = [];
+                        return;
+                    }
+                    logs = data || [];
                 }
-                logs = data || [];
-            }
-            async function loadVendors() {
-                const args = vendorFilter === "all" ? {
-                    p_status: null
-                } : {
-                    p_status: vendorFilter
-                };
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_vendors", args);
-                if (error) {
-                    console.error(error);
-                    vendors = [];
-                    return;
+                async function loadVendors() {
+                    const args = vendorFilter === "all" ? {
+                        p_status: null
+                    } : {
+                        p_status: vendorFilter
+                    };
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_vendors", args);
+                    if (error) {
+                        console.error(error);
+                        vendors = [];
+                        return;
+                    }
+                    vendors = data || [];
                 }
-                vendors = data || [];
-            }
-            async function loadVendorProducts() {
-                const args = productFilter === "all" ? {
-                    p_status: null
-                } : {
-                    p_status: productFilter
-                };
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_vendor_products", args);
-                if (error) {
-                    console.error(error);
-                    vendorProducts = [];
-                    return;
+                async function loadVendorProducts() {
+                    const args = productFilter === "all" ? {
+                        p_status: null
+                    } : {
+                        p_status: productFilter
+                    };
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_vendor_products", args);
+                    if (error) {
+                        console.error(error);
+                        vendorProducts = [];
+                        return;
+                    }
+                    vendorProducts = data || [];
                 }
-                vendorProducts = data || [];
-            }
-            async function loadCategories() {
-                const {
-                    data,
-                    error
-                } = await sb.from("vendor_categories")
-                    .select("id, name, slug, is_active, sort_order, created_at")
-                    .order("sort_order", {
-                        ascending: true
-                    })
-                    .order("name", {
-                        ascending: true
+                async function loadCategories() {
+                    const {
+                        data,
+                        error
+                    } = await sb.from("vendor_categories")
+                        .select("id, name, slug, is_active, sort_order, created_at")
+                        .order("sort_order", {
+                            ascending: true
+                        })
+                        .order("name", {
+                            ascending: true
+                        });
+                    if (error) {
+                        console.error(error);
+                        categories = [];
+                        return;
+                    }
+                    categories = data || [];
+                }
+                async function loadCountries() {
+                    const {
+                        data,
+                        error
+                    } = await sb.from("countries")
+                        .select("code, name, is_active")
+                        .eq("is_active", true)
+                        .order("sort_order", {
+                            ascending: true
+                        });
+                    if (error) {
+                        console.error(error);
+                        countries = [];
+                        return;
+                    }
+                    countries = data || [];
+                }
+                async function loadShopProducts() {
+                    const args = {
+                        p_country: shopFilterCountry || null,
+                        p_search: shopFilterSearch || null
+                    };
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_shop_products", args);
+                    if (error) {
+                        console.error(error);
+                        shopProducts = [];
+                        return;
+                    }
+                    shopProducts = data || [];
+                }
+
+                async function loadLetterReports() {
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_letter_reports", {
+                        p_status: "pending",
+                        p_limit: 200
                     });
-                if (error) {
-                    console.error(error);
-                    categories = [];
-                    return;
+                    if (error) {
+                        console.error(error);
+                        letterReports = [];
+                        return;
+                    }
+                    letterReports = data || [];
                 }
-                categories = data || [];
-            }
-            async function loadCountries() {
-                const {
-                    data,
-                    error
-                } = await sb.from("countries")
-                    .select("code, name, is_active")
-                    .eq("is_active", true)
-                    .order("sort_order", {
-                        ascending: true
+
+                async function loadLetters() {
+                    const args = letterFilter === "all" ? {
+                        p_status: "all",
+                        p_limit: 200
+                    } : {
+                        p_status: letterFilter,
+                        p_limit: 200
+                    };
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_letters", args);
+                    if (error) {
+                        console.error(error);
+                        letters = [];
+                        return;
+                    }
+                    letters = data || [];
+                }
+
+                async function loadGifts() {
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_gifts");
+                    if (error) {
+                        console.error(error);
+                        gifts = [];
+                        return;
+                    }
+                    gifts = data || [];
+                }
+                /* ---------------- NPC loaders ---------------- */
+                async function loadNpcs() {
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_npcs", {
+                        p_search: npcFilter.search || null,
+                        p_tier: npcFilter.tier || null,
+                        p_active: npcFilter.active
                     });
-                if (error) {
-                    console.error(error);
-                    countries = [];
-                    return;
+                    if (error) {
+                        console.error(error);
+                        npcs = [];
+                        return;
+                    }
+                    npcs = data || [];
                 }
-                countries = data || [];
-            }
-            async function loadShopProducts() {
-                const args = {
-                    p_country: shopFilterCountry || null,
-                    p_search: shopFilterSearch || null
-                };
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_shop_products", args);
-                if (error) {
-                    console.error(error);
-                    shopProducts = [];
-                    return;
+                async function loadNpcStats() {
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_queue_stats");
+                    if (error) {
+                        console.error(error);
+                        npcStats = null;
+                        return;
+                    }
+                    npcStats = (data && data[0]) || null;
                 }
-                shopProducts = data || [];
-            }
+                async function loadNpcQueue() {
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("admin_list_queue", {
+                        p_status: npcFilter.status,
+                        p_limit: 300,
+                        p_offset: 0
+                    });
+                    if (error) {
+                        console.error(error);
+                        npcQueue = [];
+                        return;
+                    }
+                    npcQueue = data || [];
+                }
+                async function loadAllNpc() {
+                    await Promise.all([loadNpcs(), loadNpcStats(), loadNpcQueue()]);
+                }
 
-            async function loadLetterReports() {
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_letter_reports", {
-                    p_status: "pending",
-                    p_limit: 200
-                });
-                if (error) {
-                    console.error(error);
-                    letterReports = [];
-                    return;
+                async function loadAll() {
+                    await Promise.all([
+                        loadReports(),
+                        loadVendors(),
+                        loadVendorProducts(),
+                        loadCategories(),
+                        loadCountries(),
+                        loadLetterReports(),
+                        loadLetters(),
+                        loadGifts()
+                    ]);
                 }
-                letterReports = data || [];
-            }
 
-            async function loadLetters() {
-                const args = letterFilter === "all" ? {
-                    p_status: "all",
-                    p_limit: 200
-                } : {
-                    p_status: letterFilter,
-                    p_limit: 200
-                };
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_letters", args);
-                if (error) {
-                    console.error(error);
-                    letters = [];
-                    return;
-                }
-                letters = data || [];
-            }
+                function render() {
+                    const pendingVendors = vendors.filter(v => v.status === "pending").length;
+                    const pendingProducts = vendorProducts.filter(p => p.status === "pending").length;
 
-            async function loadGifts() {
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_gifts");
-                if (error) {
-                    console.error(error);
-                    gifts = [];
-                    return;
-                }
-                gifts = data || [];
-            }
-            /* ---------------- NPC loaders ---------------- */
-            async function loadNpcs() {
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_npcs", {
-                    p_search: npcFilter.search || null,
-                    p_tier: npcFilter.tier || null,
-                    p_active: npcFilter.active
-                });
-                if (error) {
-                    console.error(error);
-                    npcs = [];
-                    return;
-                }
-                npcs = data || [];
-            }
-            async function loadNpcStats() {
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_queue_stats");
-                if (error) {
-                    console.error(error);
-                    npcStats = null;
-                    return;
-                }
-                npcStats = (data && data[0]) || null;
-            }
-            async function loadNpcQueue() {
-                const {
-                    data,
-                    error
-                } = await sb.rpc("admin_list_queue", {
-                    p_status: npcFilter.status,
-                    p_limit: 300,
-                    p_offset: 0
-                });
-                if (error) {
-                    console.error(error);
-                    npcQueue = [];
-                    return;
-                }
-                npcQueue = data || [];
-            }
-            async function loadAllNpc() {
-                await Promise.all([loadNpcs(), loadNpcStats(), loadNpcQueue()]);
-            }
-
-            async function loadAll() {
-                await Promise.all([
-                    loadReports(),
-                    loadVendors(),
-                    loadVendorProducts(),
-                    loadCategories(),
-                    loadCountries(),
-                    loadLetterReports(),
-                    loadLetters(),
-                    loadGifts()
-                ]);
-            }
-
-            function render() {
-                const pendingVendors = vendors.filter(v => v.status === "pending").length;
-                const pendingProducts = vendorProducts.filter(p => p.status === "pending").length;
-
-                root.innerHTML = `
+                    root.innerHTML = `
       <div class="page-head">
         <div class="kicker">Signed in as ${esc(me.username)}</div>
         <h1>Moderation <span>panel</span></h1>
@@ -1542,31 +1542,32 @@
       <div id="tab-content"></div>
     `;
 
-                const content = document.getElementById("tab-content");
-                if (tab === "reports") content.innerHTML = renderReports();
-                else if (tab === "vendors") content.innerHTML = renderVendors();
-                else if (tab === "shop") content.innerHTML = renderShopProducts();
-                else if (tab === "products") content.innerHTML = renderVendorProducts();
-                else if (tab === "categories") content.innerHTML = renderCategories();
-                else if (tab === "letters") content.innerHTML = renderLetters();
-                else if (tab === "gifts") content.innerHTML = renderGifts();
-                else if (tab === "npc") content.innerHTML = renderNpcTab();
-                else content.innerHTML = renderLogs();
-                if (tab === "npc") renderNpcSubContent();
-            }
-            /* ============================================================
-               NPC TAB — three sub-views: personas · queue · status
-               ============================================================ */
+                    const content = document.getElementById("tab-content");
+                    if (tab === "reports") content.innerHTML = renderReports();
+                    else if (tab === "vendors") content.innerHTML = renderVendors();
+                    else if (tab === "shop") content.innerHTML = renderShopProducts();
+                    else if (tab === "products") content.innerHTML = renderVendorProducts();
+                    else if (tab === "categories") content.innerHTML = renderCategories();
+                    else if (tab === "letters") content.innerHTML = renderLetters();
+                    else if (tab === "gifts") content.innerHTML = renderGifts();
+                    else if (tab === "npc") content.innerHTML = renderNpcTab();
+                    else content.innerHTML = renderLogs();
+                    if (tab === "npc") renderNpcSubContent();
+                }
+                /* ============================================================
+                   NPC TAB — three sub-views: personas · queue · status
+                   ============================================================ */
 
-            function renderNpcTab() {
-                const s = npcStats || {};
-                const subBtns = [
-                    ["personas", `👥 Personas (${s.npc_count || 0})`],
-                    ["queue-content", `📥 Queue Content`],
-                    ["queue-status", `📋 Queue (${s.queue_pending || 0} pending${s.queue_failed ? ` · ${s.queue_failed} failed` : ""})`]
-                ];
+                function renderNpcTab() {
+                    const s = npcStats || {};
+                    const subBtns = [
+                        ["personas", `👥 Personas (${s.npc_count || 0})`],
+                        ["queue-content", `📥 Queue Content`],
+                        ["queue-status", `📋 Queue (${s.queue_pending || 0} pending${s.queue_failed ? ` · ${s.queue_failed} failed` : ""})`]
+                        ["ai-prompts", `🧠 AI Prompts`]
+                    ];
 
-                return `
+                    return `
       <div class="cards" style="margin-bottom:18px;">
         <div class="card-stat">
           <div class="label">NPCs</div>
@@ -1599,33 +1600,34 @@
 
       <div id="npc-sub-content"></div>
     `;
-            }
+                }
 
-            function renderNpcSubContent() {
-                const el = document.getElementById("npc-sub-content");
-                if (!el) return;
-                if (npcSubTab === "personas") el.innerHTML = renderNpcPersonas();
-                else if (npcSubTab === "queue-content") el.innerHTML = renderNpcQueueContent();
-                else el.innerHTML = renderNpcQueueStatus();
-            }
+                function renderNpcSubContent() {
+                    const el = document.getElementById("npc-sub-content");
+                    if (!el) return;
+                    if (npcSubTab === "personas") el.innerHTML = renderNpcPersonas();
+                    else if (npcSubTab === "queue-content") el.innerHTML = renderNpcQueueContent();
+                    else el.innerHTML = renderNpcQueueStatus();
+                    else if (npcSubTab === "ai-prompts") el.innerHTML = renderNpcAiPrompts();
+                }
 
-            /* ---------- Personas sub-tab ---------- */
-            function renderNpcPersonas() {
-                const tiers = [
-                    ["", "All tiers"],
-                    ["power", "Power"],
-                    ["regular", "Regular"],
-                    ["lurker", "Lurker"]
-                ];
-                const actives = [
-                    ["", "All"],
-                    ["1", "Active"],
-                    ["0", "Inactive"]
-                ];
-                const t = npcFilter.tier || "";
-                const a = npcFilter.active === null ? "" : (npcFilter.active ? "1" : "0");
+                /* ---------- Personas sub-tab ---------- */
+                function renderNpcPersonas() {
+                    const tiers = [
+                        ["", "All tiers"],
+                        ["power", "Power"],
+                        ["regular", "Regular"],
+                        ["lurker", "Lurker"]
+                    ];
+                    const actives = [
+                        ["", "All"],
+                        ["1", "Active"],
+                        ["0", "Inactive"]
+                    ];
+                    const t = npcFilter.tier || "";
+                    const a = npcFilter.active === null ? "" : (npcFilter.active ? "1" : "0");
 
-                const filtersHtml = `
+                    const filtersHtml = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
         <input type="search" id="npc-search" placeholder="Search username or name…"
                value="${esc(npcFilter.search)}"
@@ -1641,15 +1643,15 @@
       </div>
     `;
 
-                if (npcs.length === 0) {
-                    return filtersHtml + `<div class="card"><div class="empty">
+                    if (npcs.length === 0) {
+                        return filtersHtml + `<div class="card"><div class="empty">
         <div class="emoji">🤖</div>
         <strong>No NPCs yet</strong>
         Click <em>Bulk create personas</em> above to paste a CSV.
       </div></div>`;
-                }
+                    }
 
-                const rows = npcs.map(n => `
+                    const rows = npcs.map(n => `
       <div class="product-row" data-npc-id="${esc(n.npc_id)}">
         <div class="product-body" style="padding-left:0;">
           <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
@@ -1690,7 +1692,7 @@
       </div>
     `).join("");
 
-                return filtersHtml + `<div class="card">${rows}</div>` + `
+                    return filtersHtml + `<div class="card">${rows}</div>` + `
     <div class="card" style="border-color: #fecaca; margin-top: 30px;">
       <div style="padding: 22px 24px;">
         <h3 style="margin:0 0 6px; font-size:16px; font-weight:900; color:#dc2626;">Danger Zone</h3>
@@ -1703,11 +1705,11 @@
       </div>
     </div>
   `;
-            }
+                }
 
-            /* ---------- Queue content sub-tab ---------- */
-            function renderNpcQueueContent() {
-                return `
+                /* ---------- Queue content sub-tab ---------- */
+                function renderNpcQueueContent() {
+                    return `
       <div class="card">
         <div style="padding:22px 24px;">
           <h3 style="margin:0 0 6px; font-size:16px; font-weight:900;">Queue new content</h3>
@@ -1739,18 +1741,18 @@
         </div>
       </div>
     `;
-            }
+                }
 
-            /* ---------- Queue status sub-tab ---------- */
-            function renderNpcQueueStatus() {
-                const statuses = [
-                    ["pending", "Pending"],
-                    ["posted", "Posted"],
-                    ["failed", "Failed"],
-                    ["cancelled", "Cancelled"],
-                    ["all", "All"]
-                ];
-                const filterHtml = `
+                /* ---------- Queue status sub-tab ---------- */
+                function renderNpcQueueStatus() {
+                    const statuses = [
+                        ["pending", "Pending"],
+                        ["posted", "Posted"],
+                        ["failed", "Failed"],
+                        ["cancelled", "Cancelled"],
+                        ["all", "All"]
+                    ];
+                    const filterHtml = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
         ${statuses.map(([v,l]) => `
           <button class="tab-btn ${npcFilter.status===v?"active":""}" style="padding:8px 14px; font-size:12px;"
@@ -1760,22 +1762,22 @@
       </div>
     `;
 
-                if (npcQueue.length === 0) {
-                    return filterHtml + `<div class="card"><div class="empty">
+                    if (npcQueue.length === 0) {
+                        return filterHtml + `<div class="card"><div class="empty">
         <div class="emoji">📋</div>
         <strong>No ${esc(npcFilter.status)} items</strong>
         Adjust the filter or queue more content.
       </div></div>`;
-                }
+                    }
 
-                const rows = npcQueue.map(q => {
-                    const pill = q.status === "posted" ? "approved" :
-                        q.status === "pending" ? "pending" :
-                        q.status === "failed" ? "rejected" : "rejected";
-                    const when = q.status === "posted" ? `Posted ${timeAgo(q.posted_at)}` :
-                        q.status === "pending" ? `Scheduled ${new Date(q.scheduled_for).toLocaleString()}` :
-                        `Queued ${timeAgo(q.created_at)}`;
-                    return `
+                    const rows = npcQueue.map(q => {
+                        const pill = q.status === "posted" ? "approved" :
+                            q.status === "pending" ? "pending" :
+                            q.status === "failed" ? "rejected" : "rejected";
+                        const when = q.status === "posted" ? `Posted ${timeAgo(q.posted_at)}` :
+                            q.status === "pending" ? `Scheduled ${new Date(q.scheduled_for).toLocaleString()}` :
+                            `Queued ${timeAgo(q.created_at)}`;
+                        return `
         <div class="rep-row">
           <div class="rep-head">
             <span class="rep-type">${esc(q.action_type)}</span>
@@ -1798,20 +1800,49 @@
           </div>
         </div>
       `;
-                }).join("");
+                    }).join("");
 
-                return filterHtml + `<div class="card">${rows}</div>`;
-            }
+                    return filterHtml + `<div class="card">${rows}</div>`;
+                }
 
-            function renderReports() {
-                if (reports.length === 0) {
-                    return `<div class="card"><div class="empty">
+                function renderNpcAiPrompts() {
+                    const activeNpcs = npcs.filter(n => n.is_active);
+                    const options = activeNpcs.map(n => `<option value="${esc(n.npc_id)}">${esc(n.first_name)} ${esc(n.last_name || '')} (@${esc(n.username)})</option>`).join('');
+
+                    return `
+      <div class="card" style="padding: 22px 24px;">
+        <h3 style="margin:0 0 6px; font-size:16px; font-weight:900;">Generate Content with AI</h3>
+        <p style="margin:0 0 18px; color:#666; font-size:13px; line-height:1.6;">
+          Select up to 10 NPCs below. (If you don't select any, it will randomly grab 10). 
+          Clicking generate will build the exact ChatGPT prompt you need to create their Yaps and Tapes, complete with their unique voices and bios.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 16px;">
+          <select id="ai-prompt-npc-select" multiple style="width:100%; height:150px; padding:10px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:13px; background:#fafafa; outline:none;">
+            ${options}
+          </select>
+        </div>
+        <button class="rep-btn approve" id="btn-generate-prompt" type="button" style="margin-bottom:16px; padding:10px 20px;">
+          ⚡ Generate ChatGPT Prompt
+        </button>
+        
+        <div id="ai-prompt-output-wrap" style="display:none;">
+          <label style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:#555; margin-bottom:6px; display:block;">Prompt</label>
+          <textarea id="ai-prompt-text" rows="14" style="width:100%; font-family:ui-monospace,monospace; font-size:12px; padding:12px; border:1px solid var(--border); border-radius:10px; background:#fff; resize:vertical; margin-bottom:12px; outline:none;" readonly></textarea>
+          <button class="rep-btn" id="btn-copy-prompt" type="button" style="padding:10px 20px;">📋 Copy to Clipboard</button>
+        </div>
+      </div>
+    `;
+                }
+
+                function renderReports() {
+                    if (reports.length === 0) {
+                        return `<div class="card"><div class="empty">
         <div class="emoji">🍃</div>
         <strong>No pending reports</strong>
         All quiet on the Rack. Nice.
       </div></div>`;
-                }
-                return `<div class="card">
+                    }
+                    return `<div class="card">
       ${reports.map(r => `
         <div class="rep-row">
           <div class="rep-head">
@@ -1838,17 +1869,17 @@
         </div>
       `).join("")}
     </div>`;
-            }
+                }
 
-            function renderVendors() {
-                const filters = [
-                    ["pending", "Pending"],
-                    ["approved", "Approved"],
-                    ["suspended", "Suspended"],
-                    ["rejected", "Rejected"],
-                    ["all", "All"]
-                ];
-                const filterBar = `
+                function renderVendors() {
+                    const filters = [
+                        ["pending", "Pending"],
+                        ["approved", "Approved"],
+                        ["suspended", "Suspended"],
+                        ["rejected", "Rejected"],
+                        ["all", "All"]
+                    ];
+                    const filterBar = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
         ${filters.map(([val,label]) => `
           <button class="tab-btn ${vendorFilter===val?"active":""}" style="padding:8px 14px; font-size:12px;"
@@ -1857,36 +1888,36 @@
       </div>
     `;
 
-                if (vendors.length === 0) {
-                    return filterBar + `<div class="card"><div class="empty">
+                    if (vendors.length === 0) {
+                        return filterBar + `<div class="card"><div class="empty">
         <div class="emoji">🏪</div>
         <strong>No ${esc(vendorFilter)} vendors</strong>
         Nothing to review right now.
       </div></div>`;
-                }
-
-                const rowsHtml = vendors.map(v => {
-                    const logoHtml = v.logo_url ?
-                        `<img class="vendor-logo" src="${esc(v.logo_url)}" alt="">` :
-                        `<div class="vendor-logo">🏪</div>`;
-
-                    const actions = [];
-                    if (v.status === "pending") {
-                        actions.push(`<button class="rep-btn approve" data-action="approve-vendor" data-vendor-id="${esc(v.vendor_id)}">Approve</button>`);
-                        actions.push(`<button class="rep-btn reject" data-action="reject-vendor" data-vendor-id="${esc(v.vendor_id)}">Reject</button>`);
-                    } else if (v.status === "approved") {
-                        actions.push(`<button class="rep-btn warn" data-action="suspend-vendor" data-vendor-id="${esc(v.vendor_id)}">Suspend</button>`);
-                        actions.push(`<button class="rep-btn" data-action="set-limit" data-vendor-id="${esc(v.vendor_id)}" data-current="${v.product_limit}">Set limit (${v.product_limit})</button>`);
-                        const featured = v.is_featured === true;
-                        actions.push(`<button class="rep-btn ${featured ? "resolve" : ""}" data-action="toggle-feature-vendor" data-vendor-id="${esc(v.vendor_id)}" data-featured="${featured ? "1" : "0"}">${featured ? "★ Featured" : "☆ Feature"}</button>`);
-                        const verified = v.is_verified === true;
-                        actions.push(`<button class="rep-btn ${verified ? "resolve" : ""}" data-action="toggle-verify-vendor" data-vendor-id="${esc(v.vendor_id)}" data-verified="${verified ? "1" : "0"}">${verified ? "✓ Verified" : "○ Verify"}</button>`);
-                    } else if (v.status === "suspended") {
-                        actions.push(`<button class="rep-btn approve" data-action="restore-vendor" data-vendor-id="${esc(v.vendor_id)}">Restore</button>`);
                     }
-                    actions.push(`<button class="rep-btn" data-action="view-vendor" data-vendor-id="${esc(v.vendor_id)}">View details</button>`);
 
-                    return `
+                    const rowsHtml = vendors.map(v => {
+                        const logoHtml = v.logo_url ?
+                            `<img class="vendor-logo" src="${esc(v.logo_url)}" alt="">` :
+                            `<div class="vendor-logo">🏪</div>`;
+
+                        const actions = [];
+                        if (v.status === "pending") {
+                            actions.push(`<button class="rep-btn approve" data-action="approve-vendor" data-vendor-id="${esc(v.vendor_id)}">Approve</button>`);
+                            actions.push(`<button class="rep-btn reject" data-action="reject-vendor" data-vendor-id="${esc(v.vendor_id)}">Reject</button>`);
+                        } else if (v.status === "approved") {
+                            actions.push(`<button class="rep-btn warn" data-action="suspend-vendor" data-vendor-id="${esc(v.vendor_id)}">Suspend</button>`);
+                            actions.push(`<button class="rep-btn" data-action="set-limit" data-vendor-id="${esc(v.vendor_id)}" data-current="${v.product_limit}">Set limit (${v.product_limit})</button>`);
+                            const featured = v.is_featured === true;
+                            actions.push(`<button class="rep-btn ${featured ? "resolve" : ""}" data-action="toggle-feature-vendor" data-vendor-id="${esc(v.vendor_id)}" data-featured="${featured ? "1" : "0"}">${featured ? "★ Featured" : "☆ Feature"}</button>`);
+                            const verified = v.is_verified === true;
+                            actions.push(`<button class="rep-btn ${verified ? "resolve" : ""}" data-action="toggle-verify-vendor" data-vendor-id="${esc(v.vendor_id)}" data-verified="${verified ? "1" : "0"}">${verified ? "✓ Verified" : "○ Verify"}</button>`);
+                        } else if (v.status === "suspended") {
+                            actions.push(`<button class="rep-btn approve" data-action="restore-vendor" data-vendor-id="${esc(v.vendor_id)}">Restore</button>`);
+                        }
+                        actions.push(`<button class="rep-btn" data-action="view-vendor" data-vendor-id="${esc(v.vendor_id)}">View details</button>`);
+
+                        return `
         <div class="vendor-row" data-vendor-id="${esc(v.vendor_id)}">
           <div class="vendor-head">
             ${logoHtml}
@@ -1914,17 +1945,17 @@
           <div class="vendor-actions">${actions.join("")}</div>
         </div>
       `;
-                }).join("");
+                    }).join("");
 
-                return filterBar + `<div class="card">${rowsHtml}</div>`;
-            }
+                    return filterBar + `<div class="card">${rowsHtml}</div>`;
+                }
 
-            function renderShopProducts() {
-                const countryOptions = countries.map(c =>
-                    `<option value="${c.code}"${c.code === shopFilterCountry ? " selected" : ""}>${esc(c.name)} (${c.code})</option>`
-                ).join("");
+                function renderShopProducts() {
+                    const countryOptions = countries.map(c =>
+                        `<option value="${c.code}"${c.code === shopFilterCountry ? " selected" : ""}>${esc(c.name)} (${c.code})</option>`
+                    ).join("");
 
-                const toolbar = `
+                    const toolbar = `
       <div class="shop-toolbar">
         <div class="grow">
           <input type="search" id="shop-search" placeholder="Search by name…" value="${esc(shopFilterSearch)}">
@@ -1939,18 +1970,18 @@
       </div>
     `;
 
-                if (shopProducts.length === 0) {
-                    return toolbar + `<div class="card"><div class="empty">
+                    if (shopProducts.length === 0) {
+                        return toolbar + `<div class="card"><div class="empty">
         <div class="emoji">🛒</div>
         <strong>No shop products match the filter</strong>
         Adjust the search/country, or add the first product.
       </div></div>`;
-                }
+                    }
 
-                const rowsHtml = shopProducts.map(p => {
-                    const flag = p.target_country || "US";
-                    const featured = p.is_featured === true;
-                    return `
+                    const rowsHtml = shopProducts.map(p => {
+                        const flag = p.target_country || "US";
+                        const featured = p.is_featured === true;
+                        return `
         <div class="product-row">
           <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">
           <div class="product-body">
@@ -1978,19 +2009,19 @@
           </div>
         </div>
       `;
-                }).join("");
+                    }).join("");
 
-                return toolbar + `<div class="card">${rowsHtml}</div>`;
-            }
+                    return toolbar + `<div class="card">${rowsHtml}</div>`;
+                }
 
-            function renderVendorProducts() {
-                const filters = [
-                    ["pending", "Pending"],
-                    ["approved", "Approved"],
-                    ["rejected", "Rejected"],
-                    ["all", "All"]
-                ];
-                const filterBar = `
+                function renderVendorProducts() {
+                    const filters = [
+                        ["pending", "Pending"],
+                        ["approved", "Approved"],
+                        ["rejected", "Rejected"],
+                        ["all", "All"]
+                    ];
+                    const filterBar = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
         ${filters.map(([val,label]) => `
           <button class="tab-btn ${productFilter===val?"active":""}" style="padding:8px 14px; font-size:12px;"
@@ -1999,29 +2030,29 @@
       </div>
     `;
 
-                if (vendorProducts.length === 0) {
-                    return filterBar + `<div class="card"><div class="empty">
+                    if (vendorProducts.length === 0) {
+                        return filterBar + `<div class="card"><div class="empty">
         <div class="emoji">📦</div>
         <strong>No ${esc(productFilter)} vendor products</strong>
         Nothing to review right now.
       </div></div>`;
-                }
-
-                const rowsHtml = vendorProducts.map(p => {
-                    const actions = [];
-                    if (p.status === "pending") {
-                        actions.push(`<button class="rep-btn approve" data-action="approve-product" data-product-id="${esc(p.product_id)}">Approve</button>`);
-                        actions.push(`<button class="rep-btn reject" data-action="reject-product" data-product-id="${esc(p.product_id)}">Reject</button>`);
-                    } else if (p.status === "rejected") {
-                        actions.push(`<button class="rep-btn approve" data-action="approve-product" data-product-id="${esc(p.product_id)}">Re-approve</button>`);
-                    }
-                    actions.push(`<a class="rep-btn" href="${esc(p.product_link)}" target="_blank" rel="noopener">Open link</a>`);
-                    if (p.status === "approved") {
-                        const featured = p.is_featured === true;
-                        actions.push(`<button class="rep-btn ${featured ? "resolve" : ""}" data-action="toggle-feature-product" data-product-id="${esc(p.product_id)}" data-featured="${featured ? "1" : "0"}">${featured ? "★ Featured" : "☆ Feature"}</button>`);
                     }
 
-                    return `
+                    const rowsHtml = vendorProducts.map(p => {
+                        const actions = [];
+                        if (p.status === "pending") {
+                            actions.push(`<button class="rep-btn approve" data-action="approve-product" data-product-id="${esc(p.product_id)}">Approve</button>`);
+                            actions.push(`<button class="rep-btn reject" data-action="reject-product" data-product-id="${esc(p.product_id)}">Reject</button>`);
+                        } else if (p.status === "rejected") {
+                            actions.push(`<button class="rep-btn approve" data-action="approve-product" data-product-id="${esc(p.product_id)}">Re-approve</button>`);
+                        }
+                        actions.push(`<a class="rep-btn" href="${esc(p.product_link)}" target="_blank" rel="noopener">Open link</a>`);
+                        if (p.status === "approved") {
+                            const featured = p.is_featured === true;
+                            actions.push(`<button class="rep-btn ${featured ? "resolve" : ""}" data-action="toggle-feature-product" data-product-id="${esc(p.product_id)}" data-featured="${featured ? "1" : "0"}">${featured ? "★ Featured" : "☆ Feature"}</button>`);
+                        }
+
+                        return `
         <div class="product-row">
           <img src="${esc(p.product_image)}" alt="" loading="lazy">
           <div class="product-body">
@@ -2045,13 +2076,13 @@
           </div>
         </div>
       `;
-                }).join("");
+                    }).join("");
 
-                return filterBar + `<div class="card">${rowsHtml}</div>`;
-            }
+                    return filterBar + `<div class="card">${rowsHtml}</div>`;
+                }
 
-            function renderCategories() {
-                const addForm = `
+                function renderCategories() {
+                    const addForm = `
       <div class="card">
         <div class="cat-form">
           <div class="field grow">
@@ -2067,15 +2098,15 @@
       </div>
     `;
 
-                if (categories.length === 0) {
-                    return addForm + `<div class="card"><div class="empty">
+                    if (categories.length === 0) {
+                        return addForm + `<div class="card"><div class="empty">
         <div class="emoji">🏷️</div>
         <strong>No categories</strong>
         Add the first one above.
       </div></div>`;
-                }
+                    }
 
-                const rowsHtml = categories.map(c => `
+                    const rowsHtml = categories.map(c => `
       <div class="cat-row" data-cat-id="${c.id}">
         <div class="cat-name">
           ${esc(c.name)}
@@ -2094,18 +2125,18 @@
       </div>
     `).join("");
 
-                return addForm + `<div class="card">${rowsHtml}</div>`;
-            }
+                    return addForm + `<div class="card">${rowsHtml}</div>`;
+                }
 
-            function renderLogs() {
-                if (logs.length === 0) {
-                    return `<div class="card"><div class="empty">
+                function renderLogs() {
+                    if (logs.length === 0) {
+                        return `<div class="card"><div class="empty">
         <div class="emoji">📜</div>
         <strong>No moderation actions yet</strong>
         Once you resolve or dismiss reports, they'll appear here.
       </div></div>`;
-                }
-                return `<div class="card">
+                    }
+                    return `<div class="card">
       ${logs.map(l => `
         <div class="log-row">
           <div class="who">${esc(l.moderator?.username || "unknown")}</div>
@@ -2118,18 +2149,18 @@
         </div>
       `).join("")}
     </div>`;
-            }
+                }
 
-            function renderLetters() {
-                const letterFilters = [
-                    ["all", "All"],
-                    ["active", "Active"],
-                    ["hidden", "Hidden"],
-                    ["beached", "Beached"],
-                    ["expired", "Expired"],
-                    ["deleted", "Deleted"]
-                ];
-                const filterBar = `
+                function renderLetters() {
+                    const letterFilters = [
+                        ["all", "All"],
+                        ["active", "Active"],
+                        ["hidden", "Hidden"],
+                        ["beached", "Beached"],
+                        ["expired", "Expired"],
+                        ["deleted", "Deleted"]
+                    ];
+                    const filterBar = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
         ${letterFilters.map(([val,label]) => `
           <button class="tab-btn ${letterFilter===val?"active":""}" style="padding:8px 14px; font-size:12px;"
@@ -2138,7 +2169,7 @@
       </div>
     `;
 
-                const reportsSection = letterReports.length > 0 ? `
+                    const reportsSection = letterReports.length > 0 ? `
       <div class="card" style="margin-bottom:18px;">
         <div style="padding:14px 20px; border-bottom:1px solid var(--border);">
           <h3 style="margin:0; font-size:14px; font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:#555;">
@@ -2177,13 +2208,13 @@
       </div>
     ` : "";
 
-                const lettersHtml = letters.length === 0 ?
-                    `<div class="card"><div class="empty">
+                    const lettersHtml = letters.length === 0 ?
+                        `<div class="card"><div class="empty">
           <div class="emoji">📜</div>
           <strong>No ${letterFilter === "all" ? "" : esc(letterFilter) + " "}letters</strong>
           Nothing to review right now.
         </div></div>` :
-                    `<div class="card">${letters.map(l => {
+                        `<div class="card">${letters.map(l => {
           const isHidden = l.status === "hidden";
           const isDeleted = l.is_deleted || l.status === "deleted";
           const statusPill = isDeleted ? "rejected" : isHidden ? "pending" : "approved";
@@ -2219,18 +2250,18 @@
           `;
         }).join("")}</div>`;
 
-                return filterBar + reportsSection + lettersHtml;
-            }
+                    return filterBar + reportsSection + lettersHtml;
+                }
 
-            /* ---------- Gifts tab ---------- */
-            function renderGifts() {
-                const filters = [
-                    ["all", "All"],
-                    ["active", "Active"],
-                    ["inactive", "Inactive"]
-                ];
+                /* ---------- Gifts tab ---------- */
+                function renderGifts() {
+                    const filters = [
+                        ["all", "All"],
+                        ["active", "Active"],
+                        ["inactive", "Inactive"]
+                    ];
 
-                const toolbar = `
+                    const toolbar = `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
         ${filters.map(([val,label]) => `
           <button class="tab-btn ${giftsFilter===val?"active":""}" style="padding:8px 14px; font-size:12px;"
@@ -2240,19 +2271,19 @@
       </div>
     `;
 
-                let filtered = gifts;
-                if (giftsFilter === "active") filtered = gifts.filter(g => g.is_active);
-                else if (giftsFilter === "inactive") filtered = gifts.filter(g => !g.is_active);
+                    let filtered = gifts;
+                    if (giftsFilter === "active") filtered = gifts.filter(g => g.is_active);
+                    else if (giftsFilter === "inactive") filtered = gifts.filter(g => !g.is_active);
 
-                if (filtered.length === 0) {
-                    return toolbar + `<div class="card"><div class="empty">
+                    if (filtered.length === 0) {
+                        return toolbar + `<div class="card"><div class="empty">
         <div class="emoji">🎁</div>
         <strong>No ${giftsFilter === "all" ? "" : esc(giftsFilter) + " "}gifts</strong>
         ${giftsFilter === "all" ? "Add the first gift with the button above." : "Adjust the filter or add a new gift."}
       </div></div>`;
-                }
+                    }
 
-                const gridHtml = `
+                    const gridHtml = `
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;">
         ${filtered.map(g => `
           <div class="card" style="margin:0; padding:0; overflow:hidden;">
@@ -2283,15 +2314,15 @@
       </div>
     `;
 
-                return toolbar + gridHtml;
-            }
+                    return toolbar + gridHtml;
+                }
 
-            /* ---------- Gift add/edit modal ---------- */
-            function openGiftModal(gift) {
-                const isEdit = !!gift;
-                const g = gift || {};
+                /* ---------- Gift add/edit modal ---------- */
+                function openGiftModal(gift) {
+                    const isEdit = !!gift;
+                    const g = gift || {};
 
-                giftModalBody.innerHTML = `
+                    giftModalBody.innerHTML = `
       <button class="modal-close" type="button" id="gift-modal-close" aria-label="Close">×</button>
       <h3>${isEdit ? "Edit gift" : "Add gift"}</h3>
       <p class="modal-sub">${isEdit ? "Update this catalog item. Existing gifts already sent will still render the original snapshot." : "New items appear in the gift gallery immediately."}</p>
@@ -2358,93 +2389,93 @@
       </form>
     `;
 
-                giftModal.classList.add("open");
-                giftModal.setAttribute("aria-hidden", "false");
+                    giftModal.classList.add("open");
+                    giftModal.setAttribute("aria-hidden", "false");
 
-                const form = document.getElementById("gift-form");
-                const statusEl = document.getElementById("gf-status");
+                    const form = document.getElementById("gift-form");
+                    const statusEl = document.getElementById("gf-status");
 
-                form.addEventListener("submit", async (e) => {
-                    e.preventDefault();
-                    statusEl.className = "status";
+                    form.addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        statusEl.className = "status";
 
-                    const submitBtn = document.getElementById("gift-modal-submit");
-                    submitBtn.disabled = true;
-                    const oldText = submitBtn.textContent;
-                    submitBtn.textContent = "Saving…";
+                        const submitBtn = document.getElementById("gift-modal-submit");
+                        submitBtn.disabled = true;
+                        const oldText = submitBtn.textContent;
+                        submitBtn.textContent = "Saving…";
 
-                    const basePayload = {
-                        p_name: document.getElementById("gf-name").value.trim(),
-                        p_description: document.getElementById("gf-description").value.trim() || null,
-                        p_emoji: document.getElementById("gf-emoji").value.trim(),
-                        p_image_url: document.getElementById("gf-image").value.trim() || null,
-                        p_category: document.getElementById("gf-category").value.trim(),
-                        p_value_note: document.getElementById("gf-value").value.trim() || null,
-                        p_vendor_name: document.getElementById("gf-vendor-name").value.trim(),
-                        p_vendor_url: document.getElementById("gf-vendor-url").value.trim(),
-                        p_sort_order: parseInt(document.getElementById("gf-sort").value, 10) || 100
-                    };
+                        const basePayload = {
+                            p_name: document.getElementById("gf-name").value.trim(),
+                            p_description: document.getElementById("gf-description").value.trim() || null,
+                            p_emoji: document.getElementById("gf-emoji").value.trim(),
+                            p_image_url: document.getElementById("gf-image").value.trim() || null,
+                            p_category: document.getElementById("gf-category").value.trim(),
+                            p_value_note: document.getElementById("gf-value").value.trim() || null,
+                            p_vendor_name: document.getElementById("gf-vendor-name").value.trim(),
+                            p_vendor_url: document.getElementById("gf-vendor-url").value.trim(),
+                            p_sort_order: parseInt(document.getElementById("gf-sort").value, 10) || 100
+                        };
 
-                    try {
-                        let error;
-                        if (isEdit) {
-                            const payload = Object.assign({}, basePayload, {
-                                p_id: g.id,
-                                p_is_active: document.getElementById("gf-active").checked
-                            });
-                            ({
-                                error
-                            } = await sb.rpc("admin_update_gift", payload));
-                        } else {
-                            ({
-                                error
-                            } = await sb.rpc("admin_add_gift", basePayload));
+                        try {
+                            let error;
+                            if (isEdit) {
+                                const payload = Object.assign({}, basePayload, {
+                                    p_id: g.id,
+                                    p_is_active: document.getElementById("gf-active").checked
+                                });
+                                ({
+                                    error
+                                } = await sb.rpc("admin_update_gift", payload));
+                            } else {
+                                ({
+                                    error
+                                } = await sb.rpc("admin_add_gift", basePayload));
+                            }
+                            if (error) throw error;
+
+                            toast(isEdit ? "Gift updated." : "Gift added.", "ok");
+                            closeGiftModal();
+                            await loadGifts();
+                            render();
+                        } catch (err) {
+                            console.error(err);
+                            statusEl.className = "status show err";
+                            statusEl.textContent = err.message || "Could not save.";
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = oldText;
                         }
-                        if (error) throw error;
-
-                        toast(isEdit ? "Gift updated." : "Gift added.", "ok");
-                        closeGiftModal();
-                        await loadGifts();
-                        render();
-                    } catch (err) {
-                        console.error(err);
-                        statusEl.className = "status show err";
-                        statusEl.textContent = err.message || "Could not save.";
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = oldText;
-                    }
-                });
-            }
-
-            function closeGiftModal() {
-                giftModal.classList.remove("open");
-                giftModal.setAttribute("aria-hidden", "true");
-            }
-
-            /* ---------------- Vendor modal ---------------- */
-
-            function openVendorModal(vendorId) {
-                const v = vendors.find(x => x.vendor_id === vendorId);
-                if (!v) return;
-
-                const logoHtml = v.logo_url ?
-                    `<img src="${esc(v.logo_url)}" alt="" style="width:64px; height:64px; border-radius:14px; object-fit:cover; background:#f1eee8;">` :
-                    `<div style="width:64px; height:64px; border-radius:14px; background:#f1eee8; display:flex; align-items:center; justify-content:center; font-size:32px;">🏪</div>`;
-
-                const actions = [];
-                if (v.status === "pending") {
-                    actions.push(`<button class="rep-btn approve" data-action="approve-vendor" data-vendor-id="${esc(v.vendor_id)}">Approve</button>`);
-                    actions.push(`<button class="rep-btn reject" data-action="reject-vendor" data-vendor-id="${esc(v.vendor_id)}">Reject</button>`);
-                } else if (v.status === "approved") {
-                    actions.push(`<button class="rep-btn warn" data-action="suspend-vendor" data-vendor-id="${esc(v.vendor_id)}">Suspend</button>`);
-                    actions.push(`<button class="rep-btn" data-action="set-limit" data-vendor-id="${esc(v.vendor_id)}" data-current="${v.product_limit}">Set product limit (currently ${v.product_limit})</button>`);
-                    const verified = v.is_verified === true;
-                    actions.push(`<button class="rep-btn ${verified ? "resolve" : ""}" data-action="toggle-verify-vendor" data-vendor-id="${esc(v.vendor_id)}" data-verified="${verified ? "1" : "0"}">${verified ? "✓ Verified (unverify)" : "○ Mark as Verified"}</button>`);
-                } else if (v.status === "suspended") {
-                    actions.push(`<button class="rep-btn approve" data-action="restore-vendor" data-vendor-id="${esc(v.vendor_id)}">Restore</button>`);
+                    });
                 }
 
-                vendorModalBody.innerHTML = `
+                function closeGiftModal() {
+                    giftModal.classList.remove("open");
+                    giftModal.setAttribute("aria-hidden", "true");
+                }
+
+                /* ---------------- Vendor modal ---------------- */
+
+                function openVendorModal(vendorId) {
+                    const v = vendors.find(x => x.vendor_id === vendorId);
+                    if (!v) return;
+
+                    const logoHtml = v.logo_url ?
+                        `<img src="${esc(v.logo_url)}" alt="" style="width:64px; height:64px; border-radius:14px; object-fit:cover; background:#f1eee8;">` :
+                        `<div style="width:64px; height:64px; border-radius:14px; background:#f1eee8; display:flex; align-items:center; justify-content:center; font-size:32px;">🏪</div>`;
+
+                    const actions = [];
+                    if (v.status === "pending") {
+                        actions.push(`<button class="rep-btn approve" data-action="approve-vendor" data-vendor-id="${esc(v.vendor_id)}">Approve</button>`);
+                        actions.push(`<button class="rep-btn reject" data-action="reject-vendor" data-vendor-id="${esc(v.vendor_id)}">Reject</button>`);
+                    } else if (v.status === "approved") {
+                        actions.push(`<button class="rep-btn warn" data-action="suspend-vendor" data-vendor-id="${esc(v.vendor_id)}">Suspend</button>`);
+                        actions.push(`<button class="rep-btn" data-action="set-limit" data-vendor-id="${esc(v.vendor_id)}" data-current="${v.product_limit}">Set product limit (currently ${v.product_limit})</button>`);
+                        const verified = v.is_verified === true;
+                        actions.push(`<button class="rep-btn ${verified ? "resolve" : ""}" data-action="toggle-verify-vendor" data-vendor-id="${esc(v.vendor_id)}" data-verified="${verified ? "1" : "0"}">${verified ? "✓ Verified (unverify)" : "○ Mark as Verified"}</button>`);
+                    } else if (v.status === "suspended") {
+                        actions.push(`<button class="rep-btn approve" data-action="restore-vendor" data-vendor-id="${esc(v.vendor_id)}">Restore</button>`);
+                    }
+
+                    vendorModalBody.innerHTML = `
       <button class="modal-close" type="button" id="vendor-modal-close" aria-label="Close">×</button>
       <div style="display:flex; gap:14px; align-items:center; margin-bottom:14px;">
         ${logoHtml}
@@ -2488,24 +2519,24 @@
       <div class="modal-actions">${actions.join("")}</div>
     `;
 
-                vendorModal.classList.add("open");
-                vendorModal.setAttribute("aria-hidden", "false");
-            }
+                    vendorModal.classList.add("open");
+                    vendorModal.setAttribute("aria-hidden", "false");
+                }
 
-            function closeVendorModal() {
-                vendorModal.classList.remove("open");
-                vendorModal.setAttribute("aria-hidden", "true");
-            }
+                function closeVendorModal() {
+                    vendorModal.classList.remove("open");
+                    vendorModal.setAttribute("aria-hidden", "true");
+                }
 
-            /* ---------------- Shop product modal ---------------- */
+                /* ---------------- Shop product modal ---------------- */
 
-            function openShopProductModal(mode, product) {
-                const isEdit = mode === "edit";
-                const countryOptions = countries.map(c =>
-                    `<option value="${c.code}"${product && product.target_country === c.code ? " selected" : ""}>${esc(c.name)} (${c.code})</option>`
-                ).join("");
+                function openShopProductModal(mode, product) {
+                    const isEdit = mode === "edit";
+                    const countryOptions = countries.map(c =>
+                        `<option value="${c.code}"${product && product.target_country === c.code ? " selected" : ""}>${esc(c.name)} (${c.code})</option>`
+                    ).join("");
 
-                shopProductModalBody.innerHTML = `
+                    shopProductModalBody.innerHTML = `
       <button class="modal-close" type="button" id="shop-modal-close" aria-label="Close">×</button>
       <h3>${isEdit ? "Edit shop product" : "Add shop product"}</h3>
       <p class="modal-sub">${isEdit ? "Update product details." : "New product appears immediately on the shop for the target country."}</p>
@@ -2567,70 +2598,70 @@
       </form>
     `;
 
-                shopProductModal.classList.add("open");
-                shopProductModal.setAttribute("aria-hidden", "false");
+                    shopProductModal.classList.add("open");
+                    shopProductModal.setAttribute("aria-hidden", "false");
 
-                const form = document.getElementById("shop-product-form");
-                const statusEl = document.getElementById("sp-status");
+                    const form = document.getElementById("shop-product-form");
+                    const statusEl = document.getElementById("sp-status");
 
-                form.addEventListener("submit", async (e) => {
-                    e.preventDefault();
-                    statusEl.className = "status";
+                    form.addEventListener("submit", async (e) => {
+                        e.preventDefault();
+                        statusEl.className = "status";
 
-                    const submitBtn = document.getElementById("shop-modal-submit");
-                    submitBtn.disabled = true;
-                    const oldText = submitBtn.textContent;
-                    submitBtn.textContent = "Saving…";
+                        const submitBtn = document.getElementById("shop-modal-submit");
+                        submitBtn.disabled = true;
+                        const oldText = submitBtn.textContent;
+                        submitBtn.textContent = "Saving…";
 
-                    const payload = {
-                        p_name: document.getElementById("sp-name").value.trim(),
-                        p_image: document.getElementById("sp-image").value.trim(),
-                        p_link: document.getElementById("sp-link").value.trim(),
-                        p_category: document.getElementById("sp-category").value.trim(),
-                        p_target_country: document.getElementById("sp-country").value,
-                        p_price_note: document.getElementById("sp-price").value.trim() || null,
-                        p_shipping_note: document.getElementById("sp-shipping").value.trim() || null,
-                        p_is_featured: document.getElementById("sp-featured").checked,
-                        p_featured_order: parseInt(document.getElementById("sp-order").value, 10) || 0
-                    };
+                        const payload = {
+                            p_name: document.getElementById("sp-name").value.trim(),
+                            p_image: document.getElementById("sp-image").value.trim(),
+                            p_link: document.getElementById("sp-link").value.trim(),
+                            p_category: document.getElementById("sp-category").value.trim(),
+                            p_target_country: document.getElementById("sp-country").value,
+                            p_price_note: document.getElementById("sp-price").value.trim() || null,
+                            p_shipping_note: document.getElementById("sp-shipping").value.trim() || null,
+                            p_is_featured: document.getElementById("sp-featured").checked,
+                            p_featured_order: parseInt(document.getElementById("sp-order").value, 10) || 0
+                        };
 
-                    try {
-                        let error;
-                        if (isEdit) {
-                            payload.p_product_id = product.id;
-                            ({
-                                error
-                            } = await sb.rpc("admin_update_shop_product", payload));
-                        } else {
-                            ({
-                                error
-                            } = await sb.rpc("admin_add_shop_product", payload));
+                        try {
+                            let error;
+                            if (isEdit) {
+                                payload.p_product_id = product.id;
+                                ({
+                                    error
+                                } = await sb.rpc("admin_update_shop_product", payload));
+                            } else {
+                                ({
+                                    error
+                                } = await sb.rpc("admin_add_shop_product", payload));
+                            }
+                            if (error) throw error;
+
+                            toast(isEdit ? "Product updated." : "Product added.", "ok");
+                            closeShopProductModal();
+                            await loadShopProducts();
+                            render();
+                        } catch (err) {
+                            console.error(err);
+                            statusEl.className = "status show err";
+                            statusEl.textContent = err.message || "Could not save.";
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = oldText;
                         }
-                        if (error) throw error;
+                    });
+                }
 
-                        toast(isEdit ? "Product updated." : "Product added.", "ok");
-                        closeShopProductModal();
-                        await loadShopProducts();
-                        render();
-                    } catch (err) {
-                        console.error(err);
-                        statusEl.className = "status show err";
-                        statusEl.textContent = err.message || "Could not save.";
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = oldText;
-                    }
-                });
-            }
+                function closeShopProductModal() {
+                    shopProductModal.classList.remove("open");
+                    shopProductModal.setAttribute("aria-hidden", "true");
+                }
 
-            function closeShopProductModal() {
-                shopProductModal.classList.remove("open");
-                shopProductModal.setAttribute("aria-hidden", "true");
-            }
+                /* ---------------- Bulk import modal ---------------- */
 
-            /* ---------------- Bulk import modal ---------------- */
-
-            function openBulkImportModal() {
-                bulkImportModalBody.innerHTML = `
+                function openBulkImportModal() {
+                    bulkImportModalBody.innerHTML = `
       <button class="modal-close" type="button" id="bulk-modal-close" aria-label="Close">×</button>
       <h3>Bulk import products</h3>
       <p class="modal-sub">Paste CSV data below. The first line must be the header row.</p>
@@ -2650,485 +2681,584 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
       </div>
     `;
 
-                bulkImportModal.classList.add("open");
-                bulkImportModal.setAttribute("aria-hidden", "false");
+                    bulkImportModal.classList.add("open");
+                    bulkImportModal.setAttribute("aria-hidden", "false");
 
-                document.getElementById("bulk-modal-submit").addEventListener("click", async () => {
-                    const statusEl = document.getElementById("bulk-status");
-                    const submitBtn = document.getElementById("bulk-modal-submit");
-                    statusEl.className = "status";
+                    document.getElementById("bulk-modal-submit").addEventListener("click", async () => {
+                        const statusEl = document.getElementById("bulk-status");
+                        const submitBtn = document.getElementById("bulk-modal-submit");
+                        statusEl.className = "status";
 
-                    const raw = document.getElementById("bulk-csv").value;
-                    const parsed = parseCSV(raw);
-                    if (parsed.error) {
-                        statusEl.className = "status show err";
-                        statusEl.textContent = parsed.error;
-                        return;
-                    }
-                    if (parsed.rows.length === 0) {
-                        statusEl.className = "status show err";
-                        statusEl.textContent = "No data rows found.";
-                        return;
-                    }
-
-                    submitBtn.disabled = true;
-                    const oldText = submitBtn.textContent;
-                    submitBtn.textContent = "Importing…";
-
-                    try {
-                        const {
-                            data,
-                            error
-                        } = await sb.rpc("admin_bulk_import_shop_products", {
-                            p_rows: parsed.rows
-                        });
-                        if (error) throw error;
-
-                        const result = (data && data[0]) || {
-                            inserted: 0,
-                            failed: 0,
-                            errors: []
-                        };
-                        let msg = `Inserted ${result.inserted}. Failed ${result.failed}.`;
-                        if (result.errors && result.errors.length) {
-                            msg += "\n\nErrors:\n" + result.errors.slice(0, 10).join("\n");
+                        const raw = document.getElementById("bulk-csv").value;
+                        const parsed = parseCSV(raw);
+                        if (parsed.error) {
+                            statusEl.className = "status show err";
+                            statusEl.textContent = parsed.error;
+                            return;
                         }
-                        statusEl.className = "status show " + (result.failed > 0 ? "err" : "ok");
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        statusEl.textContent = msg;
+                        if (parsed.rows.length === 0) {
+                            statusEl.className = "status show err";
+                            statusEl.textContent = "No data rows found.";
+                            return;
+                        }
 
-                        await loadShopProducts();
-                        setTimeout(() => {
-                            closeBulkImportModal();
-                            render();
-                        }, 2000);
-                    } catch (err) {
-                        console.error(err);
-                        statusEl.className = "status show err";
-                        statusEl.textContent = err.message || "Import failed.";
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = oldText;
-                    }
-                });
-            }
+                        submitBtn.disabled = true;
+                        const oldText = submitBtn.textContent;
+                        submitBtn.textContent = "Importing…";
 
-            function closeBulkImportModal() {
-                bulkImportModal.classList.remove("open");
-                bulkImportModal.setAttribute("aria-hidden", "true");
-            }
+                        try {
+                            const {
+                                data,
+                                error
+                            } = await sb.rpc("admin_bulk_import_shop_products", {
+                                p_rows: parsed.rows
+                            });
+                            if (error) throw error;
 
-            function parseCSV(text) {
-                if (!text || !text.trim()) return {
-                    rows: [],
-                    error: "No data pasted."
-                };
-                const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim().length > 0);
-                if (lines.length < 2) return {
-                    rows: [],
-                    error: "Need a header row + at least one data row."
-                };
+                            const result = (data && data[0]) || {
+                                inserted: 0,
+                                failed: 0,
+                                errors: []
+                            };
+                            let msg = `Inserted ${result.inserted}. Failed ${result.failed}.`;
+                            if (result.errors && result.errors.length) {
+                                msg += "\n\nErrors:\n" + result.errors.slice(0, 10).join("\n");
+                            }
+                            statusEl.className = "status show " + (result.failed > 0 ? "err" : "ok");
+                            statusEl.style.whiteSpace = "pre-wrap";
+                            statusEl.textContent = msg;
 
-                const header = splitCSVLine(lines[0]).map(h => h.trim().toLowerCase());
-                const required = ["name", "image", "link", "category", "target_country"];
-                for (const r of required) {
-                    if (!header.includes(r)) return {
+                            await loadShopProducts();
+                            setTimeout(() => {
+                                closeBulkImportModal();
+                                render();
+                            }, 2000);
+                        } catch (err) {
+                            console.error(err);
+                            statusEl.className = "status show err";
+                            statusEl.textContent = err.message || "Import failed.";
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = oldText;
+                        }
+                    });
+                }
+
+                function closeBulkImportModal() {
+                    bulkImportModal.classList.remove("open");
+                    bulkImportModal.setAttribute("aria-hidden", "true");
+                }
+
+                function parseCSV(text) {
+                    if (!text || !text.trim()) return {
                         rows: [],
-                        error: `Missing required column: ${r}`
+                        error: "No data pasted."
+                    };
+                    const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim().length > 0);
+                    if (lines.length < 2) return {
+                        rows: [],
+                        error: "Need a header row + at least one data row."
+                    };
+
+                    const header = splitCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+                    const required = ["name", "image", "link", "category", "target_country"];
+                    for (const r of required) {
+                        if (!header.includes(r)) return {
+                            rows: [],
+                            error: `Missing required column: ${r}`
+                        };
+                    }
+
+                    const rows = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = splitCSVLine(lines[i]);
+                        const row = {};
+                        header.forEach((h, idx) => {
+                            row[h] = (cols[idx] || "").trim();
+                        });
+                        if (!row.name && !row.link) continue;
+                        rows.push(row);
+                    }
+                    return {
+                        rows,
+                        error: null
                     };
                 }
 
-                const rows = [];
-                for (let i = 1; i < lines.length; i++) {
-                    const cols = splitCSVLine(lines[i]);
-                    const row = {};
-                    header.forEach((h, idx) => {
-                        row[h] = (cols[idx] || "").trim();
-                    });
-                    if (!row.name && !row.link) continue;
-                    rows.push(row);
+                function splitCSVLine(line) {
+                    const out = [];
+                    let cur = "";
+                    let inQ = false;
+                    for (let i = 0; i < line.length; i++) {
+                        const ch = line[i];
+                        if (ch === '"') {
+                            if (inQ && line[i + 1] === '"') {
+                                cur += '"';
+                                i++;
+                            } else inQ = !inQ;
+                        } else if (ch === ',' && !inQ) {
+                            out.push(cur);
+                            cur = "";
+                        } else {
+                            cur += ch;
+                        }
+                    }
+                    out.push(cur);
+                    return out;
                 }
-                return {
-                    rows,
-                    error: null
-                };
-            }
 
-            function splitCSVLine(line) {
-                const out = [];
-                let cur = "";
-                let inQ = false;
-                for (let i = 0; i < line.length; i++) {
-                    const ch = line[i];
-                    if (ch === '"') {
-                        if (inQ && line[i + 1] === '"') {
-                            cur += '"';
-                            i++;
-                        } else inQ = !inQ;
-                    } else if (ch === ',' && !inQ) {
-                        out.push(cur);
-                        cur = "";
-                    } else {
-                        cur += ch;
+                /* ---------------- Actions ---------------- */
+
+                async function handleVendorAction(action, vendorId) {
+                    try {
+                        if (action === "approve-vendor") {
+                            const {
+                                error
+                            } = await sb.rpc("admin_approve_vendor", {
+                                p_vendor_id: vendorId
+                            });
+                            if (error) throw error;
+                            toast("Vendor approved.", "ok");
+                        } else if (action === "reject-vendor") {
+                            const reason = prompt("Reason for rejection (min 5 chars):", "");
+                            if (reason === null) return;
+                            if (reason.trim().length < 5) {
+                                toast("Reason too short.", "err");
+                                return;
+                            }
+                            const {
+                                error
+                            } = await sb.rpc("admin_reject_vendor", {
+                                p_vendor_id: vendorId,
+                                p_reason: reason.trim()
+                            });
+                            if (error) throw error;
+                            toast("Vendor rejected.", "ok");
+                        } else if (action === "suspend-vendor") {
+                            const reason = prompt("Reason for suspension (optional):", "");
+                            if (reason === null) return;
+                            const {
+                                error
+                            } = await sb.rpc("admin_suspend_vendor", {
+                                p_vendor_id: vendorId,
+                                p_reason: reason.trim()
+                            });
+                            if (error) throw error;
+                            toast("Vendor suspended.", "ok");
+                        } else if (action === "restore-vendor") {
+                            const {
+                                error
+                            } = await sb.rpc("admin_restore_vendor", {
+                                p_vendor_id: vendorId
+                            });
+                            if (error) throw error;
+                            toast("Vendor restored.", "ok");
+                        } else if (action === "set-limit") {
+                            const v = vendors.find(x => x.vendor_id === vendorId);
+                            const current = v ? v.product_limit : 10;
+                            const value = prompt(`Set product limit for this vendor (currently ${current}):`, String(current));
+                            if (value === null) return;
+                            const n = parseInt(value, 10);
+                            if (!n || n < 1 || n > 500) {
+                                toast("Limit must be 1–500.", "err");
+                                return;
+                            }
+                            const {
+                                error
+                            } = await sb.rpc("admin_set_vendor_limit", {
+                                p_vendor_id: vendorId,
+                                p_limit: n
+                            });
+                            if (error) throw error;
+                            toast("Limit updated to " + n + ".", "ok");
+                        }
+                        closeVendorModal();
+                        await loadVendors();
+                        render();
+                    } catch (e) {
+                        console.error(e);
+                        toast(e.message || "Action failed.", "err");
                     }
                 }
-                out.push(cur);
-                return out;
-            }
 
-            /* ---------------- Actions ---------------- */
-
-            async function handleVendorAction(action, vendorId) {
-                try {
-                    if (action === "approve-vendor") {
-                        const {
-                            error
-                        } = await sb.rpc("admin_approve_vendor", {
-                            p_vendor_id: vendorId
-                        });
-                        if (error) throw error;
-                        toast("Vendor approved.", "ok");
-                    } else if (action === "reject-vendor") {
-                        const reason = prompt("Reason for rejection (min 5 chars):", "");
-                        if (reason === null) return;
-                        if (reason.trim().length < 5) {
-                            toast("Reason too short.", "err");
-                            return;
+                async function handleProductAction(action, productId) {
+                    try {
+                        if (action === "approve-product") {
+                            const {
+                                error
+                            } = await sb.rpc("admin_approve_vendor_product", {
+                                p_product_id: productId
+                            });
+                            if (error) throw error;
+                            toast("Product approved.", "ok");
+                        } else if (action === "reject-product") {
+                            const reason = prompt("Reason for rejection (min 5 chars):", "");
+                            if (reason === null) return;
+                            if (reason.trim().length < 5) {
+                                toast("Reason too short.", "err");
+                                return;
+                            }
+                            const {
+                                error
+                            } = await sb.rpc("admin_reject_vendor_product", {
+                                p_product_id: productId,
+                                p_reason: reason.trim()
+                            });
+                            if (error) throw error;
+                            toast("Product rejected.", "ok");
                         }
-                        const {
-                            error
-                        } = await sb.rpc("admin_reject_vendor", {
-                            p_vendor_id: vendorId,
-                            p_reason: reason.trim()
-                        });
-                        if (error) throw error;
-                        toast("Vendor rejected.", "ok");
-                    } else if (action === "suspend-vendor") {
-                        const reason = prompt("Reason for suspension (optional):", "");
-                        if (reason === null) return;
-                        const {
-                            error
-                        } = await sb.rpc("admin_suspend_vendor", {
-                            p_vendor_id: vendorId,
-                            p_reason: reason.trim()
-                        });
-                        if (error) throw error;
-                        toast("Vendor suspended.", "ok");
-                    } else if (action === "restore-vendor") {
-                        const {
-                            error
-                        } = await sb.rpc("admin_restore_vendor", {
-                            p_vendor_id: vendorId
-                        });
-                        if (error) throw error;
-                        toast("Vendor restored.", "ok");
-                    } else if (action === "set-limit") {
-                        const v = vendors.find(x => x.vendor_id === vendorId);
-                        const current = v ? v.product_limit : 10;
-                        const value = prompt(`Set product limit for this vendor (currently ${current}):`, String(current));
-                        if (value === null) return;
-                        const n = parseInt(value, 10);
-                        if (!n || n < 1 || n > 500) {
-                            toast("Limit must be 1–500.", "err");
-                            return;
-                        }
-                        const {
-                            error
-                        } = await sb.rpc("admin_set_vendor_limit", {
-                            p_vendor_id: vendorId,
-                            p_limit: n
-                        });
-                        if (error) throw error;
-                        toast("Limit updated to " + n + ".", "ok");
+                        await loadVendorProducts();
+                        render();
+                    } catch (e) {
+                        console.error(e);
+                        toast(e.message || "Action failed.", "err");
                     }
-                    closeVendorModal();
-                    await loadVendors();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Action failed.", "err");
                 }
-            }
 
-            async function handleProductAction(action, productId) {
-                try {
-                    if (action === "approve-product") {
+                async function handleCategoryAction(action, catId) {
+                    try {
+                        if (action === "edit-cat") {
+                            const c = categories.find(x => x.id === catId);
+                            if (!c) return;
+                            const name = prompt("Category name:", c.name);
+                            if (name === null) return;
+                            const trimmed = name.trim();
+                            if (trimmed.length < 2) {
+                                toast("Name too short.", "err");
+                                return;
+                            }
+                            const sortStr = prompt("Sort order (lower = earlier):", String(c.sort_order));
+                            if (sortStr === null) return;
+                            const sort = parseInt(sortStr, 10);
+                            if (Number.isNaN(sort)) {
+                                toast("Invalid sort order.", "err");
+                                return;
+                            }
+                            const {
+                                error
+                            } = await sb.from("vendor_categories")
+                                .update({
+                                    name: trimmed,
+                                    sort_order: sort
+                                })
+                                .eq("id", catId);
+                            if (error) throw error;
+                            toast("Category updated.", "ok");
+                        } else if (action === "activate-cat") {
+                            const {
+                                error
+                            } = await sb.from("vendor_categories").update({
+                                is_active: true
+                            }).eq("id", catId);
+                            if (error) throw error;
+                            toast("Category activated.", "ok");
+                        } else if (action === "deactivate-cat") {
+                            const {
+                                error
+                            } = await sb.from("vendor_categories").update({
+                                is_active: false
+                            }).eq("id", catId);
+                            if (error) throw error;
+                            toast("Category deactivated.", "ok");
+                        } else if (action === "delete-cat") {
+                            if (!confirm("Delete this category permanently? Products using it will have their category cleared.")) return;
+                            const {
+                                error
+                            } = await sb.from("vendor_categories").delete().eq("id", catId);
+                            if (error) {
+                                if (error.code === "23503") {
+                                    toast("Category is used by products — deactivate it instead.", "err");
+                                } else {
+                                    throw error;
+                                }
+                                return;
+                            }
+                            toast("Category deleted.", "ok");
+                        }
+                        await loadCategories();
+                        render();
+                    } catch (e) {
+                        console.error(e);
+                        toast(e.message || "Action failed.", "err");
+                    }
+                }
+
+                async function handleShopProductDelete(productId, productName) {
+                    if (!confirm(`Delete "${productName}" permanently? This cannot be undone.`)) return;
+                    try {
                         const {
                             error
-                        } = await sb.rpc("admin_approve_vendor_product", {
+                        } = await sb.rpc("admin_delete_shop_product", {
                             p_product_id: productId
                         });
                         if (error) throw error;
-                        toast("Product approved.", "ok");
-                    } else if (action === "reject-product") {
-                        const reason = prompt("Reason for rejection (min 5 chars):", "");
-                        if (reason === null) return;
-                        if (reason.trim().length < 5) {
-                            toast("Reason too short.", "err");
-                            return;
-                        }
+                        toast("Product deleted.", "ok");
+                        await loadShopProducts();
+                        render();
+                    } catch (e) {
+                        console.error(e);
+                        toast(e.message || "Delete failed.", "err");
+                    }
+                }
+
+                async function addCategory() {
+                    const nameEl = document.getElementById("cat-new-name");
+                    const sortEl = document.getElementById("cat-new-sort");
+                    if (!nameEl) return;
+                    const name = nameEl.value.trim();
+                    const sort = parseInt(sortEl.value, 10) || 100;
+                    if (name.length < 2) {
+                        toast("Category name too short.", "err");
+                        return;
+                    }
+                    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+                    if (!slug) {
+                        toast("Category name must contain letters or numbers.", "err");
+                        return;
+                    }
+                    try {
                         const {
                             error
-                        } = await sb.rpc("admin_reject_vendor_product", {
-                            p_product_id: productId,
-                            p_reason: reason.trim()
+                        } = await sb.from("vendor_categories").insert({
+                            name,
+                            slug,
+                            sort_order: sort,
+                            is_active: true
                         });
                         if (error) throw error;
-                        toast("Product rejected.", "ok");
+                        toast("Category added.", "ok");
+                        await loadCategories();
+                        render();
+                    } catch (e) {
+                        console.error(e);
+                        toast(e.message || "Add failed.", "err");
                     }
-                    await loadVendorProducts();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Action failed.", "err");
                 }
-            }
 
-            async function handleCategoryAction(action, catId) {
-                try {
-                    if (action === "edit-cat") {
-                        const c = categories.find(x => x.id === catId);
-                        if (!c) return;
-                        const name = prompt("Category name:", c.name);
-                        if (name === null) return;
-                        const trimmed = name.trim();
-                        if (trimmed.length < 2) {
-                            toast("Name too short.", "err");
+                /* ---------------- Click handling ---------------- */
+
+                document.addEventListener("click", async (e) => {
+                        const tabBtn = e.target.closest(".tab-btn[data-tab]");
+                        if (tabBtn) {
+                            tab = tabBtn.dataset.tab;
+                            if (tab === "log") await loadLogs();
+                            if (tab === "shop") await loadShopProducts();
+                            if (tab === "letters") await Promise.all([loadLetterReports(), loadLetters()]);
+                            if (tab === "gifts") await loadGifts();
+                            if (tab === "npc") await loadAllNpc();
+                            render();
                             return;
                         }
-                        const sortStr = prompt("Sort order (lower = earlier):", String(c.sort_order));
-                        if (sortStr === null) return;
-                        const sort = parseInt(sortStr, 10);
-                        if (Number.isNaN(sort)) {
-                            toast("Invalid sort order.", "err");
+                        // ── NPC subtab switching ──────────────────────────────────
+                        const npcSub = e.target.closest("[data-npc-subtab]");
+                        if (npcSub) {
+                            npcSubTab = npcSub.dataset.npcSubtab;
+                            if (npcSubTab === "queue-status" && npcQueue.length === 0) await loadNpcQueue();
+                            render();
                             return;
                         }
-                        const {
-                            error
-                        } = await sb.from("vendor_categories")
-                            .update({
-                                name: trimmed,
-                                sort_order: sort
-                            })
-                            .eq("id", catId);
-                        if (error) throw error;
-                        toast("Category updated.", "ok");
-                    } else if (action === "activate-cat") {
-                        const {
-                            error
-                        } = await sb.from("vendor_categories").update({
-                            is_active: true
-                        }).eq("id", catId);
-                        if (error) throw error;
-                        toast("Category activated.", "ok");
-                    } else if (action === "deactivate-cat") {
-                        const {
-                            error
-                        } = await sb.from("vendor_categories").update({
-                            is_active: false
-                        }).eq("id", catId);
-                        if (error) throw error;
-                        toast("Category deactivated.", "ok");
-                    } else if (action === "delete-cat") {
-                        if (!confirm("Delete this category permanently? Products using it will have their category cleared.")) return;
-                        const {
-                            error
-                        } = await sb.from("vendor_categories").delete().eq("id", catId);
-                        if (error) {
-                            if (error.code === "23503") {
-                                toast("Category is used by products — deactivate it instead.", "err");
-                            } else {
-                                throw error;
+
+                        // ── NPC queue status filter ───────────────────────────────
+                        const npcStatus = e.target.closest("[data-npc-status]");
+                        if (npcStatus) {
+                            npcFilter.status = npcStatus.dataset.npcStatus;
+                            await loadNpcQueue();
+                            render();
+                            return;
+                        }
+
+                        // ── NPC action buttons ────────────────────────────────────
+                        const npcAct = e.target.closest("[data-action='toggle-npc-active'], [data-action='cancel-queued'], [data-action='retry-queued']");
+                        if (npcAct) {
+                            const a = npcAct.dataset.action;
+                            npcAct.disabled = true;
+                            if (a === "toggle-npc-active") {
+                                await handleNpcToggleActive(npcAct.dataset.npcId);
+                                return;
+                            }
+                            if (a === "cancel-queued") {
+                                const {
+                                    error
+                                } = await sb.rpc("admin_cancel_queued", {
+                                    p_ids: [npcAct.dataset.id]
+                                });
+                                if (error) {
+                                    toast(error.message, "err");
+                                    npcAct.disabled = false;
+                                    return;
+                                }
+                                toast("Cancelled.", "ok");
+                                await Promise.all([loadNpcQueue(), loadNpcStats()]);
+                                render();
+                                return;
+                            }
+                            if (a === "retry-queued") {
+                                const {
+                                    error
+                                } = await sb.rpc("admin_retry_queued", {
+                                    p_ids: [npcAct.dataset.id]
+                                });
+                                if (error) {
+                                    toast(error.message, "err");
+                                    npcAct.disabled = false;
+                                    return;
+                                }
+                                toast("Retrying.", "ok");
+                                await Promise.all([loadNpcQueue(), loadNpcStats()]);
+                                render();
+                                return;
+                            }
+                        }
+
+                        // ── NPC buttons by id ─────────────────────────────────────
+                        if (e.target.id === "npc-create-btn") {
+                            openNpcBulkCreateModal();
+                            return;
+                        }
+                        if (e.target.id === "npc-help-btn") {
+                            openNpcHelpModal();
+                            return;
+                        }
+                        if (e.target.id === "npc-help-btn-queue") {
+                            openNpcHelpModal();
+                            return;
+                        }
+                        if (e.target.id === "npc-queue-open-btn") {
+                            openNpcQueueContentModal();
+                            return;
+                        }
+                        if (e.target.id === "npc-queue-refresh") {
+                            await Promise.all([loadNpcQueue(), loadNpcStats()]);
+                            render();
+                            return;
+                        }
+                        if (e.target.id === "npc-queue-open-btn") {
+                            openNpcQueueContentModal();
+                            return;
+                        }
+                        if (e.target.id === "npc-queue-refresh") {
+                            await Promise.all([loadNpcQueue(), loadNpcStats()]);
+                            render();
+                            return;
+                        }
+
+
+                        if (e.target.id === "npc-purge-btn") {
+                            const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
+                            if (confirmText !== "PURGE") {
+                                if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
+                                return;
+                            }
+
+                            e.target.disabled = true;
+                            e.target.textContent = "Purging...";
+
+                            try {
+                                const {
+                                    error
+                                } = await sb.rpc("admin_purge_all_npcs");
+                                if (error) throw error;
+                                toast("All NPCs and content purged successfully.", "ok");
+                                await loadAllNpc();
+                                render();
+                            } catch (err) {
+                                console.error(err);
+                                toast(err.message || "Purge failed.", "err");
+                                e.target.disabled = false;
+                                e.target.textContent = "🗑️ Purge All NPCs & Content";
                             }
                             return;
                         }
-                        toast("Category deleted.", "ok");
-                    }
-                    await loadCategories();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Action failed.", "err");
-                }
-            }
+                        if (e.target.id === "btn-generate-prompt") {
+                            const select = document.getElementById("ai-prompt-npc-select");
+                            let selectedOpts = Array.from(select.selectedOptions);
 
-            async function handleShopProductDelete(productId, productName) {
-                if (!confirm(`Delete "${productName}" permanently? This cannot be undone.`)) return;
-                try {
-                    const {
-                        error
-                    } = await sb.rpc("admin_delete_shop_product", {
-                        p_product_id: productId
-                    });
-                    if (error) throw error;
-                    toast("Product deleted.", "ok");
-                    await loadShopProducts();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Delete failed.", "err");
-                }
-            }
+                            if (selectedOpts.length === 0) {
+                                const allOpts = Array.from(select.options);
+                                allOpts.sort(() => 0.5 - Math.random());
+                                selectedOpts = allOpts.slice(0, 10);
+                            } else if (selectedOpts.length > 10) {
+                                selectedOpts = selectedOpts.slice(0, 10);
+                            }
 
-            async function addCategory() {
-                const nameEl = document.getElementById("cat-new-name");
-                const sortEl = document.getElementById("cat-new-sort");
-                if (!nameEl) return;
-                const name = nameEl.value.trim();
-                const sort = parseInt(sortEl.value, 10) || 100;
-                if (name.length < 2) {
-                    toast("Category name too short.", "err");
-                    return;
-                }
-                const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-                if (!slug) {
-                    toast("Category name must contain letters or numbers.", "err");
-                    return;
-                }
-                try {
-                    const {
-                        error
-                    } = await sb.from("vendor_categories").insert({
-                        name,
-                        slug,
-                        sort_order: sort,
-                        is_active: true
-                    });
-                    if (error) throw error;
-                    toast("Category added.", "ok");
-                    await loadCategories();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Add failed.", "err");
-                }
-            }
+                            const selectedIds = new Set(selectedOpts.map(o => o.value));
+                            const chosenNpcs = npcs.filter(n => selectedIds.has(n.npc_id));
 
-            /* ---------------- Click handling ---------------- */
+                            const csvRows = chosenNpcs.map(n => {
+                                const cleanBio = (n.bio || "").replace(/"/g, '""');
+                                const cleanVoice = (n.voice_notes || "").replace(/"/g, '""');
+                                const cleanInterests = (n.interests || []).join(',');
+                                return `${n.first_name},${n.last_name || ''},${n.age || 30},"${cleanBio}",${n.country || ''},${n.gender || ''},${n.timezone || ''},${n.tier || 'regular'},"${cleanVoice}","${cleanInterests}",${n.activity_weight || 1.0}`;
+                            }).join("\n");
 
-            document.addEventListener("click", async (e) => {
-                const tabBtn = e.target.closest(".tab-btn[data-tab]");
-                if (tabBtn) {
-                    tab = tabBtn.dataset.tab;
-                    if (tab === "log") await loadLogs();
-                    if (tab === "shop") await loadShopProducts();
-                    if (tab === "letters") await Promise.all([loadLetterReports(), loadLetters()]);
-                    if (tab === "gifts") await loadGifts();
-                    if (tab === "npc") await loadAllNpc();
-                    render();
-                    return;
-                }
-                // ── NPC subtab switching ──────────────────────────────────
-                const npcSub = e.target.closest("[data-npc-subtab]");
-                if (npcSub) {
-                    npcSubTab = npcSub.dataset.npcSubtab;
-                    if (npcSubTab === "queue-status" && npcQueue.length === 0) await loadNpcQueue();
-                    render();
-                    return;
-                }
+                            const promptText = `You are generating seed content for a community called "The Whacky Rack" (a site about bizarre products, weird world festivals, and strange history). 
 
-                // ── NPC queue status filter ───────────────────────────────
-                const npcStatus = e.target.closest("[data-npc-status]");
-                if (npcStatus) {
-                    npcFilter.status = npcStatus.dataset.npcStatus;
-                    await loadNpcQueue();
-                    render();
-                    return;
-                }
+I am going to give you a list of ${chosenNpcs.length} NPC personas. For each persona, generate 3 Yaps and 1 Tape.
+A Yap is a Reddit-style text post. A Tape is a short caption sharing a product.
 
-                // ── NPC action buttons ────────────────────────────────────
-                const npcAct = e.target.closest("[data-action='toggle-npc-active'], [data-action='cancel-queued'], [data-action='retry-queued']");
-                if (npcAct) {
-                    const a = npcAct.dataset.action;
-                    npcAct.disabled = true;
-                    if (a === "toggle-npc-active") {
-                        await handleNpcToggleActive(npcAct.dataset.npcId);
-                        return;
-                    }
-                    if (a === "cancel-queued") {
-                        const {
-                            error
-                        } = await sb.rpc("admin_cancel_queued", {
-                            p_ids: [npcAct.dataset.id]
-                        });
-                        if (error) {
-                            toast(error.message, "err");
-                            npcAct.disabled = false;
+TARGET CONTENT:
+- 30% should be about "world" (strange festivals, weird traditions).
+- 30% about "blog" (weird news, odd facts).
+- 40% about "product" (weird items you can buy).
+- Match the "voice_notes" perfectly. If they are a lurker, make it brief. If they are a power user, make it detailed.
+
+Output format MUST be raw CSV with these exact headers:
+npc_username,action_type,delay_hours,title,body,caption,product_id,target_type,target_id
+
+Rules:
+1. "npc_username": Use the exact "first_name" of the persona from my list.
+2. "action_type": Either "yap" or "tape".
+3. "delay_hours": A random number between 1 and 720.
+4. "title": Only for Yaps. Make it punchy.
+5. "body": For Yaps, 2-4 sentences. For Tapes, leave blank.
+6. "caption": Only for Tapes. 1 sentence.
+7. "target_type": "world", "blog", or "product".
+8. "target_id": For world/blog, invent a slug (e.g., "japan-kanamara-matsuri"). For product, leave blank.
+9. Output ONLY raw CSV. Do not wrap in markdown blocks. Do not add conversational text.
+
+Here are the personas:
+${csvRows}`;
+
+                            const wrap = document.getElementById("ai-prompt-output-wrap");
+                            document.getElementById("ai-prompt-text").value = promptText;
+                            wrap.style.display = "block";
                             return;
                         }
-                        toast("Cancelled.", "ok");
-                        await Promise.all([loadNpcQueue(), loadNpcStats()]);
-                        render();
-                        return;
-                    }
-                    if (a === "retry-queued") {
-                        const {
-                            error
-                        } = await sb.rpc("admin_retry_queued", {
-                            p_ids: [npcAct.dataset.id]
-                        });
-                        if (error) {
-                            toast(error.message, "err");
-                            npcAct.disabled = false;
+
+                        if (e.target.id === "btn-copy-prompt") {
+                            const ta = document.getElementById("ai-prompt-text");
+                            if (ta) {
+                                ta.select();
+                                document.execCommand("copy");
+                                toast("Copied to clipboard!", "ok");
+                            }
                             return;
                         }
-                        toast("Retrying.", "ok");
-                        await Promise.all([loadNpcQueue(), loadNpcStats()]);
-                        render();
-                        return;
-                    }
-                }
 
-                // ── NPC buttons by id ─────────────────────────────────────
-                if (e.target.id === "npc-create-btn") {
-                    openNpcBulkCreateModal();
-                    return;
-                }
-                if (e.target.id === "npc-help-btn") {
-                    openNpcHelpModal();
-                    return;
-                }
-                if (e.target.id === "npc-help-btn-queue") {
-                    openNpcHelpModal();
-                    return;
-                }
-                if (e.target.id === "npc-queue-open-btn") {
-                    openNpcQueueContentModal();
-                    return;
-                }
-                if (e.target.id === "npc-queue-refresh") {
-                    await Promise.all([loadNpcQueue(), loadNpcStats()]);
-                    render();
-                    return;
-                }
-        if (e.target.id === "npc-queue-open-btn") { openNpcQueueContentModal();   return; }
-        if (e.target.id === "npc-queue-refresh")  { await Promise.all([loadNpcQueue(), loadNpcStats()]); render(); return; }
+                        if (e.target.id === "btn-generate-prompt") {
+                            const select = document.getElementById("ai-prompt-npc-select");
+                            let selectedOpts = Array.from(select.selectedOptions);
 
-     
-        if (e.target.id === "npc-purge-btn") {
-          const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
-          if (confirmText !== "PURGE") {
-            if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
-            return;
-          }
-          
-          e.target.disabled = true;
-          e.target.textContent = "Purging...";
-          
-          try {
-            const { error } = await sb.rpc("admin_purge_all_npcs");
-            if (error) throw error;
-            toast("All NPCs and content purged successfully.", "ok");
-            await loadAllNpc();
-            render();
-          } catch (err) {
-            console.error(err);
-            toast(err.message || "Purge failed.", "err");
-            e.target.disabled = false;
-            e.target.textContent = "🗑️ Purge All NPCs & Content";
-          }
-          return;
-        }
-  
+                            // If none selected, pick 10 random
+                            if (selectedOpts.length === 0) {
+                                const allOpts = Array.from(select.options);
+                                allOpts.sort(() => 0.5 - Math.random());
+                                selectedOpts = allOpts.slice(0, 10);
+                            } else if (selectedOpts.length > 10) {
+                                selectedOpts = selectedOpts.slice(0, 10);
+                            }
+
+                            const selectedIds = new Set(selectedOpts.map(o => o.value));
+                            const chosenNpcs = npcs.filter(n => selectedIds.has(n.npc_id));
+
+                            const csvRows = chosenNpcs.map(n => {
+                                // Safely escape quotes in the CSV for ChatGPT
+                                const cleanBio = (n.bio || "").replace(/"/g, '""');
+                                const cleanVoice = (n.voice_notes || "").replace(/"/g, '""');
+                                const cleanInterests = (n.interests || []).join(',');
+                                return `${n.first_name},${n.last_name || ''},${n.age || 30},"${cleanBio}",${n.country || ''},${n.gender || ''},${n.timezone || ''},${n.tier || 'regular'},"${cleanVoice}","${cleanInterests}",${n.activity_weight || 1.0}`;
+                            }).join("\n");
+
+                            const promptText = `You are generating seed content for a community called "The Whacky Rack" (a site about bizarre products, weird world festivals, and strange history). 
 
                 const vf = e.target.closest("[data-vendor-filter]");
                 if (vf) {
@@ -3517,7 +3647,10 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                 }
 
                 if (action === "delete-gift") {
-                    if (!confirm(`Delete "${btn.dataset.giftName}"? Cannot be undone. Deactivate instead if this gift has ever been sent.`)) return;
+                    if (!confirm(`
+                            Delete "${btn.dataset.giftName}" ? Cannot be undone.Deactivate instead
+                            if this gift has ever been sent.
+                            `)) return;
                     btn.disabled = true;
                     try {
                         const {
@@ -3612,40 +3745,42 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                     }
                 } = await sb.auth.getSession();
                 if (!session) {
-                    root.innerHTML = `<div class="err-card">
-        <h2>Sign in required</h2>
-        <p>You must be signed in as an admin to view this page.</p>
-        <p><a href="login.html">Sign in →</a></p>
-      </div>`;
-                    return;
-                }
-                const {
-                    data: profile
-                } = await sb.from("profiles")
-                    .select("id, username, is_admin")
-                    .eq("id", session.user.id)
-                    .maybeSingle();
-                me = profile;
+                    root.innerHTML = ` < div class = "err-card" >
+                            <
+                            h2 > Sign in required < /h2> <
+                                p > You must be signed in as an admin to view this page. < /p> <
+                                p > < a href = "login.html" > Sign in → < /a></p >
+                                <
+                                /div>`;
+                            return;
+                        }
+                        const {
+                            data: profile
+                        } = await sb.from("profiles")
+                            .select("id, username, is_admin")
+                            .eq("id", session.user.id)
+                            .maybeSingle();
+                        me = profile;
 
-                if (!me || !me.is_admin) {
-                    root.innerHTML = `<div class="err-card">
+                        if (!me || !me.is_admin) {
+                            root.innerHTML = `<div class="err-card">
         <h2>Admins only</h2>
         <p>This page is only for moderators.</p>
         <p><a href="index.html">← Back home</a></p>
       </div>`;
-                    return;
-                }
+                            return;
+                        }
 
-                await loadAll();
-                render();
-            }
-            /* ============================================================
-               NPC MODALS + ACTIONS
-               ============================================================ */
+                        await loadAll();
+                        render();
+                    }
+                    /* ============================================================
+                       NPC MODALS + ACTIONS
+                       ============================================================ */
 
-            function openNpcBulkCreateModal() {
-                const body = document.getElementById("npc-bulk-modal-body");
-                body.innerHTML = `
+                    function openNpcBulkCreateModal() {
+                        const body = document.getElementById("npc-bulk-modal-body");
+                        body.innerHTML = `
       <button class="modal-close" type="button" id="npc-bulk-close">×</button>
       <h3>Bulk create NPC personas</h3>
       <p class="modal-sub">Paste a CSV of NPC persona definitions. Each row creates one NPC (auth user + profile + persona).</p>
@@ -3665,89 +3800,89 @@ Morgan,R.,34,"Chronic lurker, occasional poster.",US,Female,America/New_York,lur
       </div>
     `;
 
-                const modal = document.getElementById("npc-bulk-modal");
-                modal.classList.add("open");
-                modal.setAttribute("aria-hidden", "false");
+                        const modal = document.getElementById("npc-bulk-modal");
+                        modal.classList.add("open");
+                        modal.setAttribute("aria-hidden", "false");
 
-                document.getElementById("npc-bulk-close").onclick = closeNpcBulkCreateModal;
-                document.getElementById("npc-bulk-cancel").onclick = closeNpcBulkCreateModal;
+                        document.getElementById("npc-bulk-close").onclick = closeNpcBulkCreateModal;
+                        document.getElementById("npc-bulk-cancel").onclick = closeNpcBulkCreateModal;
 
-                document.getElementById("npc-bulk-submit").onclick = async () => {
-                    const statusEl = document.getElementById("npc-bulk-status");
-                    const submitBtn = document.getElementById("npc-bulk-submit");
-                    statusEl.className = "status";
+                        document.getElementById("npc-bulk-submit").onclick = async () => {
+                            const statusEl = document.getElementById("npc-bulk-status");
+                            const submitBtn = document.getElementById("npc-bulk-submit");
+                            statusEl.className = "status";
 
-                    const raw = document.getElementById("npc-bulk-csv").value;
-                    const parsed = parsePersonasCSV(raw);
+                            const raw = document.getElementById("npc-bulk-csv").value;
+                            const parsed = parsePersonasCSV(raw);
 
-                    if (parsed.error && parsed.items.length === 0) {
-                        statusEl.className = "status show err";
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        statusEl.textContent = parsed.error;
-                        return;
+                            if (parsed.error && parsed.items.length === 0) {
+                                statusEl.className = "status show err";
+                                statusEl.style.whiteSpace = "pre-wrap";
+                                statusEl.textContent = parsed.error;
+                                return;
+                            }
+
+                            submitBtn.disabled = true;
+                            submitBtn.textContent = "Creating…";
+
+                            // Batch in chunks of 100 to avoid RPC timeouts
+                            const BATCH = 100;
+                            let totalCreated = 0,
+                                totalFailed = 0;
+                            const allErrors = [...(parsed.error ? parsed.error.split("\n") : [])];
+
+                            try {
+                                for (let i = 0; i < parsed.items.length; i += BATCH) {
+                                    const chunk = parsed.items.slice(i, i + BATCH);
+                                    submitBtn.textContent = `Creating ${i + 1}–${Math.min(i + BATCH, parsed.items.length)} of ${parsed.items.length}…`;
+                                    const {
+                                        data,
+                                        error
+                                    } = await sb.rpc("admin_bulk_create_personas", {
+                                        p_items: chunk
+                                    });
+                                    if (error) throw error;
+                                    const r = (data && data[0]) || {
+                                        created: 0,
+                                        failed: 0,
+                                        errors: []
+                                    };
+                                    totalCreated += Number(r.created) || 0;
+                                    totalFailed += Number(r.failed) || 0;
+                                    if (r.errors && r.errors.length) allErrors.push(...r.errors);
+                                }
+
+                                statusEl.className = "status show " + (totalFailed > 0 || allErrors.length ? "err" : "ok");
+                                statusEl.style.whiteSpace = "pre-wrap";
+                                let msg = `Created ${totalCreated}. Failed ${totalFailed}.`;
+                                if (allErrors.length) msg += "\n\n" + allErrors.slice(0, 20).join("\n");
+                                statusEl.textContent = msg;
+
+                                await Promise.all([loadNpcs(), loadNpcStats()]);
+                                setTimeout(() => {
+                                    closeNpcBulkCreateModal();
+                                    render();
+                                }, 2500);
+                            } catch (err) {
+                                console.error(err);
+                                statusEl.className = "status show err";
+                                statusEl.style.whiteSpace = "pre-wrap";
+                                statusEl.textContent = err.message || "Bulk create failed.";
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = "Create personas";
+                            }
+                        };
                     }
 
-                    submitBtn.disabled = true;
-                    submitBtn.textContent = "Creating…";
-
-                    // Batch in chunks of 100 to avoid RPC timeouts
-                    const BATCH = 100;
-                    let totalCreated = 0,
-                        totalFailed = 0;
-                    const allErrors = [...(parsed.error ? parsed.error.split("\n") : [])];
-
-                    try {
-                        for (let i = 0; i < parsed.items.length; i += BATCH) {
-                            const chunk = parsed.items.slice(i, i + BATCH);
-                            submitBtn.textContent = `Creating ${i + 1}–${Math.min(i + BATCH, parsed.items.length)} of ${parsed.items.length}…`;
-                            const {
-                                data,
-                                error
-                            } = await sb.rpc("admin_bulk_create_personas", {
-                                p_items: chunk
-                            });
-                            if (error) throw error;
-                            const r = (data && data[0]) || {
-                                created: 0,
-                                failed: 0,
-                                errors: []
-                            };
-                            totalCreated += Number(r.created) || 0;
-                            totalFailed += Number(r.failed) || 0;
-                            if (r.errors && r.errors.length) allErrors.push(...r.errors);
-                        }
-
-                        statusEl.className = "status show " + (totalFailed > 0 || allErrors.length ? "err" : "ok");
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        let msg = `Created ${totalCreated}. Failed ${totalFailed}.`;
-                        if (allErrors.length) msg += "\n\n" + allErrors.slice(0, 20).join("\n");
-                        statusEl.textContent = msg;
-
-                        await Promise.all([loadNpcs(), loadNpcStats()]);
-                        setTimeout(() => {
-                            closeNpcBulkCreateModal();
-                            render();
-                        }, 2500);
-                    } catch (err) {
-                        console.error(err);
-                        statusEl.className = "status show err";
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        statusEl.textContent = err.message || "Bulk create failed.";
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = "Create personas";
+                    function closeNpcBulkCreateModal() {
+                        const m = document.getElementById("npc-bulk-modal");
+                        m.classList.remove("open");
+                        m.setAttribute("aria-hidden", "true");
                     }
-                };
-            }
 
-            function closeNpcBulkCreateModal() {
-                const m = document.getElementById("npc-bulk-modal");
-                m.classList.remove("open");
-                m.setAttribute("aria-hidden", "true");
-            }
-
-            function openNpcQueueContentModal() {
-                const body = document.getElementById("npc-queue-modal-body");
-                body.innerHTML = `
+                    function openNpcQueueContentModal() {
+                        const body = document.getElementById("npc-queue-modal-body");
+                        body.innerHTML = `
       <button class="modal-close" type="button" id="npc-queue-close">×</button>
       <h3>Queue NPC content</h3>
       <p class="modal-sub">Paste a CSV of NPC activities. Only the payload columns relevant to each <code>action_type</code> are required.</p>
@@ -3774,95 +3909,95 @@ Sneaky_Mango_11,follow,1,,,,,,,<admin-uuid-here></div>
       </div>
     `;
 
-                const modal = document.getElementById("npc-queue-modal");
-                modal.classList.add("open");
-                modal.setAttribute("aria-hidden", "false");
+                        const modal = document.getElementById("npc-queue-modal");
+                        modal.classList.add("open");
+                        modal.setAttribute("aria-hidden", "false");
 
-                document.getElementById("npc-queue-close").onclick = closeNpcQueueContentModal;
-                document.getElementById("npc-queue-cancel").onclick = closeNpcQueueContentModal;
+                        document.getElementById("npc-queue-close").onclick = closeNpcQueueContentModal;
+                        document.getElementById("npc-queue-cancel").onclick = closeNpcQueueContentModal;
 
-                document.getElementById("npc-queue-submit").onclick = async () => {
-                    const statusEl = document.getElementById("npc-queue-status-area");
-                    const submitBtn = document.getElementById("npc-queue-submit");
-                    statusEl.className = "status";
+                        document.getElementById("npc-queue-submit").onclick = async () => {
+                            const statusEl = document.getElementById("npc-queue-status-area");
+                            const submitBtn = document.getElementById("npc-queue-submit");
+                            statusEl.className = "status";
 
-                    const raw = document.getElementById("npc-queue-csv").value;
-                    const parsed = parseQueueCSV(raw);
+                            const raw = document.getElementById("npc-queue-csv").value;
+                            const parsed = parseQueueCSV(raw);
 
-                    if (parsed.error && parsed.items.length === 0) {
-                        statusEl.className = "status show err";
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        statusEl.textContent = parsed.error;
-                        return;
+                            if (parsed.error && parsed.items.length === 0) {
+                                statusEl.className = "status show err";
+                                statusEl.style.whiteSpace = "pre-wrap";
+                                statusEl.textContent = parsed.error;
+                                return;
+                            }
+
+                            submitBtn.disabled = true;
+                            submitBtn.textContent = "Queueing…";
+
+                            const BATCH = 500;
+                            let totalQueued = 0,
+                                totalFailed = 0;
+                            const allErrors = [...(parsed.error ? parsed.error.split("\n") : [])];
+
+                            try {
+                                for (let i = 0; i < parsed.items.length; i += BATCH) {
+                                    const chunk = parsed.items.slice(i, i + BATCH);
+                                    submitBtn.textContent = `Queueing ${i + 1}–${Math.min(i + BATCH, parsed.items.length)} of ${parsed.items.length}…`;
+                                    const useSpread = document.getElementById("npc-spread-checkbox")?.checked ?? false;
+                                    const daysToSpread = parseInt(document.getElementById("npc-spread-days")?.value, 10) || 30;
+                                    let rpcName = useSpread ? "admin_queue_content_spread" : "admin_queue_content";
+                                    let rpcArgs = useSpread ? {
+                                        p_items: chunk,
+                                        p_days: daysToSpread
+                                    } : {
+                                        p_items: chunk
+                                    };
+                                    const {
+                                        data,
+                                        error
+                                    } = await sb.rpc(rpcName, rpcArgs);
+                                    if (error) throw error;
+                                    const r = (data && data[0]) || {
+                                        queued: 0,
+                                        failed: 0,
+                                        errors: []
+                                    };
+                                    totalQueued += Number(r.queued) || 0;
+                                    totalFailed += Number(r.failed) || 0;
+                                    if (r.errors && r.errors.length) allErrors.push(...r.errors);
+                                }
+
+                                statusEl.className = "status show " + (totalFailed > 0 || allErrors.length ? "err" : "ok");
+                                statusEl.style.whiteSpace = "pre-wrap";
+                                let msg = `Queued ${totalQueued}. Rejected ${totalFailed}.`;
+                                if (allErrors.length) msg += "\n\n" + allErrors.slice(0, 15).join("\n");
+                                statusEl.textContent = msg;
+
+                                await Promise.all([loadNpcStats(), loadNpcQueue()]);
+                                setTimeout(() => {
+                                    closeNpcQueueContentModal();
+                                    render();
+                                }, 2500);
+                            } catch (err) {
+                                console.error(err);
+                                statusEl.className = "status show err";
+                                statusEl.style.whiteSpace = "pre-wrap";
+                                statusEl.textContent = err.message || "Queue failed.";
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = "Queue content";
+                            }
+                        };
                     }
 
-                    submitBtn.disabled = true;
-                    submitBtn.textContent = "Queueing…";
-
-                    const BATCH = 500;
-                    let totalQueued = 0,
-                        totalFailed = 0;
-                    const allErrors = [...(parsed.error ? parsed.error.split("\n") : [])];
-
-                    try {
-                        for (let i = 0; i < parsed.items.length; i += BATCH) {
-                            const chunk = parsed.items.slice(i, i + BATCH);
-                            submitBtn.textContent = `Queueing ${i + 1}–${Math.min(i + BATCH, parsed.items.length)} of ${parsed.items.length}…`;
-                            const useSpread = document.getElementById("npc-spread-checkbox")?.checked ?? false;
-                            const daysToSpread = parseInt(document.getElementById("npc-spread-days")?.value, 10) || 30;
-                            let rpcName = useSpread ? "admin_queue_content_spread" : "admin_queue_content";
-                            let rpcArgs = useSpread ? {
-                                p_items: chunk,
-                                p_days: daysToSpread
-                            } : {
-                                p_items: chunk
-                            };
-                            const {
-                                data,
-                                error
-                            } = await sb.rpc(rpcName, rpcArgs);
-                            if (error) throw error;
-                            const r = (data && data[0]) || {
-                                queued: 0,
-                                failed: 0,
-                                errors: []
-                            };
-                            totalQueued += Number(r.queued) || 0;
-                            totalFailed += Number(r.failed) || 0;
-                            if (r.errors && r.errors.length) allErrors.push(...r.errors);
-                        }
-
-                        statusEl.className = "status show " + (totalFailed > 0 || allErrors.length ? "err" : "ok");
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        let msg = `Queued ${totalQueued}. Rejected ${totalFailed}.`;
-                        if (allErrors.length) msg += "\n\n" + allErrors.slice(0, 15).join("\n");
-                        statusEl.textContent = msg;
-
-                        await Promise.all([loadNpcStats(), loadNpcQueue()]);
-                        setTimeout(() => {
-                            closeNpcQueueContentModal();
-                            render();
-                        }, 2500);
-                    } catch (err) {
-                        console.error(err);
-                        statusEl.className = "status show err";
-                        statusEl.style.whiteSpace = "pre-wrap";
-                        statusEl.textContent = err.message || "Queue failed.";
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = "Queue content";
+                    function closeNpcQueueContentModal() {
+                        const m = document.getElementById("npc-queue-modal");
+                        m.classList.remove("open");
+                        m.setAttribute("aria-hidden", "true");
                     }
-                };
-            }
 
-            function closeNpcQueueContentModal() {
-                const m = document.getElementById("npc-queue-modal");
-                m.classList.remove("open");
-                m.setAttribute("aria-hidden", "true");
-            }
-
-            function openNpcHelpModal() {
-                const body = document.getElementById("npc-help-modal-body");
-                body.innerHTML = `
+                    function openNpcHelpModal() {
+                        const body = document.getElementById("npc-help-modal-body");
+                        body.innerHTML = `
       <button class="modal-close" type="button" id="npc-help-close">×</button>
       <h3>CSV formats</h3>
       <p class="modal-sub">Reference for pasting content.</p>
@@ -3915,42 +4050,42 @@ Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dr
         <button class="rep-btn approve" type="button" id="npc-help-close2">Got it</button>
       </div>
     `;
-                const modal = document.getElementById("npc-help-modal");
-                modal.classList.add("open");
-                modal.setAttribute("aria-hidden", "false");
-                const close = () => {
-                    modal.classList.remove("open");
-                    modal.setAttribute("aria-hidden", "true");
-                };
-                document.getElementById("npc-help-close").onclick = close;
-                document.getElementById("npc-help-close2").onclick = close;
-            }
+                        const modal = document.getElementById("npc-help-modal");
+                        modal.classList.add("open");
+                        modal.setAttribute("aria-hidden", "false");
+                        const close = () => {
+                            modal.classList.remove("open");
+                            modal.setAttribute("aria-hidden", "true");
+                        };
+                        document.getElementById("npc-help-close").onclick = close;
+                        document.getElementById("npc-help-close2").onclick = close;
+                    }
 
-            async function handleNpcToggleActive(npcId) {
-                try {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_toggle_npc_active", {
-                        p_npc_id: npcId
-                    });
-                    if (error) throw error;
-                    toast(data ? "NPC activated." : "NPC deactivated.", "ok");
-                    await loadNpcs();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Failed.", "err");
-                }
-            }
-            /* ═══════════════════════════════════════════════════════════
-             NPC WIRING — additional functions to append before boot()
-             ═══════════════════════════════════════════════════════════ */
+                    async function handleNpcToggleActive(npcId) {
+                        try {
+                            const {
+                                data,
+                                error
+                            } = await sb.rpc("admin_toggle_npc_active", {
+                                p_npc_id: npcId
+                            });
+                            if (error) throw error;
+                            toast(data ? "NPC activated." : "NPC deactivated.", "ok");
+                            await loadNpcs();
+                            render();
+                        } catch (e) {
+                            console.error(e);
+                            toast(e.message || "Failed.", "err");
+                        }
+                    }
+                    /* ═══════════════════════════════════════════════════════════
+                     NPC WIRING — additional functions to append before boot()
+                     ═══════════════════════════════════════════════════════════ */
 
-            /* 1. Complete the help modal (you had it truncated) */
-            function openNpcHelpModal() {
-                const body = document.getElementById("npc-help-modal-body");
-                body.innerHTML = `
+                    /* 1. Complete the help modal (you had it truncated) */
+                    function openNpcHelpModal() {
+                        const body = document.getElementById("npc-help-modal-body");
+                        body.innerHTML = `
       <button class="modal-close" type="button" id="npc-help-close">×</button>
       <h3>CSV formats</h3>
       <p class="modal-sub">Reference for pasting content.</p>
@@ -3999,158 +4134,158 @@ Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dr
         <button class="rep-btn approve" type="button" id="npc-help-close2">Got it</button>
       </div>
     `;
-                const modal = document.getElementById("npc-help-modal");
-                modal.classList.add("open");
-                modal.setAttribute("aria-hidden", "false");
-                const close = () => {
-                    modal.classList.remove("open");
-                    modal.setAttribute("aria-hidden", "true");
-                };
-                document.getElementById("npc-help-close").onclick = close;
-                document.getElementById("npc-help-close2").onclick = close;
-            }
+                        const modal = document.getElementById("npc-help-modal");
+                        modal.classList.add("open");
+                        modal.setAttribute("aria-hidden", "false");
+                        const close = () => {
+                            modal.classList.remove("open");
+                            modal.setAttribute("aria-hidden", "true");
+                        };
+                        document.getElementById("npc-help-close").onclick = close;
+                        document.getElementById("npc-help-close2").onclick = close;
+                    }
 
-            /* 2. NPC active toggle */
-            async function handleNpcToggleActive(npcId) {
-                try {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_toggle_npc_active", {
-                        p_npc_id: npcId
-                    });
-                    if (error) throw error;
-                    toast(data ? "NPC activated." : "NPC deactivated.", "ok");
-                    await loadNpcs();
-                    render();
-                } catch (e) {
-                    console.error(e);
-                    toast(e.message || "Failed.", "err");
-                }
-            }
+                    /* 2. NPC active toggle */
+                    async function handleNpcToggleActive(npcId) {
+                        try {
+                            const {
+                                data,
+                                error
+                            } = await sb.rpc("admin_toggle_npc_active", {
+                                p_npc_id: npcId
+                            });
+                            if (error) throw error;
+                            toast(data ? "NPC activated." : "NPC deactivated.", "ok");
+                            await loadNpcs();
+                            render();
+                        } catch (e) {
+                            console.error(e);
+                            toast(e.message || "Failed.", "err");
+                        }
+                    }
 
-            /* 3. CSV parsers */
-            function parseCSVText(text) {
-                if (!text || !text.trim()) return {
-                    headers: [],
-                    rows: [],
-                    error: "No data pasted."
-                };
-                const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim().length > 0);
-                if (lines.length < 2) return {
-                    headers: [],
-                    rows: [],
-                    error: "Need a header row + at least one data row."
-                };
-                const headers = splitCSVLine(lines[0]).map(h => h.trim().toLowerCase());
-                const rows = [];
-                for (let i = 1; i < lines.length; i++) {
-                    const cols = splitCSVLine(lines[i]);
-                    const row = {};
-                    headers.forEach((h, idx) => {
-                        row[h] = (cols[idx] || "").trim();
-                    });
-                    rows.push(row);
-                }
-                return {
-                    headers,
-                    rows,
-                    error: null
-                };
-            }
+                    /* 3. CSV parsers */
+                    function parseCSVText(text) {
+                        if (!text || !text.trim()) return {
+                            headers: [],
+                            rows: [],
+                            error: "No data pasted."
+                        };
+                        const lines = text.replace(/\r/g, "").split("\n").filter(l => l.trim().length > 0);
+                        if (lines.length < 2) return {
+                            headers: [],
+                            rows: [],
+                            error: "Need a header row + at least one data row."
+                        };
+                        const headers = splitCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+                        const rows = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            const cols = splitCSVLine(lines[i]);
+                            const row = {};
+                            headers.forEach((h, idx) => {
+                                row[h] = (cols[idx] || "").trim();
+                            });
+                            rows.push(row);
+                        }
+                        return {
+                            headers,
+                            rows,
+                            error: null
+                        };
+                    }
 
-            function parsePersonasCSV(text) {
-                const parsed = parseCSVText(text);
-                if (parsed.error) return {
-                    items: [],
-                    error: parsed.error
-                };
-                const required = ["age", "bio"];
-                for (const r of required) {
-                    if (!parsed.headers.includes(r)) return {
-                        items: [],
-                        error: `Missing required column: ${r}`
-                    };
-                }
-                const items = [];
-                const errors = [];
-                parsed.rows.forEach((row, i) => {
-                    const numAge = parseInt(row.age, 10);
-                    if (!numAge || numAge < 18 || numAge > 120) {
-                        errors.push(`row ${i+2}: age must be 18–120`);
-                        return;
+                    function parsePersonasCSV(text) {
+                        const parsed = parseCSVText(text);
+                        if (parsed.error) return {
+                            items: [],
+                            error: parsed.error
+                        };
+                        const required = ["age", "bio"];
+                        for (const r of required) {
+                            if (!parsed.headers.includes(r)) return {
+                                items: [],
+                                error: `Missing required column: ${r}`
+                            };
+                        }
+                        const items = [];
+                        const errors = [];
+                        parsed.rows.forEach((row, i) => {
+                            const numAge = parseInt(row.age, 10);
+                            if (!numAge || numAge < 18 || numAge > 120) {
+                                errors.push(`row ${i+2}: age must be 18–120`);
+                                return;
+                            }
+                            if (!row.bio || row.bio.length < 20) {
+                                errors.push(`row ${i+2}: bio must be ≥20 chars`);
+                                return;
+                            }
+                            const item = {
+                                age: numAge,
+                                bio: row.bio
+                            };
+                            ["country", "gender", "timezone", "first_name", "last_name", "tier", "voice_notes", "interests"].forEach(k => {
+                                if (row[k]) item[k] = row[k];
+                            });
+                            if (row.activity_weight) {
+                                const w = parseFloat(row.activity_weight);
+                                if (!isNaN(w)) item.activity_weight = w;
+                            }
+                            items.push(item);
+                        });
+                        return {
+                            items,
+                            error: errors.length ? errors.join("\n") : null
+                        };
                     }
-                    if (!row.bio || row.bio.length < 20) {
-                        errors.push(`row ${i+2}: bio must be ≥20 chars`);
-                        return;
-                    }
-                    const item = {
-                        age: numAge,
-                        bio: row.bio
-                    };
-                    ["country", "gender", "timezone", "first_name", "last_name", "tier", "voice_notes", "interests"].forEach(k => {
-                        if (row[k]) item[k] = row[k];
-                    });
-                    if (row.activity_weight) {
-                        const w = parseFloat(row.activity_weight);
-                        if (!isNaN(w)) item.activity_weight = w;
-                    }
-                    items.push(item);
-                });
-                return {
-                    items,
-                    error: errors.length ? errors.join("\n") : null
-                };
-            }
 
-            function parseQueueCSV(text) {
-                const parsed = parseCSVText(text);
-                if (parsed.error) return {
-                    items: [],
-                    error: parsed.error
-                };
-                const required = ["npc_username", "action_type"];
-                for (const r of required) {
-                    if (!parsed.headers.includes(r)) return {
-                        items: [],
-                        error: `Missing required column: ${r}`
-                    };
-                }
-                const payloadCols = [
-                    "title", "body", "caption",
-                    "product_id", "target_type", "target_id", "yap_id", "tape_id", "parent_id",
-                    "letter_id", "conversation_id", "gift_catalog_id", "target_user_id",
-                    "vote", "message", "mode"
-                ];
-                const items = [];
-                const errors = [];
-                parsed.rows.forEach((row, i) => {
-                    if (!row.action_type) {
-                        errors.push(`row ${i+2}: action_type required`);
-                        return;
+                    function parseQueueCSV(text) {
+                        const parsed = parseCSVText(text);
+                        if (parsed.error) return {
+                            items: [],
+                            error: parsed.error
+                        };
+                        const required = ["npc_username", "action_type"];
+                        for (const r of required) {
+                            if (!parsed.headers.includes(r)) return {
+                                items: [],
+                                error: `Missing required column: ${r}`
+                            };
+                        }
+                        const payloadCols = [
+                            "title", "body", "caption",
+                            "product_id", "target_type", "target_id", "yap_id", "tape_id", "parent_id",
+                            "letter_id", "conversation_id", "gift_catalog_id", "target_user_id",
+                            "vote", "message", "mode"
+                        ];
+                        const items = [];
+                        const errors = [];
+                        parsed.rows.forEach((row, i) => {
+                            if (!row.action_type) {
+                                errors.push(`row ${i+2}: action_type required`);
+                                return;
+                            }
+                            if (!row.npc_username) {
+                                errors.push(`row ${i+2}: npc_username required`);
+                                return;
+                            }
+                            const payload = {};
+                            payloadCols.forEach(k => {
+                                if (row[k]) payload[k] = row[k];
+                            });
+                            items.push({
+                                npc_username: row.npc_username,
+                                action_type: row.action_type,
+                                payload,
+                                delay_hours: parseFloat(row.delay_hours) || 0
+                            });
+                        });
+                        return {
+                            items,
+                            error: errors.length ? errors.join("\n") : null
+                        };
                     }
-                    if (!row.npc_username) {
-                        errors.push(`row ${i+2}: npc_username required`);
-                        return;
-                    }
-                    const payload = {};
-                    payloadCols.forEach(k => {
-                        if (row[k]) payload[k] = row[k];
-                    });
-                    items.push({
-                        npc_username: row.npc_username,
-                        action_type: row.action_type,
-                        payload,
-                        delay_hours: parseFloat(row.delay_hours) || 0
-                    });
-                });
-                return {
-                    items,
-                    error: errors.length ? errors.join("\n") : null
-                };
-            }
-            boot();
-        })();
+                    boot();
+                })();
     </script>
 </body>
 

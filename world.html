@@ -594,20 +594,86 @@
                 font-size: 43px;
             }
         }
+
+        /* ---------------- TAB BAR ---------------- */
+        .tab-bar {
+            max-width: 1250px;
+            margin: 10px auto 0;
+            padding: 0 22px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 11px 22px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            color: var(--muted);
+            transition: .2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: #bbb;
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            background: #222;
+            color: #fff;
+            border-color: #222;
+        }
+
+        /* ---------------- BLOG EXTRAS ---------------- */
+        .archived-badge {
+            margin-left: auto;
+            background: #f1eee8;
+            color: #555;
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+        }
+
+        .story-author {
+            font-size: 11px;
+            font-weight: 700;
+            color: #666;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        @media (max-width: 700px) {
+            .tab-bar {
+                padding: 0 15px;
+            }
+
+            .tab-btn {
+                padding: 9px 16px;
+                font-size: 13px;
+            }
+        }
     </style>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="The Whacky Rack">
-<meta property="og:title" content="The Whacky World — strange stories from every corner of the globe">
-<meta property="og:description" content="Bizarre festivals, strange traditions, and wonderfully odd stories from countries around the world.">
-<meta property="og:url" content="https://the-whacky-rack.github.io/the-whacky-rack/world.html">
-<meta property="og:image" content="https://the-whacky-rack.github.io/the-whacky-rack/og-image.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="The Whacky Rack">
+    <meta property="og:title" content="The Whacky World — strange stories from every corner of the globe">
+    <meta property="og:description" content="Bizarre festivals, strange traditions, and wonderfully odd stories from countries around the world.">
+    <meta property="og:url" content="https://the-whacky-rack.github.io/the-whacky-rack/world.html">
+    <meta property="og:image" content="https://the-whacky-rack.github.io/the-whacky-rack/og-image.png">
 
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Whacky World">
-<meta name="twitter:description" content="Bizarre festivals and strange traditions from around the globe.">
-<meta name="twitter:image" content="https://the-whacky-rack.github.io/the-whacky-rack/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The Whacky World">
+    <meta name="twitter:description" content="Bizarre festivals and strange traditions from around the globe.">
+    <meta name="twitter:image" content="https://the-whacky-rack.github.io/the-whacky-rack/og-image.png">
 </head>
 
 <body>
@@ -631,6 +697,13 @@
 
         </div>
     </header>
+
+    <!-- ================= TABS ================= -->
+
+    <div class="tab-bar" id="tabBar">
+        <button class="tab-btn active" data-tab="world" type="button">🌍 World</button>
+        <button class="tab-btn" data-tab="blog" type="button">📰 Blog</button>
+    </div>
 
 
     <!-- ================= CONTROLS ================= -->
@@ -721,7 +794,7 @@
             <a href="terms.html">Terms of Service</a>
             <a href="cookies.html">Cookie Policy</a>
             <a href="disclosure.html">Affiliate Disclosure</a>
-                  <a href="grievance.html">Grievance Officer</a>
+            <a href="grievance.html">Grievance Officer</a>
         </div>
 
         <div class="footer-disclosure">
@@ -750,9 +823,12 @@
            STATE
            ========================================================== */
 
-        let stories = [];
+        let worldStories = [];
+        let blogStories = [];
+        let currentTab = "world"; // "world" | "blog"
 
         const ITEMS_PER_LOAD = 9;
+        const ARCHIVE_DAYS = 60;
 
         let currentCategory = "All";
         let currentRegion = "All";
@@ -776,50 +852,66 @@
 
 
         /* ==========================================================
-           LOAD STORIES FROM SUPABASE
+           LOAD DATA — WORLD + BLOG
            ========================================================== */
 
-        async function loadStoriesFromSupabase() {
-
-            resultCount.textContent = "Loading...";
-            emptyState.style.display = "none";
-
+        async function loadWorldFromSupabase() {
             const {
                 data,
                 error
             } = await supabaseClient
-                .from(TABLE_NAME)
+                .from("whacky_world")
                 .select("*");
-
             if (error) {
-
-                console.error("Supabase error:", error);
-
-                resultCount.textContent = "Failed to load stories.";
-                emptyState.style.display = "block";
-                emptyState.querySelector("h2").textContent = "Could not load stories.";
-                emptyState.querySelector("p").textContent = "Please check your Supabase configuration.";
-
+                console.error("World fetch error:", error);
+                worldStories = [];
                 return;
             }
-
-            stories = data || [];
-
-            createCategories();
-            createRegionOptions();
-            renderStories();
+            worldStories = data || [];
         }
 
+        async function loadBlogFromSupabase() {
+            const {
+                data,
+                error
+            } = await supabaseClient
+                .from("whacky_blog")
+                .select("*")
+                .order("published_at", {
+                    ascending: false
+                });
+            if (error) {
+                console.error("Blog fetch error:", error);
+                blogStories = [];
+                return;
+            }
+            blogStories = data || [];
+        }
+
+        function isArchived(publishedAt) {
+            if (!publishedAt) return false;
+            return (Date.now() - new Date(publishedAt).getTime()) > ARCHIVE_DAYS * 24 * 60 * 60 * 1000;
+        }
 
         /* ==========================================================
-           CATEGORY FILTER PILLS
+           CATEGORY FILTER PILLS (per tab)
            ========================================================== */
 
+        function getSourceForTab() {
+            return currentTab === "world" ? worldStories : blogStories;
+        }
+
+        function getCategoryField() {
+            return currentTab === "world" ? "category" : "topic";
+        }
+
         function createCategories() {
+            const source = getSourceForTab();
+            const field = getCategoryField();
 
             const categories = [
                 "All",
-                ...new Set(stories.map(story => story.category))
+                ...new Set(source.map(s => s[field]).filter(Boolean))
             ].sort((a, b) => {
                 if (a === "All") return -1;
                 if (b === "All") return 1;
@@ -829,118 +921,84 @@
             categoryBar.innerHTML = "";
 
             categories.forEach(category => {
-
                 const button = document.createElement("button");
-
                 button.className = "category-btn";
-
-                if (category === currentCategory) {
-                    button.classList.add("active");
-                }
-
+                if (category === currentCategory) button.classList.add("active");
                 button.textContent = category;
-
                 button.addEventListener("click", () => {
-
                     currentCategory = category;
                     visibleCount = ITEMS_PER_LOAD;
-
                     createCategories();
                     renderStories();
-
                 });
-
                 categoryBar.appendChild(button);
-
             });
         }
 
-
         /* ==========================================================
-           REGION DROPDOWN
+           REGION DROPDOWN (world only)
            ========================================================== */
 
         function createRegionOptions() {
+            if (currentTab !== "world") {
+                regionSelect.style.display = "none";
+                currentRegion = "All";
+                return;
+            }
+            regionSelect.style.display = "";
 
             const regions = [
-                ...new Set(stories.map(story => story.region))
+                ...new Set(worldStories.map(s => s.region).filter(Boolean))
             ].sort();
 
             regionSelect.innerHTML = `<option value="All">All Regions</option>`;
-
             regions.forEach(region => {
-
-                const option = document.createElement("option");
-
-                option.value = region;
-                option.textContent = region;
-
-                if (region === currentRegion) {
-                    option.selected = true;
-                }
-
-                regionSelect.appendChild(option);
-
+                const opt = document.createElement("option");
+                opt.value = region;
+                opt.textContent = region;
+                if (region === currentRegion) opt.selected = true;
+                regionSelect.appendChild(opt);
             });
         }
 
-
         /* ==========================================================
-           FILTER + SORT
+           FILTER + SORT (per tab)
            ========================================================== */
 
         function getFilteredStories() {
+            const source = getSourceForTab();
+            const catField = getCategoryField();
+            const search = currentSearch.toLowerCase();
 
-            let filtered = stories.filter(story => {
+            let filtered = source.filter(story => {
+                const matchesCategory = currentCategory === "All" || story[catField] === currentCategory;
+                const matchesRegion = currentTab === "world" ?
+                    (currentRegion === "All" || story.region === currentRegion) :
+                    true;
 
-                const matchesCategory =
-                    currentCategory === "All" ||
-                    story.category === currentCategory;
+                const searchText = currentTab === "world" ?
+                    `${story.title} ${story.country} ${story.region} ${story.category} ${story.summary}`.toLowerCase() :
+                    `${story.title} ${story.topic} ${story.author_name || ""} ${story.summary}`.toLowerCase();
 
-                const matchesRegion =
-                    currentRegion === "All" ||
-                    story.region === currentRegion;
-
-                const searchText =
-                    `${story.title} ${story.country} ${story.region} ${story.category} ${story.summary}`.toLowerCase();
-
-                const matchesSearch =
-                    searchText.includes(currentSearch.toLowerCase());
-
-                return matchesCategory && matchesRegion && matchesSearch;
-
+                return matchesCategory && matchesRegion && searchText.includes(search);
             });
 
-
-            /* Sorting */
-
             if (currentSort === "az") {
-
                 filtered.sort((a, b) => a.title.localeCompare(b.title));
-
             } else if (currentSort === "za") {
-
                 filtered.sort((a, b) => b.title.localeCompare(a.title));
-
             } else if (currentSort === "country") {
-
-                filtered.sort((a, b) =>
-                    a.country.localeCompare(b.country) ||
-                    a.title.localeCompare(b.title)
-                );
-
+                filtered.sort((a, b) => a.country.localeCompare(b.country) || a.title.localeCompare(b.title));
             } else if (currentSort === "region") {
-
-                filtered.sort((a, b) =>
-                    a.region.localeCompare(b.region) ||
-                    a.country.localeCompare(b.country)
-                );
-
+                filtered.sort((a, b) => a.region.localeCompare(b.region) || a.country.localeCompare(b.country));
+            } else if (currentSort === "topic") {
+                filtered.sort((a, b) => a.topic.localeCompare(b.topic) || a.title.localeCompare(b.title));
+            } else if (currentTab === "blog" && currentSort === "default") {
+                filtered.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
             }
 
             return filtered;
         }
-
 
         /* ==========================================================
            STORY CARD
@@ -1018,48 +1076,85 @@
 
 
         /* ==========================================================
+           BLOG CARD
+           ========================================================== */
+
+        function createBlogCard(blog) {
+            const card = document.createElement("article");
+            card.className = "story-card";
+            card.id = "blog-" + escapeHTML(blog.id);
+
+            const archived = isArchived(blog.published_at);
+            const authorLine = blog.author_name ?
+                `<span class="story-author">by ${escapeHTML(blog.author_name)}</span>` :
+                "";
+
+            card.innerHTML = `
+                <div class="story-meta">
+                    <span class="story-flag" aria-hidden="true">${escapeHTML(blog.emoji || "📰")}</span>
+                    ${authorLine}
+                    <span class="story-tag">${escapeHTML(blog.topic)}</span>
+                    ${archived ? `<span class="archived-badge">📁 Archived</span>` : ""}
+                </div>
+
+                <h2 class="story-title">${escapeHTML(blog.title)}</h2>
+                <p class="story-summary">${escapeHTML(blog.summary)}</p>
+                <div class="story-details">${escapeHTML(blog.details)}</div>
+
+                <div class="story-actions">
+                    <button class="story-toggle" type="button">Read the full story →</button>
+                    ${blog.source ? `<a class="story-source" href="${escapeHTML(blog.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ""}
+                </div>
+            `;
+
+            const toggle = card.querySelector(".story-toggle");
+            toggle.addEventListener("click", () => {
+                const expanded = card.classList.toggle("expanded");
+                toggle.textContent = expanded ? "Show less ←" : "Read the full story →";
+            });
+
+            return card;
+        }
+
+
+        /* ==========================================================
            RENDER STORIES
            ========================================================== */
 
         function renderStories() {
-
             const filtered = getFilteredStories();
+            const cardFn = currentTab === "world" ? createStoryCard : createBlogCard;
 
             storyGrid.innerHTML = "";
 
-            const storiesToShow = filtered.slice(0, visibleCount);
-
-            storiesToShow.forEach(story => {
-                storyGrid.appendChild(createStoryCard(story));
+            filtered.slice(0, visibleCount).forEach(item => {
+                storyGrid.appendChild(cardFn(item));
             });
 
-
-            /* Result count */
-
             if (filtered.length === 0) {
-
-                resultCount.textContent = "0 stories";
-
+                const noun = currentTab === "world" ? "stories" : "blog posts";
+                resultCount.textContent = `0 ${noun}`;
                 emptyState.style.display = "block";
-
+                const h2 = emptyState.querySelector("h2");
+                const p = emptyState.querySelector("p");
+                if (currentTab === "world") {
+                    h2.textContent = "No stories found here.";
+                    p.textContent = "Try another region, category, or search term.";
+                } else {
+                    h2.textContent = "No blog posts here yet.";
+                    p.textContent = "We publish new weirdness every week. Check back soon.";
+                }
             } else {
-
-                resultCount.textContent =
-                    `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}`;
-
+                const singular = currentTab === "world" ? "story" : "blog post";
+                resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? singular : singular + "s"}`;
                 emptyState.style.display = "none";
-
             }
-
-
-            /* Load more button */
 
             if (visibleCount >= filtered.length) {
                 loadMoreButton.classList.add("hidden");
             } else {
                 loadMoreButton.classList.remove("hidden");
             }
-
         }
 
 
@@ -1135,10 +1230,133 @@
 
 
         /* ==========================================================
+           SORT OPTIONS (per tab)
+           ========================================================== */
+
+        function updateSortOptions() {
+            if (currentTab === "world") {
+                sortSelect.innerHTML = `
+                    <option value="default">Sort: Featured</option>
+                    <option value="az">Title: A–Z</option>
+                    <option value="za">Title: Z–A</option>
+                    <option value="country">Country</option>
+                    <option value="region">Region</option>
+                `;
+            } else {
+                sortSelect.innerHTML = `
+                    <option value="default">Sort: Recent</option>
+                    <option value="az">Title: A–Z</option>
+                    <option value="za">Title: Z–A</option>
+                    <option value="topic">Topic</option>
+                `;
+            }
+            sortSelect.value = currentSort;
+        }
+
+
+        /* ==========================================================
+           TAB SWITCHING + HASH ROUTING
+           ========================================================== */
+
+        function switchTab(tab) {
+            if (!["world", "blog"].includes(tab)) return;
+            if (tab === currentTab) return;
+
+            currentTab = tab;
+            currentCategory = "All";
+            currentRegion = "All";
+            currentSort = "default";
+            visibleCount = ITEMS_PER_LOAD;
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tab);
+            });
+
+            updateSortOptions();
+            createRegionOptions();
+            createCategories();
+
+            if (location.hash !== "#" + tab) {
+                history.replaceState(null, "", "#" + tab);
+            }
+
+            renderStories();
+        }
+
+        document.getElementById("tabBar").addEventListener("click", (e) => {
+            const btn = e.target.closest(".tab-btn");
+            if (!btn) return;
+            switchTab(btn.dataset.tab);
+        });
+
+        function handleHash() {
+            const h = (location.hash || "").replace(/^#/, "");
+
+            if (h === "blog" || h.startsWith("blog-")) {
+                switchTab("blog");
+                if (h.startsWith("blog-")) {
+                    const el = document.getElementById(h);
+                    if (el) setTimeout(() => el.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    }), 200);
+                }
+                return;
+            }
+
+            if (h && h !== "world") {
+                switchTab("world");
+                const el = document.getElementById(h);
+                if (el) setTimeout(() => el.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                }), 200);
+                return;
+            }
+
+            switchTab("world");
+        }
+
+        window.addEventListener("hashchange", handleHash);
+
+
+        /* ==========================================================
            INITIALIZE
            ========================================================== */
 
-        loadStoriesFromSupabase();
+        async function boot() {
+            resultCount.textContent = "Loading...";
+            emptyState.style.display = "none";
+
+            await Promise.all([
+                loadWorldFromSupabase(),
+                loadBlogFromSupabase()
+            ]);
+
+            const h = (location.hash || "").replace(/^#/, "");
+            currentTab = (h === "blog" || h.startsWith("blog-")) ? "blog" : "world";
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === currentTab);
+            });
+
+            updateSortOptions();
+            createRegionOptions();
+            createCategories();
+            renderStories();
+
+            if (h && h !== "world" && h !== "blog") {
+                setTimeout(() => {
+                    const el = document.getElementById(h);
+                    if (el) el.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+                }, 200);
+            }
+        }
+
+        boot();
     </script>
 
 </body>

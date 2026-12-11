@@ -650,6 +650,44 @@
             letter-spacing: 0;
         }
 
+        /* ---------------- YAP BUTTON ---------------- */
+        .story-yap-row {
+            margin-top: 10px;
+            display: flex;
+        }
+
+        .yap-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent-dark);
+            background: var(--pill);
+            border: 1px solid var(--pill);
+            padding: 7px 14px;
+            border-radius: 50px;
+            transition: .2s ease;
+            white-space: nowrap;
+        }
+
+        .yap-button:hover {
+            background: #ffe2d8;
+            border-color: var(--accent);
+        }
+
+        .yap-button.has-count {
+            background: #fff;
+            border-color: var(--border);
+            color: #555;
+        }
+
+        .yap-button.has-count:hover {
+            background: var(--pill);
+            border-color: var(--accent);
+            color: var(--accent-dark);
+        }
+
         @media (max-width: 700px) {
             .tab-bar {
                 padding: 0 15px;
@@ -825,6 +863,8 @@
 
         let worldStories = [];
         let blogStories = [];
+        let yapCountsWorld = {};
+        let yapCountsBlog = {};
         let currentTab = "world"; // "world" | "blog"
 
         const ITEMS_PER_LOAD = 9;
@@ -888,9 +928,50 @@
             blogStories = data || [];
         }
 
-        function isArchived(publishedAt) {
+               function isArchived(publishedAt) {
             if (!publishedAt) return false;
             return (Date.now() - new Date(publishedAt).getTime()) > ARCHIVE_DAYS * 24 * 60 * 60 * 1000;
+        }
+
+        async function loadYapCountsForType(type, items) {
+            if (!items || items.length === 0) return {};
+            const ids = items.map(i => String(i.id));
+            const { data, error } = await supabaseClient.rpc("get_yap_counts_for_targets", {
+                p_target_type: type,
+                p_target_ids: ids
+            });
+            if (error) {
+                console.error("Yap counts fetch error:", error);
+                return {};
+            }
+            const map = {};
+            (data || []).forEach(row => {
+                map[row.target_id] = Number(row.yap_count) || 0;
+            });
+            return map;
+        }
+
+        async function loadAllYapCounts() {
+            const [worldCounts, blogCounts] = await Promise.all([
+                loadYapCountsForType("world", worldStories),
+                loadYapCountsForType("blog", blogStories)
+            ]);
+            yapCountsWorld = worldCounts;
+            yapCountsBlog = blogCounts;
+        }
+
+        function getYapCount(type, id) {
+            const map = type === "world" ? yapCountsWorld : yapCountsBlog;
+            return map[String(id)] || 0;
+        }
+
+        function renderYapButton(type, id) {
+            const count = getYapCount(type, id);
+            const label = count > 0
+                ? `💬 ${count} Yap${count === 1 ? "" : "s"}`
+                : `💬 Yap it!`;
+            const cls = count > 0 ? "yap-button has-count" : "yap-button";
+            return `<a class="${cls}" href="yap.html?type=${escapeHTML(type)}&id=${escapeHTML(String(id))}">${label}</a>`;
         }
 
         /* ==========================================================
@@ -1040,7 +1121,6 @@
         <div class="story-details">
             ${escapeHTML(story.details)}
         </div>
-
         <div class="story-actions">
 
             <button class="story-toggle" type="button">
@@ -1057,7 +1137,12 @@
                 : ""}
 
         </div>
+
+        <div class="story-yap-row">
+            ${renderYapButton("world", story.id)}
+        </div>
     `;
+       
 
             const toggle = card.querySelector(".story-toggle");
 
@@ -1101,9 +1186,13 @@
                 <p class="story-summary">${escapeHTML(blog.summary)}</p>
                 <div class="story-details">${escapeHTML(blog.details)}</div>
 
-                <div class="story-actions">
+                               <div class="story-actions">
                     <button class="story-toggle" type="button">Read the full story →</button>
                     ${blog.source ? `<a class="story-source" href="${escapeHTML(blog.source)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : ""}
+                </div>
+
+                <div class="story-yap-row">
+                    ${renderYapButton("blog", blog.id)}
                 </div>
             `;
 
@@ -1324,7 +1413,7 @@
            INITIALIZE
            ========================================================== */
 
-        async function boot() {
+               async function boot() {
             resultCount.textContent = "Loading...";
             emptyState.style.display = "none";
 
@@ -1332,6 +1421,8 @@
                 loadWorldFromSupabase(),
                 loadBlogFromSupabase()
             ]);
+
+            await loadAllYapCounts();
 
             const h = (location.hash || "").replace(/^#/, "");
             currentTab = (h === "blog" || h.startsWith("blog-")) ? "blog" : "world";

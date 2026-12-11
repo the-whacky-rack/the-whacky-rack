@@ -1178,8 +1178,8 @@
             let myVotes = {};
             let myBookmarks = new Set();
             let currentSort = "top";
-            let filterProductId = null;
-            let filterProduct = null;
+            let filterTarget = null;
+            let filterTargetContext = null;
             let offset = 0;
             let hasMore = true;
             let searchTerm = "";
@@ -1266,36 +1266,74 @@
                 }
             }
 
-            async function loadProductFilter() {
+            async function loadTargetFilter() {
                 const params = new URLSearchParams(location.search);
-                const pid = params.get("product");
-                if (!pid) return;
-                filterProductId = parseInt(pid, 10);
-                if (Number.isNaN(filterProductId)) {
-                    filterProductId = null;
+
+                // Support both ?product=X (legacy) and ?type=X&id=Y (new)
+                const typeParam = params.get("type");
+                const idParam = params.get("id");
+                const productParam = params.get("product");
+
+                let targetType = null;
+                let targetId = null;
+
+                if (typeParam && idParam) {
+                    targetType = typeParam;
+                    targetId = idParam;
+                } else if (productParam) {
+                    targetType = "product";
+                    targetId = productParam;
+                } else {
                     return;
                 }
 
+                if (!["product", "world", "history", "blog"].includes(targetType)) return;
+                if (!targetId || !targetId.trim()) return;
+
+                filterTarget = {
+                    type: targetType,
+                    id: targetId
+                };
+
                 const {
-                    data
-                } = await sb.from("products")
-                    .select("id, name, image, category, link")
-                    .eq("id", filterProductId)
-                    .maybeSingle();
-                filterProduct = data || null;
+                    data,
+                    error
+                } = await sb.rpc("get_yap_target_context", {
+                    p_target_type: targetType,
+                    p_target_id: targetId
+                });
+
+                if (error || !data || !data[0] || !data[0].found) {
+                    filterTarget = null;
+                    filterTargetContext = null;
+                    return;
+                }
+
+                filterTargetContext = data[0];
             }
 
-            function renderProductBanner() {
-                if (!filterProduct) {
+            function renderTargetBanner() {
+                if (!filterTarget || !filterTargetContext) {
                     els.productBanner.hidden = true;
                     return;
                 }
+
+                const ctx = filterTargetContext;
+                const typeLabel = filterTarget.type === "product" ? "Product" :
+                    filterTarget.type === "world" ? "World" :
+                    filterTarget.type === "history" ? "History" :
+                    "Blog";
+
+                const imgHtml = ctx.image ?
+                    `<img class="product-banner-img" src="${esc(ctx.image)}" alt="${esc(ctx.title || "")}">` :
+                    `<div style="width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#f1eee8;border-radius:10px;flex-shrink:0">${esc(ctx.subtitle && ctx.subtitle.length <= 2 ? ctx.subtitle : "📖")}</div>`;
+
                 els.productBanner.hidden = false;
                 els.productBanner.innerHTML = `
-                    <img class="product-banner-img" src="${esc(filterProduct.image)}" alt="${esc(filterProduct.name)}">
+                    ${imgHtml}
                     <div class="product-banner-info">
-                        <div class="product-banner-cat">${esc(filterProduct.category)}</div>
-                        <div class="product-banner-name">${esc(filterProduct.name)}</div>
+                        <div class="product-banner-cat">${esc(typeLabel)}${ctx.subtitle ? ` · ${esc(ctx.subtitle)}` : ""}</div>
+                        <div class="product-banner-name">${esc(ctx.title || "")}</div>
                     </div>
                     <a class="product-banner-clear" href="yap.html">× Show all Yaps</a>
                 `;
@@ -1313,15 +1351,16 @@
 
                 let query = sb.from("yaps")
                     .select(`
-                        id, product_id, title, body, upvotes, downvotes, net_votes,
+                        id, product_id, target_type, target_id,
+                        title, body, upvotes, downvotes, net_votes,
                         comment_count, is_deleted, edited_at, created_at,
                         author:profiles!yaps_author_id_fkey(id, username, avatar_url),
                         product:products!yaps_product_id_fkey(id, name, image, category, vendor_id)
                     `)
                     .eq("is_deleted", false);
 
-                if (filterProductId) {
-                    query = query.eq("product_id", filterProductId);
+                if (filterTarget) {
+                    query = query.eq("target_type", filterTarget.type).eq("target_id", filterTarget.id);
                 }
 
                 if (searchTerm) {
@@ -1473,11 +1512,15 @@
                             <span class="yap-dot">·</span>
                             <span>${esc(timeAgo(y.created_at))}</span>
                             ${y.edited_at ? `<span class="yap-dot">·</span><span class="yap-edited">edited</span>` : ""}
-                            ${product.id && !filterProductId ? `
-                                <a class="yap-product-link" href="yap.html?product=${esc(product.id)}">
+                                                       ${product.id && !filterTarget ? `
+                                <a class="yap-product-link" href="yap.html?type=product&id=${esc(product.id)}">
                                     💬 ${esc(product.name)}
                                 </a>
-                            ` : ""}
+                            ` : (!product.id && y.target_type && y.target_type !== "product" && !filterTarget ? `
+                                <a class="yap-product-link" href="yap.html?type=${esc(y.target_type)}&id=${esc(y.target_id)}">
+                                    💬 ${esc(y.target_type.charAt(0).toUpperCase() + y.target_type.slice(1))} story
+                                </a>
+                            ` : "")}
                         </div>
 
                         <div class="yap-footer">
@@ -1704,6 +1747,43 @@
                     return;
                 }
 
+                // Non-product target: skip product selector entirely
+                if (filterTarget && filterTarget.type !== "product") {
+                    els.modalProduct.innerHTML = "";
+                    els.modalProduct.disabled = true;
+                    els.modalProduct.style.display = "none";
+                    els.modalSubmit.disabled = true;
+                    els.modalSubmit.textContent = "Post Yap";
+                    els.modalSubmit.onclick = null;
+                    els.modal.querySelector("h3").textContent = `Yap about this ${filterTarget.type}`;
+                    els.modalStatus.className = "status";
+                    els.modalTitle.value = "";
+                    els.modalBody.value = "";
+                    els.bodyCount.textContent = "0";
+
+                    if (filterTargetContext) {
+                        const ctx = filterTargetContext;
+                        const imgHtml = ctx.image ?
+                            `<img src="${esc(ctx.image)}" alt="">` :
+                            `<div style="font-size:28px;width:48px;text-align:center">${esc(ctx.subtitle && ctx.subtitle.length <= 2 ? ctx.subtitle : "📖")}</div>`;
+                        els.modalPreview.innerHTML = `
+                            <div class="product-preview">
+                                ${imgHtml}
+                                <div>
+                                    <div class="pp-cat">${esc(filterTarget.type)}${ctx.subtitle ? ` · ${esc(ctx.subtitle)}` : ""}</div>
+                                    <div class="pp-name">${esc(ctx.title || "")}</div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        els.modalPreview.innerHTML = "";
+                    }
+
+                    els.modal.classList.add("open");
+                    els.modal.setAttribute("aria-hidden", "false");
+                    return;
+                }
+
                 els.modalProduct.innerHTML = `<option value="">Loading products…</option>`;
                 els.modalProduct.disabled = true;
                 els.modalSubmit.disabled = true;
@@ -1741,36 +1821,55 @@
                 els.modal.querySelector("h3").textContent = "Start a Yap";
                 els.modalSubmit.textContent = "Post Yap";
                 els.modalSubmit.onclick = null;
+                els.modalProduct.style.display = "";
             }
 
             function validateModal() {
-                const pid = parseInt(els.modalProduct.value || "0", 10);
                 const title = els.modalTitle.value.trim();
                 const body = els.modalBody.value.trim();
+                const isNonProductTarget = filterTarget && filterTarget.type !== "product";
+                const pid = isNonProductTarget ? 1 : parseInt(els.modalProduct.value || "0", 10);
                 const ok = pid > 0 && title.length >= 3 && body.length >= 1;
                 els.modalSubmit.disabled = !ok;
             }
 
             async function submitNewYap() {
-                const pid = parseInt(els.modalProduct.value || "0", 10);
                 const title = els.modalTitle.value.trim();
                 const body = els.modalBody.value.trim();
 
-                if (!pid || title.length < 3 || !body) return;
+                if (title.length < 3 || !body) return;
+
+                const isNonProductTarget = filterTarget && filterTarget.type !== "product";
+                const pid = isNonProductTarget ? null : parseInt(els.modalProduct.value || "0", 10);
+
+                if (!isNonProductTarget && !pid) return;
 
                 els.modalSubmit.disabled = true;
                 els.modalSubmit.textContent = "Posting…";
                 els.modalStatus.className = "status";
 
                 try {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("create_yap", {
-                        p_product_id: pid,
-                        p_title: title,
-                        p_body: body
-                    });
+                    let data, error;
+
+                    if (isNonProductTarget) {
+                        const res = await sb.rpc("create_yap_for_target", {
+                            p_target_type: filterTarget.type,
+                            p_target_id: filterTarget.id,
+                            p_title: title,
+                            p_body: body
+                        });
+                        data = res.data;
+                        error = res.error;
+                    } else {
+                        const res = await sb.rpc("create_yap", {
+                            p_product_id: pid,
+                            p_title: title,
+                            p_body: body
+                        });
+                        data = res.data;
+                        error = res.error;
+                    }
+
                     if (error) throw error;
 
                     toast("Yap posted!", "ok");
@@ -1786,7 +1885,6 @@
                     els.modalSubmit.textContent = "Post Yap";
                 }
             }
-
             async function openEditModal(yapId) {
                 const y = yaps.find(x => x.id === yapId);
                 if (!y) return;
@@ -1873,8 +1971,8 @@
 
             async function boot() {
                 await loadSession();
-                await loadProductFilter();
-                renderProductBanner();
+                await loadTargetFilter();
+                renderTargetBanner();
                 await loadYaps(true);
             }
 

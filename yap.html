@@ -902,6 +902,39 @@
             margin-top: 2px;
         }
 
+        /* Type tabs inside modal */
+        .type-tabs {
+            display: flex;
+            gap: 6px;
+            margin: 4px 0 6px;
+            flex-wrap: wrap;
+        }
+
+        .type-tab {
+            border: 1px solid var(--border);
+            background: #fafafa;
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #555;
+            transition: .15s ease;
+            white-space: nowrap;
+        }
+
+        .type-tab:hover {
+            border-color: #bbb;
+            color: var(--text);
+        }
+
+        .type-tab.active {
+            background: #222;
+            color: #fff;
+            border-color: #222;
+        }
+
         .toast-container {
             position: fixed;
             bottom: 20px;
@@ -1119,8 +1152,24 @@
             <h3>Start a Yap</h3>
             <p class="modal-sub">Tell the Rack what you actually think.</p>
 
-            <label for="modal-product">Product</label>
-            <select id="modal-product"></select>
+            <div id="modal-type-section">
+                <div class="type-tabs" id="modal-type-tabs">
+                    <button type="button" class="type-tab active" data-type="product">🛒 Product</button>
+                    <button type="button" class="type-tab" data-type="world">🌍 World</button>
+                    <button type="button" class="type-tab" data-type="history">📜 History</button>
+                    <button type="button" class="type-tab" data-type="blog">📰 Blog</button>
+                </div>
+
+                <label for="modal-category-filter" id="modal-category-label">Category</label>
+                <select id="modal-category-filter"></select>
+
+                <label for="modal-search">Search items</label>
+                <input id="modal-search" type="search" placeholder="Type to filter..." autocomplete="off">
+
+                <label for="modal-product" id="modal-item-label">Item</label>
+                <select id="modal-product"></select>
+            </div>
+
             <div id="modal-product-preview"></div>
 
             <label for="modal-title">Title</label>
@@ -1185,6 +1234,15 @@
             let searchTerm = "";
             let searchDebounce = null;
             let productsCache = null;
+            let modalTargetType = "product";
+            let modalCategoryFilter = "";
+            let modalSearchTerm = "";
+            let contentCache = {
+                product: null,
+                world: null,
+                history: null,
+                blog: null
+            };
 
             const els = {
                 yapsList: document.getElementById("yaps-list"),
@@ -1737,6 +1795,183 @@
                     </div>
                 `;
             }
+            /* ==========================================================
+               MULTI-TYPE CONTENT HELPERS
+               ========================================================== */
+
+            async function loadContentList(type) {
+                if (contentCache[type]) return contentCache[type];
+
+                let data = [];
+                if (type === "product") {
+                    const res = await sb.from("products")
+                        .select("id, name, image, category")
+                        .order("name");
+                    data = res.data || [];
+                } else if (type === "world") {
+                    const res = await sb.from("whacky_world")
+                        .select("id, title, emoji, region, country")
+                        .order("title");
+                    data = res.data || [];
+                } else if (type === "history") {
+                    const res = await sb.from("whacky_history")
+                        .select("id, title, emoji, era, location, year")
+                        .order("title");
+                    data = res.data || [];
+                } else if (type === "blog") {
+                    const res = await sb.from("whacky_blog")
+                        .select("id, title, emoji, topic, published_at")
+                        .order("published_at", {
+                            ascending: false
+                        });
+                    data = res.data || [];
+                }
+
+                contentCache[type] = data;
+                return data;
+            }
+
+            function getCategoryFieldForType(type) {
+                if (type === "product") return "category";
+                if (type === "world") return "region";
+                if (type === "history") return "era";
+                if (type === "blog") return "topic";
+                return "category";
+            }
+
+            function getCategoryLabelForType(type) {
+                if (type === "product") return "Category";
+                if (type === "world") return "Region";
+                if (type === "history") return "Era";
+                if (type === "blog") return "Topic";
+                return "Category";
+            }
+
+            function getItemLabelForType(type) {
+                if (type === "product") return "Product";
+                if (type === "world") return "Story";
+                if (type === "history") return "Story";
+                if (type === "blog") return "Blog post";
+                return "Item";
+            }
+
+            function getSearchPlaceholderForType(type) {
+                if (type === "product") return "Search products…";
+                if (type === "world") return "Search World stories…";
+                if (type === "history") return "Search History stories…";
+                if (type === "blog") return "Search blog posts…";
+                return "Type to filter…";
+            }
+
+            async function renderModalTypeTabs() {
+                document.querySelectorAll("#modal-type-tabs .type-tab").forEach(btn => {
+                    btn.classList.toggle("active", btn.dataset.type === modalTargetType);
+                });
+            }
+
+            async function renderModalCategoryFilter() {
+                const items = await loadContentList(modalTargetType);
+                const field = getCategoryFieldForType(modalTargetType);
+                const label = getCategoryLabelForType(modalTargetType);
+
+                const labelEl = document.getElementById("modal-category-label");
+                if (labelEl) labelEl.textContent = label;
+
+                const itemLabelEl = document.getElementById("modal-item-label");
+                if (itemLabelEl) itemLabelEl.textContent = getItemLabelForType(modalTargetType);
+
+                const searchEl = document.getElementById("modal-search");
+                if (searchEl) searchEl.placeholder = getSearchPlaceholderForType(modalTargetType);
+
+                const values = [...new Set(items.map(i => i[field]).filter(Boolean))].sort();
+                const sel = document.getElementById("modal-category-filter");
+                sel.innerHTML = `<option value="">All ${label}s</option>` +
+                    values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+                sel.value = modalCategoryFilter;
+            }
+
+            async function renderModalItemList() {
+                const items = await loadContentList(modalTargetType);
+                const field = getCategoryFieldForType(modalTargetType);
+                const sel = document.getElementById("modal-product");
+
+                let filtered = items;
+
+                if (modalCategoryFilter) {
+                    filtered = filtered.filter(i => i[field] === modalCategoryFilter);
+                }
+
+                if (modalSearchTerm) {
+                    const term = modalSearchTerm.toLowerCase();
+                    filtered = filtered.filter(i => {
+                        const name = (i.name || i.title || "").toLowerCase();
+                        const cat = (i[field] || "").toLowerCase();
+                        return name.includes(term) || cat.includes(term);
+                    });
+                }
+
+                if (filtered.length === 0) {
+                    sel.innerHTML = `<option value="">— No items match —</option>`;
+                    sel.disabled = true;
+                } else {
+                    sel.disabled = false;
+                    const label = getItemLabelForType(modalTargetType);
+                    sel.innerHTML = `<option value="">— Choose ${filtered.length === 1 ? "the 1 matching" : `one of ${filtered.length}`} ${label.toLowerCase()}${filtered.length === 1 ? "" : "s"} —</option>` +
+                        filtered.map(i => {
+                            const name = i.name || i.title || "(unnamed)";
+                            const emoji = i.emoji ? i.emoji + " " : "";
+                            const extra = i[field] || "";
+                            return `<option value="${i.id}">${emoji}${esc(name)}${extra ? " — " + esc(extra) : ""}</option>`;
+                        }).join("");
+                }
+
+                els.modalPreview.innerHTML = "";
+            }
+
+            async function renderPreviewForSelection() {
+                const id = els.modalProduct.value;
+                if (!id) {
+                    els.modalPreview.innerHTML = "";
+                    return;
+                }
+
+                const items = await loadContentList(modalTargetType);
+                const item = items.find(i => String(i.id) === String(id));
+                if (!item) {
+                    els.modalPreview.innerHTML = "";
+                    return;
+                }
+
+                const emoji = item.emoji || (modalTargetType === "product" ? "🛒" : "📖");
+                const name = item.name || item.title || "";
+                const field = getCategoryFieldForType(modalTargetType);
+                const sub = item[field] || "";
+                const image = item.image;
+
+                const mediaHtml = image ?
+                    `<img src="${esc(image)}" alt="">` :
+                    `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f1eee8;border-radius:8px">${esc(emoji)}</div>`;
+
+                els.modalPreview.innerHTML = `
+                    <div class="product-preview">
+                        ${mediaHtml}
+                        <div>
+                            <div class="pp-cat">${esc(modalTargetType)}${sub ? ` · ${esc(sub)}` : ""}</div>
+                            <div class="pp-name">${esc(name)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function showTypeSection() {
+                const el = document.getElementById("modal-type-section");
+                if (el) el.style.display = "";
+            }
+
+            function hideTypeSection() {
+                const el = document.getElementById("modal-type-section");
+                if (el) el.style.display = "none";
+            }
 
             async function openNewModal() {
                 if (!session) {
@@ -1747,30 +1982,33 @@
                     return;
                 }
 
-                // Non-product target: skip product selector entirely
-                if (filterTarget && filterTarget.type !== "product") {
-                    els.modalProduct.innerHTML = "";
-                    els.modalProduct.disabled = true;
-                    els.modalProduct.style.display = "none";
-                    els.modalSubmit.disabled = true;
-                    els.modalSubmit.textContent = "Post Yap";
-                    els.modalSubmit.onclick = null;
+                // Reset common fields
+                els.modalStatus.className = "status";
+                els.modalTitle.value = "";
+                els.modalBody.value = "";
+                els.bodyCount.textContent = "0";
+                els.modalSubmit.textContent = "Post Yap";
+                els.modalSubmit.onclick = null;
+                els.modalSubmit.disabled = true;
+
+                if (filterTarget) {
+                    // Locked target — hide pickers, show context preview
+                    hideTypeSection();
                     els.modal.querySelector("h3").textContent = `Yap about this ${filterTarget.type}`;
-                    els.modalStatus.className = "status";
-                    els.modalTitle.value = "";
-                    els.modalBody.value = "";
-                    els.bodyCount.textContent = "0";
 
                     if (filterTargetContext) {
                         const ctx = filterTargetContext;
-                        const imgHtml = ctx.image ?
+                        const typeLabel = filterTarget.type.charAt(0).toUpperCase() + filterTarget.type.slice(1);
+                        const emoji = (ctx.subtitle && ctx.subtitle.length <= 2) ? ctx.subtitle : "📖";
+                        const mediaHtml = ctx.image ?
                             `<img src="${esc(ctx.image)}" alt="">` :
-                            `<div style="font-size:28px;width:48px;text-align:center">${esc(ctx.subtitle && ctx.subtitle.length <= 2 ? ctx.subtitle : "📖")}</div>`;
+                            `<div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f1eee8;border-radius:8px">${esc(emoji)}</div>`;
+
                         els.modalPreview.innerHTML = `
                             <div class="product-preview">
-                                ${imgHtml}
+                                ${mediaHtml}
                                 <div>
-                                    <div class="pp-cat">${esc(filterTarget.type)}${ctx.subtitle ? ` · ${esc(ctx.subtitle)}` : ""}</div>
+                                    <div class="pp-cat">${esc(typeLabel)}${ctx.subtitle ? ` · ${esc(ctx.subtitle)}` : ""}</div>
                                     <div class="pp-name">${esc(ctx.title || "")}</div>
                                 </div>
                             </div>
@@ -1778,44 +2016,28 @@
                     } else {
                         els.modalPreview.innerHTML = "";
                     }
+                } else {
+                    // Unlocked — show pickers
+                    showTypeSection();
+                    modalTargetType = "product";
+                    modalCategoryFilter = "";
+                    modalSearchTerm = "";
+                    els.modal.querySelector("h3").textContent = "Start a Yap";
 
-                    els.modal.classList.add("open");
-                    els.modal.setAttribute("aria-hidden", "false");
-                    return;
+                    const searchEl = document.getElementById("modal-search");
+                    if (searchEl) searchEl.value = "";
+
+                    els.modalProduct.innerHTML = `<option value="">Loading…</option>`;
+                    els.modalProduct.disabled = true;
+                    els.modalPreview.innerHTML = "";
+
+                    await renderModalTypeTabs();
+                    await renderModalCategoryFilter();
+                    await renderModalItemList();
                 }
-
-                // Product mode (either no filter, or filterTarget.type === "product")
-                els.modalProduct.innerHTML = `<option value="">Loading products…</option>`;
-                els.modalProduct.disabled = true;
-                els.modalSubmit.disabled = true;
-                els.modalSubmit.textContent = "Post Yap";
-                els.modalSubmit.onclick = null;
-                els.modal.querySelector("h3").textContent = "Start a Yap";
-                els.modalStatus.className = "status";
-                els.modalTitle.value = "";
-                els.modalBody.value = "";
-                els.bodyCount.textContent = "0";
 
                 els.modal.classList.add("open");
                 els.modal.setAttribute("aria-hidden", "false");
-
-                const products = await loadProductsForModal();
-
-                if (filterTarget && filterTarget.type === "product") {
-                    const pid = parseInt(filterTarget.id, 10);
-                    const pname = (filterTargetContext && filterTargetContext.title) || ("Product #" + pid);
-                    els.modalProduct.innerHTML = `<option value="${pid}" selected>${esc(pname)}</option>`;
-                    els.modalProduct.disabled = true;
-                    renderProductPreview(pid);
-                } else {
-                    els.modalProduct.disabled = false;
-                    els.modalProduct.innerHTML = `<option value="">— Choose a product —</option>` +
-                        products.map(p =>
-                            `<option value="${p.id}">${esc(p.name)} — ${esc(p.category)}</option>`
-                        ).join("");
-                    els.modalPreview.innerHTML = "";
-                }
-
                 validateModal();
             }
 
@@ -1826,14 +2048,21 @@
                 els.modalSubmit.textContent = "Post Yap";
                 els.modalSubmit.onclick = null;
                 els.modalProduct.style.display = "";
+                showTypeSection();
             }
 
             function validateModal() {
                 const title = els.modalTitle.value.trim();
                 const body = els.modalBody.value.trim();
-                const isNonProductTarget = filterTarget && filterTarget.type !== "product";
-                const pid = isNonProductTarget ? 1 : parseInt(els.modalProduct.value || "0", 10);
-                const ok = pid > 0 && title.length >= 3 && body.length >= 1;
+
+                let itemSelected = false;
+                if (filterTarget) {
+                    itemSelected = true;
+                } else {
+                    itemSelected = !!els.modalProduct.value;
+                }
+
+                const ok = itemSelected && title.length >= 3 && body.length >= 1;
                 els.modalSubmit.disabled = !ok;
             }
 
@@ -1843,37 +2072,31 @@
 
                 if (title.length < 3 || !body) return;
 
-                const isNonProductTarget = filterTarget && filterTarget.type !== "product";
-                const pid = isNonProductTarget ? null : parseInt(els.modalProduct.value || "0", 10);
+                let targetType, targetId;
+                if (filterTarget) {
+                    targetType = filterTarget.type;
+                    targetId = filterTarget.id;
+                } else {
+                    targetType = modalTargetType;
+                    targetId = els.modalProduct.value;
+                }
 
-                if (!isNonProductTarget && !pid) return;
+                if (!targetId) return;
 
                 els.modalSubmit.disabled = true;
                 els.modalSubmit.textContent = "Posting…";
                 els.modalStatus.className = "status";
 
                 try {
-                    let data, error;
-
-                    if (isNonProductTarget) {
-                        const res = await sb.rpc("create_yap_for_target", {
-                            p_target_type: filterTarget.type,
-                            p_target_id: filterTarget.id,
-                            p_title: title,
-                            p_body: body
-                        });
-                        data = res.data;
-                        error = res.error;
-                    } else {
-                        const res = await sb.rpc("create_yap", {
-                            p_product_id: pid,
-                            p_title: title,
-                            p_body: body
-                        });
-                        data = res.data;
-                        error = res.error;
-                    }
-
+                    const {
+                        data,
+                        error
+                    } = await sb.rpc("create_yap_for_target", {
+                        p_target_type: targetType,
+                        p_target_id: String(targetId),
+                        p_title: title,
+                        p_body: body
+                    });
                     if (error) throw error;
 
                     toast("Yap posted!", "ok");
@@ -1892,6 +2115,8 @@
             async function openEditModal(yapId) {
                 const y = yaps.find(x => x.id === yapId);
                 if (!y) return;
+
+                hideTypeSection();
 
                 if (y.product_id) {
                     els.modalProduct.innerHTML = `<option value="${y.product_id}" selected>${esc(y.product?.name || "Product #" + y.product_id)}</option>`;
@@ -1965,9 +2190,36 @@
                 if (e.key === "Escape" && els.modal.classList.contains("open")) closeModal();
             });
 
-            els.modalProduct.addEventListener("change", () => {
-                const pid = parseInt(els.modalProduct.value || "0", 10);
-                renderProductPreview(pid);
+            document.getElementById("modal-type-tabs").addEventListener("click", async (e) => {
+                const btn = e.target.closest(".type-tab");
+                if (!btn) return;
+                const t = btn.dataset.type;
+                if (t === modalTargetType) return;
+                modalTargetType = t;
+                modalCategoryFilter = "";
+                modalSearchTerm = "";
+                const searchEl = document.getElementById("modal-search");
+                if (searchEl) searchEl.value = "";
+                await renderModalTypeTabs();
+                await renderModalCategoryFilter();
+                await renderModalItemList();
+                validateModal();
+            });
+
+            document.getElementById("modal-category-filter").addEventListener("change", async (e) => {
+                modalCategoryFilter = e.target.value;
+                await renderModalItemList();
+                validateModal();
+            });
+
+            document.getElementById("modal-search").addEventListener("input", async (e) => {
+                modalSearchTerm = e.target.value.trim();
+                await renderModalItemList();
+                validateModal();
+            });
+
+            els.modalProduct.addEventListener("change", async () => {
+                await renderPreviewForSelection();
                 validateModal();
             });
             els.modalTitle.addEventListener("input", validateModal);

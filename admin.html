@@ -1558,16 +1558,18 @@
                    NPC TAB — three sub-views: personas · queue · status
                    ============================================================ */
 
-                function renderNpcTab() {
-                    const s = npcStats || {};
-                    const subBtns = [
-                        ["personas", `👥 Personas (${s.npc_count || 0})`],
-                        ["queue-content", `📥 Queue Content`],
-                        ["queue-status", `📋 Queue (${s.queue_pending || 0} pending${s.queue_failed ? ` · ${s.queue_failed} failed` : ""})`]
-                        ["ai-prompts", `🧠 AI Prompts`]
-                    ];
+                  function renderNpcTab() {
+    const s = npcStats || {};
+    
+    // This array must be perfectly formatted.
+    const subBtns = [
+      ["personas", "👥 Personas (" + (s.npc_count || 0) + ")"],
+      ["queue-content", "📥 Queue Content"],
+      ["queue-status", "📋 Queue (" + (s.queue_pending || 0) + " pending" + (s.queue_failed ? " · " + s.queue_failed + " failed" : "") + ")"],
+      ["ai-prompts", "🧠 AI Prompts"]
+    ];
 
-                    return `
+    return `
       <div class="cards" style="margin-bottom:18px;">
         <div class="card-stat">
           <div class="label">NPCs</div>
@@ -1600,7 +1602,7 @@
 
       <div id="npc-sub-content"></div>
     `;
-                }
+  }
 
                 function renderNpcSubContent() {
                     const el = document.getElementById("npc-sub-content");

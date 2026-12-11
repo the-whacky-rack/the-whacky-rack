@@ -605,6 +605,44 @@
                 font-size: 43px;
             }
         }
+
+        /* ---------------- YAP BUTTON ---------------- */
+        .story-yap-row {
+            margin-top: 10px;
+            display: flex;
+        }
+
+        .yap-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent-dark);
+            background: var(--pill);
+            border: 1px solid var(--pill);
+            padding: 7px 14px;
+            border-radius: 50px;
+            transition: .2s ease;
+            white-space: nowrap;
+        }
+
+        .yap-button:hover {
+            background: #ffe2d8;
+            border-color: var(--accent);
+        }
+
+        .yap-button.has-count {
+            background: #fff;
+            border-color: var(--border);
+            color: #555;
+        }
+
+        .yap-button.has-count:hover {
+            background: var(--pill);
+            border-color: var(--accent);
+            color: var(--accent-dark);
+        }
     </style>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -737,7 +775,7 @@
             <a href="terms.html">Terms of Service</a>
             <a href="cookies.html">Cookie Policy</a>
             <a href="disclosure.html">Affiliate Disclosure</a>
-                  <a href="grievance.html">Grievance Officer</a>
+            <a href="grievance.html">Grievance Officer</a>
         </div>
 
         <div class="footer-disclosure">
@@ -768,6 +806,7 @@
            ========================================================== */
 
         let stories = [];
+        let yapCountsHistory = {};
 
         const ITEMS_PER_LOAD = 9;
 
@@ -824,10 +863,51 @@
 
             stories = data || [];
 
+            await loadYapCounts();
+
             createCategories();
             createEraOptions();
             createRegionOptions();
             renderStories();
+        }
+
+
+        /* ==========================================================
+           YAP COUNTS
+           ========================================================== */
+
+        async function loadYapCounts() {
+            if (!stories || stories.length === 0) {
+                yapCountsHistory = {};
+                return;
+            }
+            const ids = stories.map(s => String(s.id));
+            const {
+                data,
+                error
+            } = await supabaseClient.rpc("get_yap_counts_for_targets", {
+                p_target_type: "history",
+                p_target_ids: ids
+            });
+            if (error) {
+                console.error("Yap counts fetch error:", error);
+                yapCountsHistory = {};
+                return;
+            }
+            const map = {};
+            (data || []).forEach(row => {
+                map[row.target_id] = Number(row.yap_count) || 0;
+            });
+            yapCountsHistory = map;
+        }
+
+        function renderYapButton(id) {
+            const count = yapCountsHistory[String(id)] || 0;
+            const label = count > 0 ?
+                `💬 ${count} Yap${count === 1 ? "" : "s"}` :
+                `💬 Yap it!`;
+            const cls = count > 0 ? "yap-button has-count" : "yap-button";
+            return `<a class="${cls}" href="yap.html?type=history&id=${escapeHTML(String(id))}">${label}</a>`;
         }
 
 
@@ -1055,7 +1135,7 @@
             ${escapeHTML(story.details)}
         </div>
 
-        <div class="story-actions">
+              <div class="story-actions">
 
             <button class="story-toggle" type="button">
                 Read the full story →
@@ -1070,6 +1150,10 @@
                    </a>`
                 : ""}
 
+        </div>
+
+        <div class="story-yap-row">
+            ${renderYapButton(story.id)}
         </div>
     `;
 

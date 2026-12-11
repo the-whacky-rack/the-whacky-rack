@@ -185,6 +185,7 @@
             overflow: hidden;
             margin-bottom: 16px;
         }
+
         /* ── NPC Stats Cards ── */
         .cards {
             display: grid;
@@ -192,11 +193,17 @@
             gap: 14px;
             margin-bottom: 22px;
         }
-        @media (max-width: 1000px) { 
-            .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } 
+
+        @media (max-width: 1000px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
-        @media (max-width: 520px) { 
-            .cards { grid-template-columns: 1fr; } 
+
+        @media (max-width: 520px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
         }
 
         .card-stat {
@@ -232,6 +239,7 @@
         .card-stat .value.accent {
             color: var(--accent-dark);
         }
+
         .rep-row {
             padding: 18px 22px;
             border-bottom: 1px solid var(--border);
@@ -3708,6 +3716,12 @@ Kooky_Durian_42,yap,2,"Wow, spain's tomato festival is wild","I can't believe 16
 Morgan_R,lurker,24,,,,,,,
 Sneaky_Mango_11,follow,1,,,,,,,<admin-uuid-here></div>
 
+   <div class="check-row" style="margin-bottom: 12px; background: #fafafa; padding: 12px; border-radius: 10px; border: 1px solid var(--border);">
+     <input type="checkbox" id="npc-spread-checkbox" checked>
+     <label for="npc-spread-checkbox" style="font-weight: 800; color: #333; font-size: 13px;">Automatically spread these posts evenly over 
+       <input type="number" id="npc-spread-days" value="30" min="1" max="365" style="width: 60px; padding: 4px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px;"> days</label>
+   </div>
+  
       <label for="npc-queue-csv">CSV data</label>
       <textarea id="npc-queue-csv" rows="14" style="font-family:ui-monospace,monospace; font-size:12px;" placeholder="Paste CSV here…"></textarea>
 
@@ -3753,12 +3767,19 @@ Sneaky_Mango_11,follow,1,,,,,,,<admin-uuid-here></div>
                         for (let i = 0; i < parsed.items.length; i += BATCH) {
                             const chunk = parsed.items.slice(i, i + BATCH);
                             submitBtn.textContent = `Queueing ${i + 1}–${Math.min(i + BATCH, parsed.items.length)} of ${parsed.items.length}…`;
+                            const useSpread = document.getElementById("npc-spread-checkbox")?.checked ?? false;
+                            const daysToSpread = parseInt(document.getElementById("npc-spread-days")?.value, 10) || 30;
+                            let rpcName = useSpread ? "admin_queue_content_spread" : "admin_queue_content";
+                            let rpcArgs = useSpread ? {
+                                p_items: chunk,
+                                p_days: daysToSpread
+                            } : {
+                                p_items: chunk
+                            };
                             const {
                                 data,
                                 error
-                            } = await sb.rpc("admin_queue_content", {
-                                p_items: chunk
-                            });
+                            } = await sb.rpc(rpcName, rpcArgs);
                             if (error) throw error;
                             const r = (data && data[0]) || {
                                 queued: 0,

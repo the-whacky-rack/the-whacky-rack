@@ -1805,15 +1805,15 @@
                     return filterHtml + `<div class="card">${rows}</div>`;
                 }
 
-                function renderNpcAiPrompts() {
-                    const activeNpcs = npcs.filter(n => n.is_active);
-                    const options = activeNpcs.map(n => `<option value="${esc(n.npc_id)}">${esc(n.first_name)} ${esc(n.last_name || '')} (@${esc(n.username)})</option>`).join('');
+                  function renderNpcAiPrompts() {
+    const activeNpcs = npcs.filter(n => n.is_active);
+    const options = activeNpcs.map(n => `<option value="${esc(n.npc_id)}">${esc(n.first_name)} ${esc(n.last_name || '')} (@${esc(n.username)})</option>`).join('');
 
-                    return `
+    return `
       <div class="card" style="padding: 22px 24px;">
         <h3 style="margin:0 0 6px; font-size:16px; font-weight:900;">Generate Content with AI</h3>
         <p style="margin:0 0 18px; color:#666; font-size:13px; line-height:1.6;">
-          Select up to 10 NPCs below. (If you don't select any, it will randomly grab 10). 
+          Select up to 10 NPCs below. (If you do not select any, it will randomly grab 10). 
           Clicking generate will build the exact ChatGPT prompt you need to create their Yaps and Tapes, complete with their unique voices and bios.
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 16px;">
@@ -1832,7 +1832,7 @@
         </div>
       </div>
     `;
-                }
+  }
 
                 function renderReports() {
                     if (reports.length === 0) {
@@ -3131,66 +3131,30 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                             render();
                             return;
                         }
-                        if (e.target.id === "npc-queue-open-btn") {
-                            openNpcQueueContentModal();
-                            return;
-                        }
-                        if (e.target.id === "npc-queue-refresh") {
-                            await Promise.all([loadNpcQueue(), loadNpcStats()]);
-                            render();
-                            return;
-                        }
+                                // ⬇️ PROMPT GENERATOR CLICK HANDLER ⬇️
+        if (e.target.id === "btn-generate-prompt") {
+          const select = document.getElementById("ai-prompt-npc-select");
+          let selectedOpts = Array.from(select.selectedOptions);
+          
+          if (selectedOpts.length === 0) {
+            const allOpts = Array.from(select.options);
+            allOpts.sort(() => 0.5 - Math.random());
+            selectedOpts = allOpts.slice(0, 10);
+          } else if (selectedOpts.length > 10) {
+            selectedOpts = selectedOpts.slice(0, 10);
+          }
 
+          const selectedIds = new Set(selectedOpts.map(o => o.value));
+          const chosenNpcs = npcs.filter(n => selectedIds.has(n.npc_id));
 
-                        if (e.target.id === "npc-purge-btn") {
-                            const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
-                            if (confirmText !== "PURGE") {
-                                if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
-                                return;
-                            }
+          const csvRows = chosenNpcs.map(n => {
+            const cleanBio = (n.bio || "").replace(/"/g, '""');
+            const cleanVoice = (n.voice_notes || "").replace(/"/g, '""');
+            const cleanInterests = (n.interests || []).join(',');
+            return `${n.first_name},${n.last_name || ''},${n.age || 30},"${cleanBio}",${n.country || ''},${n.gender || ''},${n.timezone || ''},${n.tier || 'regular'},"${cleanVoice}","${cleanInterests}",${n.activity_weight || 1.0}`;
+          }).join("\n");
 
-                            e.target.disabled = true;
-                            e.target.textContent = "Purging...";
-
-                            try {
-                                const {
-                                    error
-                                } = await sb.rpc("admin_purge_all_npcs");
-                                if (error) throw error;
-                                toast("All NPCs and content purged successfully.", "ok");
-                                await loadAllNpc();
-                                render();
-                            } catch (err) {
-                                console.error(err);
-                                toast(err.message || "Purge failed.", "err");
-                                e.target.disabled = false;
-                                e.target.textContent = "🗑️ Purge All NPCs & Content";
-                            }
-                            return;
-                        }
-                        if (e.target.id === "btn-generate-prompt") {
-                            const select = document.getElementById("ai-prompt-npc-select");
-                            let selectedOpts = Array.from(select.selectedOptions);
-
-                            if (selectedOpts.length === 0) {
-                                const allOpts = Array.from(select.options);
-                                allOpts.sort(() => 0.5 - Math.random());
-                                selectedOpts = allOpts.slice(0, 10);
-                            } else if (selectedOpts.length > 10) {
-                                selectedOpts = selectedOpts.slice(0, 10);
-                            }
-
-                            const selectedIds = new Set(selectedOpts.map(o => o.value));
-                            const chosenNpcs = npcs.filter(n => selectedIds.has(n.npc_id));
-
-                            const csvRows = chosenNpcs.map(n => {
-                                const cleanBio = (n.bio || "").replace(/"/g, '""');
-                                const cleanVoice = (n.voice_notes || "").replace(/"/g, '""');
-                                const cleanInterests = (n.interests || []).join(',');
-                                return `${n.first_name},${n.last_name || ''},${n.age || 30},"${cleanBio}",${n.country || ''},${n.gender || ''},${n.timezone || ''},${n.tier || 'regular'},"${cleanVoice}","${cleanInterests}",${n.activity_weight || 1.0}`;
-                            }).join("\n");
-
-                            const promptText = `You are generating seed content for a community called "The Whacky Rack" (a site about bizarre products, weird world festivals, and strange history). 
+          const promptText = `You are generating seed content for a community called "The Whacky Rack" (a site about bizarre products, weird world festivals, and strange history). 
 
 I am going to give you a list of ${chosenNpcs.length} NPC personas. For each persona, generate 3 Yaps and 1 Tape.
 A Yap is a Reddit-style text post. A Tape is a short caption sharing a product.
@@ -3218,11 +3182,51 @@ Rules:
 Here are the personas:
 ${csvRows}`;
 
-                            const wrap = document.getElementById("ai-prompt-output-wrap");
-                            document.getElementById("ai-prompt-text").value = promptText;
-                            wrap.style.display = "block";
+          const wrap = document.getElementById("ai-prompt-output-wrap");
+          document.getElementById("ai-prompt-text").value = promptText;
+          wrap.style.display = "block";
+          return;
+        }
+
+        if (e.target.id === "btn-copy-prompt") {
+          const ta = document.getElementById("ai-prompt-text");
+          if (ta) {
+            ta.select();
+            document.execCommand("copy");
+            toast("Copied to clipboard!", "ok");
+          }
+          return;
+        }
+        // ⬆️ END OF PROMPT GENERATOR CLICK HANDLER ⬆️
+
+                        if (e.target.id === "npc-purge-btn") {
+                            const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
+                            if (confirmText !== "PURGE") {
+                                if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
+                                return;
+                            }
+
+                            e.target.disabled = true;
+                            e.target.textContent = "Purging...";
+
+                            try {
+                                const {
+                                    error
+                                } = await sb.rpc("admin_purge_all_npcs");
+                                if (error) throw error;
+                                toast("All NPCs and content purged successfully.", "ok");
+                                await loadAllNpc();
+                                render();
+                            } catch (err) {
+                                console.error(err);
+                                toast(err.message || "Purge failed.", "err");
+                                e.target.disabled = false;
+                                e.target.textContent = "🗑️ Purge All NPCs & Content";
+                            }
                             return;
                         }
+                                
+
 
                         if (e.target.id === "btn-copy-prompt") {
                             const ta = document.getElementById("ai-prompt-text");
@@ -3234,31 +3238,7 @@ ${csvRows}`;
                             return;
                         }
 
-                        if (e.target.id === "btn-generate-prompt") {
-                            const select = document.getElementById("ai-prompt-npc-select");
-                            let selectedOpts = Array.from(select.selectedOptions);
-
-                            // If none selected, pick 10 random
-                            if (selectedOpts.length === 0) {
-                                const allOpts = Array.from(select.options);
-                                allOpts.sort(() => 0.5 - Math.random());
-                                selectedOpts = allOpts.slice(0, 10);
-                            } else if (selectedOpts.length > 10) {
-                                selectedOpts = selectedOpts.slice(0, 10);
-                            }
-
-                            const selectedIds = new Set(selectedOpts.map(o => o.value));
-                            const chosenNpcs = npcs.filter(n => selectedIds.has(n.npc_id));
-
-                            const csvRows = chosenNpcs.map(n => {
-                                // Safely escape quotes in the CSV for ChatGPT
-                                const cleanBio = (n.bio || "").replace(/"/g, '""');
-                                const cleanVoice = (n.voice_notes || "").replace(/"/g, '""');
-                                const cleanInterests = (n.interests || []).join(',');
-                                return `${n.first_name},${n.last_name || ''},${n.age || 30},"${cleanBio}",${n.country || ''},${n.gender || ''},${n.timezone || ''},${n.tier || 'regular'},"${cleanVoice}","${cleanInterests}",${n.activity_weight || 1.0}`;
-                            }).join("\n");
-
-                            const promptText = `You are generating seed content for a community called "The Whacky Rack" (a site about bizarre products, weird world festivals, and strange history). 
+                         
 
                 const vf = e.target.closest("[data-vendor-filter]");
                 if (vf) {

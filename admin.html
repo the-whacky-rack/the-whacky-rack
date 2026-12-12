@@ -3256,7 +3256,7 @@ ${csvRows}`;
                         const {
                             data,
                             error
-                        } = await sb.rpc("npc.jitter_queue_schedule");
+                        } = await sb.rpc("admin_jitter_queue_schedule");
                         if (error) throw error;
                         toast(`Jittered ${data} pending items!`, "ok");
                         await Promise.all([loadNpcQueue(), loadNpcStats()]);

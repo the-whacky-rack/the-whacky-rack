@@ -1769,6 +1769,9 @@
             <button class="rep-btn approve" id="npc-queue-open-btn" type="button" style="padding:11px 20px;">
               📥 Paste CSV &amp; queue
             </button>
+                       <button class="rep-btn warn" id="npc-jitter-btn" type="button" style="padding:11px 20px;">
+             🎲 Jitter Pending Queue
+           </button>
             <button class="rep-btn" id="npc-help-btn-queue" type="button" style="padding:11px 20px;">
               ? Show CSV format
             </button>
@@ -3244,8 +3247,28 @@ ${csvRows}`;
                     }
                     return;
                 }
-                // ⬆️ END OF PROMPT GENERATOR CLICK HANDLER ⬆️
+                if (e.target.id === "npc-jitter-btn") {
+                    e.target.disabled = true;
+                    const oldText = e.target.textContent;
+                    e.target.textContent = "Scrambling...";
 
+                    try {
+                        const {
+                            data,
+                            error
+                        } = await sb.rpc("npc.jitter_queue_schedule");
+                        if (error) throw error;
+                        toast(`Jittered ${data} pending items!`, "ok");
+                        await Promise.all([loadNpcQueue(), loadNpcStats()]);
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        toast(err.message || "Jitter failed.", "err");
+                        e.target.disabled = false;
+                        e.target.textContent = oldText;
+                    }
+                    return;
+                }
                 if (e.target.id === "npc-purge-btn") {
                     const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
                     if (confirmText !== "PURGE") {

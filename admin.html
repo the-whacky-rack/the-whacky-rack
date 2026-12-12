@@ -1168,340 +1168,316 @@
     <script src="auth.js"></script>
     <script>
         (function() {
-                const sb = window.wr.sb;
-                const root = document.getElementById("root");
-                const toastBox = document.getElementById("toast-container");
-                const vendorModal = document.getElementById("vendor-modal");
-                const vendorModalBody = document.getElementById("vendor-modal-body");
-                const shopProductModal = document.getElementById("shop-product-modal");
-                const shopProductModalBody = document.getElementById("shop-product-modal-body");
-                const bulkImportModal = document.getElementById("bulk-import-modal");
-                const bulkImportModalBody = document.getElementById("bulk-import-modal-body");
-                const giftModal = document.getElementById("gift-modal");
-                const giftModalBody = document.getElementById("gift-modal-body");
+            const sb = window.wr.sb;
+            const root = document.getElementById("root");
+            const toastBox = document.getElementById("toast-container");
+            const vendorModal = document.getElementById("vendor-modal");
+            const vendorModalBody = document.getElementById("vendor-modal-body");
+            const shopProductModal = document.getElementById("shop-product-modal");
+            const shopProductModalBody = document.getElementById("shop-product-modal-body");
+            const bulkImportModal = document.getElementById("bulk-import-modal");
+            const bulkImportModalBody = document.getElementById("bulk-import-modal-body");
+            const giftModal = document.getElementById("gift-modal");
+            const giftModalBody = document.getElementById("gift-modal-body");
 
-                let me = null;
-                let tab = "vendors";
-                let reports = [];
-                let logs = [];
-                let vendors = [];
-                let vendorFilter = "pending";
-                let vendorProducts = [];
-                let productFilter = "pending";
-                let categories = [];
-                let shopProducts = [];
-                let shopFilterCountry = "";
-                let shopFilterSearch = "";
-                let countries = [];
-                // NPC state
-                let npcs = [];
-                let npcStats = null;
-                let npcVsRealStats = null;
-                let npcQueue = [];
-                let npcSubTab = "personas"; // personas | queue-content | queue-status
-                let npcFilter = {
-                    tier: null,
-                    active: null,
-                    search: "",
-                    status: "pending"
-                };
+            let me = null;
+            let tab = "vendors";
+            let reports = [];
+            let logs = [];
+            let vendors = [];
+            let vendorFilter = "pending";
+            let vendorProducts = [];
+            let productFilter = "pending";
+            let categories = [];
+            let shopProducts = [];
+            let shopFilterCountry = "";
+            let shopFilterSearch = "";
+            let countries = [];
+            // NPC state
+            let npcs = [];
+            let npcStats = null;
+            let npcVsRealStats = null;
+            let npcQueue = [];
+            let npcSubTab = "personas"; // personas | queue-content | queue-status
+            let npcFilter = {
+                tier: null,
+                active: null,
+                search: "",
+                status: "pending"
+            };
 
-                // Letter Globe state
-                let letterReports = [];
-                let letters = [];
-                let letterFilter = "all";
+            // Letter Globe state
+            let letterReports = [];
+            let letters = [];
+            let letterFilter = "all";
 
-                // Gift Courier state
-                let gifts = [];
-                let giftsFilter = "all";
+            // Gift Courier state
+            let gifts = [];
+            let giftsFilter = "all";
 
-                function esc(s) {
-                    return String(s ?? "").replace(/[&<>"']/g, c => ({
-                        "&": "&amp;",
-                        "<": "&lt;",
-                        ">": "&gt;",
-                        '"': "&quot;",
-                        "'": "&#39;"
-                    } [c]));
+            function esc(s) {
+                return String(s ?? "").replace(/[&<>"']/g, c => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                } [c]));
+            }
+
+            function timeAgo(iso) {
+                if (!iso) return "—";
+                const d = new Date(iso);
+                const s = Math.floor((Date.now() - d.getTime()) / 1000);
+                if (s < 60) return "just now";
+                if (s < 3600) return Math.floor(s / 60) + "m ago";
+                if (s < 86400) return Math.floor(s / 3600) + "h ago";
+                if (s < 604800) return Math.floor(s / 86400) + "d ago";
+                return d.toLocaleDateString();
+            }
+
+            function fmtDate(iso) {
+                if (!iso) return "—";
+                return new Date(iso).toLocaleString(undefined, {
+                    year: "numeric",
+                    month: "short",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+            }
+
+            function toast(msg, kind = "ok") {
+                const el = document.createElement("div");
+                el.className = "toast " + kind;
+                el.textContent = msg;
+                toastBox.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+
+            function labelTarget(t) {
+                return ({
+                    yap: "Yap",
+                    yap_comment: "Yap comment",
+                    tape: "Tape",
+                    tape_comment: "Tape comment",
+                    profile: "Profile",
+                    letter: "Letter",
+                    gift: "Gift",
+                    gift_catalog: "Gift Catalog"
+                })[t] || t;
+            }
+
+            async function loadReports() {
+                const {
+                    data,
+                    error
+                } = await sb.rpc("get_pending_reports", {
+                    p_limit: 100
+                });
+                if (error) {
+                    console.error(error);
+                    reports = [];
+                    return;
                 }
-
-                function timeAgo(iso) {
-                    if (!iso) return "—";
-                    const d = new Date(iso);
-                    const s = Math.floor((Date.now() - d.getTime()) / 1000);
-                    if (s < 60) return "just now";
-                    if (s < 3600) return Math.floor(s / 60) + "m ago";
-                    if (s < 86400) return Math.floor(s / 3600) + "h ago";
-                    if (s < 604800) return Math.floor(s / 86400) + "d ago";
-                    return d.toLocaleDateString();
-                }
-
-                function fmtDate(iso) {
-                    if (!iso) return "—";
-                    return new Date(iso).toLocaleString(undefined, {
-                        year: "numeric",
-                        month: "short",
-                        day: "2-digit",
-                        hour: "2-digit",
-                        minute: "2-digit"
-                    });
-                }
-
-                function toast(msg, kind = "ok") {
-                    const el = document.createElement("div");
-                    el.className = "toast " + kind;
-                    el.textContent = msg;
-                    toastBox.appendChild(el);
-                    setTimeout(() => el.remove(), 2800);
-                }
-
-                function labelTarget(t) {
-                    return ({
-                        yap: "Yap",
-                        yap_comment: "Yap comment",
-                        tape: "Tape",
-                        tape_comment: "Tape comment",
-                        profile: "Profile",
-                        letter: "Letter",
-                        gift: "Gift",
-                        gift_catalog: "Gift Catalog"
-                    })[t] || t;
-                }
-
-                async function loadReports() {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("get_pending_reports", {
-                        p_limit: 100
-                    });
-                    if (error) {
-                        console.error(error);
-                        reports = [];
-                        return;
-                    }
-                    reports = data || [];
-                }
-                async function loadLogs() {
-                    const {
-                        data,
-                        error
-                    } = await sb.from("moderation_log")
-                        .select(`
+                reports = data || [];
+            }
+            async function loadLogs() {
+                const {
+                    data,
+                    error
+                } = await sb.from("moderation_log")
+                    .select(`
         id, action, target_type, target_id, note, created_at,
         moderator:profiles!moderation_log_moderator_id_fkey(username)
       `)
-                        .order("created_at", {
-                            ascending: false
-                        })
-                        .limit(100);
-                    if (error) {
-                        console.error(error);
-                        logs = [];
-                        return;
-                    }
-                    logs = data || [];
+                    .order("created_at", {
+                        ascending: false
+                    })
+                    .limit(100);
+                if (error) {
+                    console.error(error);
+                    logs = [];
+                    return;
                 }
-                async function loadVendors() {
-                    const args = vendorFilter === "all" ? {
-                        p_status: null
-                    } : {
-                        p_status: vendorFilter
-                    };
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_vendors", args);
-                    if (error) {
-                        console.error(error);
-                        vendors = [];
-                        return;
-                    }
-                    vendors = data || [];
+                logs = data || [];
+            }
+            async function loadVendors() {
+                const args = vendorFilter === "all" ? {
+                    p_status: null
+                } : {
+                    p_status: vendorFilter
+                };
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_vendors", args);
+                if (error) {
+                    console.error(error);
+                    vendors = [];
+                    return;
                 }
-                async function loadVendorProducts() {
-                    const args = productFilter === "all" ? {
-                        p_status: null
-                    } : {
-                        p_status: productFilter
-                    };
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_vendor_products", args);
-                    if (error) {
-                        console.error(error);
-                        vendorProducts = [];
-                        return;
-                    }
-                    vendorProducts = data || [];
+                vendors = data || [];
+            }
+            async function loadVendorProducts() {
+                const args = productFilter === "all" ? {
+                    p_status: null
+                } : {
+                    p_status: productFilter
+                };
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_vendor_products", args);
+                if (error) {
+                    console.error(error);
+                    vendorProducts = [];
+                    return;
                 }
-                async function loadCategories() {
-                    const {
-                        data,
-                        error
-                    } = await sb.from("vendor_categories")
-                        .select("id, name, slug, is_active, sort_order, created_at")
-                        .order("sort_order", {
-                            ascending: true
-                        })
-                        .order("name", {
-                            ascending: true
-                        });
-                    if (error) {
-                        console.error(error);
-                        categories = [];
-                        return;
-                    }
-                    categories = data || [];
-                }
-                async function loadCountries() {
-                    const {
-                        data,
-                        error
-                    } = await sb.from("countries")
-                        .select("code, name, is_active")
-                        .eq("is_active", true)
-                        .order("sort_order", {
-                            ascending: true
-                        });
-                    if (error) {
-                        console.error(error);
-                        countries = [];
-                        return;
-                    }
-                    countries = data || [];
-                }
-                async function loadShopProducts() {
-                    const args = {
-                        p_country: shopFilterCountry || null,
-                        p_search: shopFilterSearch || null
-                    };
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_shop_products", args);
-                    if (error) {
-                        console.error(error);
-                        shopProducts = [];
-                        return;
-                    }
-                    shopProducts = data || [];
-                }
-
-                async function loadLetterReports() {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_letter_reports", {
-                        p_status: "pending",
-                        p_limit: 200
+                vendorProducts = data || [];
+            }
+            async function loadCategories() {
+                const {
+                    data,
+                    error
+                } = await sb.from("vendor_categories")
+                    .select("id, name, slug, is_active, sort_order, created_at")
+                    .order("sort_order", {
+                        ascending: true
+                    })
+                    .order("name", {
+                        ascending: true
                     });
-                    if (error) {
-                        console.error(error);
-                        letterReports = [];
-                        return;
-                    }
-                    letterReports = data || [];
+                if (error) {
+                    console.error(error);
+                    categories = [];
+                    return;
                 }
-
-                async function loadLetters() {
-                    const args = letterFilter === "all" ? {
-                        p_status: "all",
-                        p_limit: 200
-                    } : {
-                        p_status: letterFilter,
-                        p_limit: 200
-                    };
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_letters", args);
-                    if (error) {
-                        console.error(error);
-                        letters = [];
-                        return;
-                    }
-                    letters = data || [];
-                }
-
-                async function loadGifts() {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_gifts");
-                    if (error) {
-                        console.error(error);
-                        gifts = [];
-                        return;
-                    }
-                    gifts = data || [];
-                }
-                /* ---------------- NPC loaders ---------------- */
-                async function loadNpcs() {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_list_npcs", {
-                        p_search: npcFilter.search || null,
-                        p_tier: npcFilter.tier || null,
-                        p_active: npcFilter.active
+                categories = data || [];
+            }
+            async function loadCountries() {
+                const {
+                    data,
+                    error
+                } = await sb.from("countries")
+                    .select("code, name, is_active")
+                    .eq("is_active", true)
+                    .order("sort_order", {
+                        ascending: true
                     });
-                    if (error) {
-                        console.error(error);
-                        npcs = [];
-                        return;
-                    }
-                    npcs = data || [];
+                if (error) {
+                    console.error(error);
+                    countries = [];
+                    return;
                 }
-                async function loadNpcStats() {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_queue_stats");
-                    if (error) {
-                        console.error(error);
-                        npcStats = null;
-                        return;
-                    }
-                    npcStats = (data && data[0]) || null;
+                countries = data || [];
+            }
+            async function loadShopProducts() {
+                const args = {
+                    p_country: shopFilterCountry || null,
+                    p_search: shopFilterSearch || null
+                };
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_shop_products", args);
+                if (error) {
+                    console.error(error);
+                    shopProducts = [];
+                    return;
                 }
-                async function loadNpcVsRealStats() {
-                    const {
-                        data,
-                        error
-                    } = await sb.rpc("admin_get_npc_vs_real_stats");
-                    if (error) {
-                        console.error(error);
-                        return;
-                    }
-                    npcVsRealStats = (data && data[0]) || null;
-                }
-                const s = data && data[0];
-                if (!s) return;
+                shopProducts = data || [];
+            }
 
-                const el = document.getElementById("npc-vs-real-panel");
-                if (!el) return;
+            async function loadLetterReports() {
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_letter_reports", {
+                    p_status: "pending",
+                    p_limit: 200
+                });
+                if (error) {
+                    console.error(error);
+                    letterReports = [];
+                    return;
+                }
+                letterReports = data || [];
+            }
 
-                el.innerHTML = `
-    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
-      <div style="background:#fafafa; padding:16px; border-radius:12px; border:1px solid var(--border);">
-        <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">YAPS</div>
-        <div style="font-size:20px; font-weight:900; color:var(--text);">${s.real_yaps} <span style="font-size:12px; color:#888; font-weight:400;">real</span></div>
-        <div style="font-size:14px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${s.npc_yaps} <span style="font-size:12px; color:#888; font-weight:400;">npc</span></div>
-      </div>
-      <div style="background:#fafafa; padding:16px; border-radius:12px; border:1px solid var(--border);">
-        <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">TAPES</div>
-        <div style="font-size:20px; font-weight:900; color:var(--text);">${s.real_tapes} <span style="font-size:12px; color:#888; font-weight:400;">real</span></div>
-        <div style="font-size:14px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${s.npc_tapes} <span style="font-size:12px; color:#888; font-weight:400;">npc</span></div>
-      </div>
-      <div style="background:#fafafa; padding:16px; border-radius:12px; border:1px solid var(--border);">
-        <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">LETTERS</div>
-        <div style="font-size:20px; font-weight:900; color:var(--text);">${s.real_letters} <span style="font-size:12px; color:#888; font-weight:400;">real</span></div>
-        <div style="font-size:14px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${s.npc_letters} <span style="font-size:12px; color:#888; font-weight:400;">npc</span></div>
-      </div>
-    </div>
-  `;
+            async function loadLetters() {
+                const args = letterFilter === "all" ? {
+                    p_status: "all",
+                    p_limit: 200
+                } : {
+                    p_status: letterFilter,
+                    p_limit: 200
+                };
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_letters", args);
+                if (error) {
+                    console.error(error);
+                    letters = [];
+                    return;
+                }
+                letters = data || [];
+            }
+
+            async function loadGifts() {
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_gifts");
+                if (error) {
+                    console.error(error);
+                    gifts = [];
+                    return;
+                }
+                gifts = data || [];
+            }
+            /* ---------------- NPC loaders ---------------- */
+            async function loadNpcs() {
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_list_npcs", {
+                    p_search: npcFilter.search || null,
+                    p_tier: npcFilter.tier || null,
+                    p_active: npcFilter.active
+                });
+                if (error) {
+                    console.error(error);
+                    npcs = [];
+                    return;
+                }
+                npcs = data || [];
+            }
+
+            async function loadNpcStats() {
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_queue_stats");
+                if (error) {
+                    console.error(error);
+                    npcStats = null;
+                    return;
+                }
+                npcStats = (data && data[0]) || null;
+            }
+
+            async function loadNpcVsRealStats() {
+                const {
+                    data,
+                    error
+                } = await sb.rpc("admin_get_npc_vs_real_stats");
+                if (error) {
+                    console.error(error);
+                    return;
+                }
+                npcVsRealStats = (data && data[0]) || null;
             }
 
             async function loadNpcQueue() {
@@ -3741,13 +3717,15 @@ ${csvRows}`;
                         render();
                     }, 350);
                 }
-            }); document.addEventListener("change", async (e) => {
+            });
+            document.addEventListener("change", async (e) => {
                 if (e.target.id === "shop-country-filter") {
                     shopFilterCountry = e.target.value;
                     await loadShopProducts();
                     render();
                 }
-            }); document.addEventListener("input", (e) => {
+            });
+            document.addEventListener("input", (e) => {
                 if (e.target.id === "npc-search") {
                     clearTimeout(window.__npcSearchTimer);
                     window.__npcSearchTimer = setTimeout(async () => {
@@ -3770,7 +3748,8 @@ ${csvRows}`;
                     await loadNpcs();
                     renderNpcSubContent();
                 }
-            }); document.addEventListener("keydown", (e) => {
+            });
+            document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     if (vendorModal.classList.contains("open")) closeVendorModal();
                     if (shopProductModal.classList.contains("open")) closeShopProductModal();

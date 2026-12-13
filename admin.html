@@ -3118,7 +3118,7 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                 }
 
                 // ── NPC action buttons ────────────────────────────────────
-                const npcAct = e.target.closest("[data-action='toggle-npc-active'], [data-action='cancel-queued'], [data-action='retry-queued']");
+                        const npcAct = e.target.closest("[data-action='toggle-npc-active'], [data-action='cancel-queued'], [data-action='retry-queued'], [data-action='post-now']");
                 if (npcAct) {
                     const a = npcAct.dataset.action;
                     npcAct.disabled = true;

@@ -238,6 +238,10 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             text: `<strong>${esc(actor)}</strong> started following you`,
             url: followUrl
             };
+                          case "comment_moderated":
+        return { icon: "⚠️", text: `Your comment was removed by a moderator.`, url: "#" };
+      case "report_resolved":
+        return { icon: "✅", text: `A moderator took action on your report.`, url: "#" };
             case "yap_comment":
             return {
             icon: "💬",

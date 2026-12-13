@@ -1841,8 +1841,9 @@
           </div>
           ${q.error ? `<div class="rep-reason" style="background:#fef2f2; border-left-color:#dc2626; color:#991b1b;"><strong>Error:</strong> ${esc(q.error)}</div>` : ""}
           <div class="rep-actions">
-            ${q.status === "pending"
-              ? `<button class="rep-btn" data-action="cancel-queued" data-id="${esc(q.id)}">Cancel</button>`
+                        ${q.status === "pending"
+              ? `<button class="rep-btn approve" data-action="post-now" data-id="${esc(q.id)}" style="margin-right: 6px;">🚀 Post Now</button>
+                 <button class="rep-btn" data-action="cancel-queued" data-id="${esc(q.id)}">Cancel</button>`
               : ""}
             ${q.status === "failed"
               ? `<button class="rep-btn approve" data-action="retry-queued" data-id="${esc(q.id)}">Retry</button>`
@@ -3125,6 +3126,14 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                         await handleNpcToggleActive(npcAct.dataset.npcId);
                         return;
                     }
+                              if (a === "post-now") {
+            const { error } = await sb.rpc("admin_publish_now", { p_id: npcAct.dataset.id });
+            if (error) { toast(error.message, "err"); npcAct.disabled = false; return; }
+            toast("Published now!", "ok");
+            await Promise.all([loadNpcQueue(), loadNpcStats()]);
+            render();
+            return;
+          }
                     if (a === "cancel-queued") {
                         const {
                             error

@@ -1163,13 +1163,13 @@
             }
 
             async function loadComments() {
-                const {
+                               const {
                     data,
                     error
                 } = await sb.from("tape_comments")
                     .select(`
                         id, tape_id, parent_id, depth, body, upvotes, downvotes, net_votes,
-                        is_deleted, edited_at, created_at,
+                        is_deleted, is_moderated, edited_at, created_at,
                         author:profiles!tape_comments_user_id_fkey(id, username)
                     `)
                     .eq("tape_id", tapeId);
@@ -1374,7 +1374,7 @@
                 const visibleDepth = Math.min(node.depth, MAX_DEPTH);
                 const hasReplies = node.children && node.children.length > 0;
                 const atCap = visibleDepth >= MAX_DEPTH;
-                const isAuthor = me && node.author && node.author.id === me.id;
+                            const isAuthor = me && node.author && node.author.id === me.id && !node.is_moderated;
 
                 const net = node.net_votes ?? (node.upvotes - node.downvotes);
                 const netClass = net > 0 ? "positive" : net < 0 ? "negative" : "";
@@ -1384,11 +1384,11 @@
                     `<span class="comment-author deleted">[deleted]</span>` :
                     `<a class="comment-author" href="profile.html?id=${esc(node.author?.id || "")}">${esc(node.author?.username || "unknown")}</a>`;
 
-                const textHtml = node.is_deleted ?
-                    `<div class="comment-text deleted">[deleted]</div>` :
+                                const textHtml = node.is_deleted || node.is_moderated ?
+                    `<div class="comment-text deleted">${node.is_moderated ? '[Removed by moderator]' : '[deleted]'}</div>` :
                     `<div class="comment-text">${esc(node.body)}</div>`;
 
-                const canReply = !node.is_deleted && session && !atCap;
+                                const canReply = !node.is_deleted && !node.is_moderated && session && !atCap;
 
                 el.innerHTML = `
                     <div class="comment-inner">
@@ -1415,7 +1415,7 @@
                                     <button class="comment-foot-btn" data-action="edit-comment" data-comment-id="${esc(node.id)}">Edit</button>
                                     <button class="comment-foot-btn danger" data-action="delete-comment" data-comment-id="${esc(node.id)}">Delete</button>
                                 ` : ""}
-                                ${session && !isAuthor && !node.is_deleted ? window.report.link("tape_comment", node.id, node.body) : ""}
+                                                                ${session && !isAuthor && !node.is_deleted && !node.is_moderated ? window.report.link("tape_comment", node.id, node.body) : ""}
                             </div>
 
                             <div class="reply-form" id="reply-form-${esc(node.id)}">

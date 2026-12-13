@@ -253,7 +253,27 @@
             color: var(--muted);
             font-size: 14px;
         }
-
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        .filter-bar select {
+            flex: 1;
+            min-width: 140px;
+            height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0 14px;
+            font-size: 13px;
+            font-family: inherit;
+            background: #fff;
+            cursor: pointer;
+            outline: none;
+            color: var(--text);
+            box-shadow: var(--shadow);
+        }
         @media (max-width: 700px) {
             .header-inner { padding: 13px 15px; flex-wrap: wrap; }
             .logo { font-size: 21px; }
@@ -295,7 +315,22 @@
             <input type="search" id="q" placeholder="e.g. Zany_Durian…" autocomplete="off" autofocus>
             <button type="button" id="clear-btn" hidden>Clear</button>
         </div>
-
+        <div class="filter-bar" id="filter-bar">
+            <select id="sort-filter" aria-label="Sort users">
+                <option value="newest">Recently Joined</option>
+                <option value="rank">Highest Rank</option>
+                <option value="az">Username A-Z</option>
+            </select>
+            <select id="country-filter" aria-label="Filter by country">
+                <option value="">All Countries</option>
+            </select>
+            <select id="gender-filter" aria-label="Filter by gender">
+                <option value="">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
         <div class="status-line" id="status"></div>
 
         <div class="list-card" id="results">
@@ -310,7 +345,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="header.js"></script>
     <script src="auth.js"></script>
-
     <script>
         (function () {
             const sb = window.wr.sb;
@@ -318,11 +352,13 @@
             const clearBtn = document.getElementById("clear-btn");
             const statusEl = document.getElementById("status");
             const resultsEl = document.getElementById("results");
+            const sortFilter = document.getElementById("sort-filter");
+            const countryFilter = document.getElementById("country-filter");
+            const genderFilter = document.getElementById("gender-filter");
 
             let session = null;
             let me = null;
             let debounce = null;
-            let currentQuery = "";
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -334,11 +370,7 @@
                 return (p[0]?.[0] || "?").toUpperCase();
             }
             function sanitizeSearch(s) {
-                return String(s || "")
-                    .replace(/[%,()]/g, " ")
-                    .replace(/\s+/g, " ")
-                    .trim()
-                    .slice(0, 60);
+                return String(s || "").replace(/[%,()]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
             }
 
             async function boot() {
@@ -347,14 +379,25 @@
                 if (session) {
                     me = window.wr.getProfile();
                     if (!me) {
-                        const { data } = await sb.from("profiles")
-                            .select("id, username")
-                            .eq("id", session.user.id)
-                            .maybeSingle();
+                        const { data } = await sb.from("profiles").select("id, username").eq("id", session.user.id).maybeSingle();
                         me = data;
                     }
                 }
                 qEl.focus();
+
+                // Populate countries dropdown
+                const { data: countries } = await sb.from("countries").select("code, name").eq("is_active", true).order("name");
+                if (countries) {
+                    countries.forEach(c => {
+                        const opt = document.createElement("option");
+                        opt.value = c.code;
+                        opt.textContent = c.name;
+                        countryFilter.appendChild(opt);
+                    });
+                }
+
+                // Load default directory
+                await runSearch();
             }
 
             function renderEmpty(message, sub) {
@@ -367,24 +410,22 @@
                 `;
             }
 
-            async function runSearch(term) {
+            async function runSearch() {
+                const term = qEl.value.trim();
                 const safe = sanitizeSearch(term);
-                if (safe.length < 2) {
-                    statusEl.textContent = "";
-                    clearBtn.hidden = term.length === 0;
-                    renderEmpty("Start typing", "Usernames look like <em>Zany_Durian_45</em>.");
-                    return;
-                }
-
+                
                 resultsEl.innerHTML = `<div class="loading">Searching…</div>`;
                 statusEl.textContent = "";
+                clearBtn.hidden = term.length === 0;
 
-                const { data, error } = await sb.from("profiles")
-                    .select("id, username, rank, avatar_url, country, bio, deleted_at")
-                    .ilike("username", `%${safe}%`)
-                    .is("deleted_at", null)
-                    .order("rank", { ascending: true })
-                    .limit(50);
+                const { data, error } = await sb.rpc("get_people_directory", {
+                    p_search: safe || null,
+                    p_country: countryFilter.value || null,
+                    p_gender: genderFilter.value || null,
+                    p_sort: sortFilter.value,
+                    p_limit: 50,
+                    p_offset: 0
+                });
 
                 if (error) {
                     console.error(error);
@@ -394,32 +435,10 @@
 
                 const rows = data || [];
 
-                // Fetch follow relations
-                let viewerFollowingSet = new Set();
-                if (session && rows.length > 0) {
-                    const ids = rows.map(r => r.id);
-                    const { data: vf } = await sb.from("follows")
-                        .select("following_id")
-                        .eq("follower_id", session.user.id)
-                        .in("following_id", ids);
-                    viewerFollowingSet = new Set((vf || []).map(r => r.following_id));
-                }
-
-                // Does each result follow me?
-                let followersSet = new Set();
-                if (session && rows.length > 0) {
-                    const ids = rows.map(r => r.id);
-                    const { data: tf } = await sb.from("follows")
-                        .select("follower_id")
-                        .eq("following_id", session.user.id)
-                        .in("follower_id", ids);
-                    followersSet = new Set((tf || []).map(r => r.follower_id));
-                }
-
                 if (rows.length === 0) {
                     renderEmpty(
-                        `No users match "${safe}"`,
-                        "Try a shorter search, or check the spelling."
+                        term ? `No users match "${term}"` : "No users found",
+                        "Try adjusting your filters or search term."
                     );
                     statusEl.textContent = "0 users";
                     return;
@@ -429,8 +448,10 @@
 
                 resultsEl.innerHTML = rows.map(row => {
                     const isMe = session && row.id === session.user.id;
-                    const youFollow = viewerFollowingSet.has(row.id);
-                    const followsYou = followersSet.has(row.id);
+                    const youFollow = row.is_following;
+                    const followsYou = row.follows_you;
+                    
+                    let displayName = row.first_name ? `${row.first_name} ${row.last_name || ""}`.trim() : row.username;
 
                     let actionHtml;
                     if (isMe) {
@@ -451,11 +472,13 @@
 
                     return `
                         <div class="user-row">
-                            <a class="user-avatar" href="profile.html?id=${esc(row.id)}" aria-hidden="true">${esc(initials(row.username))}</a>
+                            <a class="user-avatar" href="profile.html?id=${esc(row.id)}" aria-hidden="true">${esc(initials(displayName))}</a>
                             <div class="user-info">
                                 <div class="user-name-row">
-                                    <a class="user-name" href="profile.html?id=${esc(row.id)}">${esc(row.username)}</a>
-                                    ${row.rank ? `<span class="rank-chip">#${row.rank}</span>` : ""}
+                                    <a class="user-name" href="profile.html?id=${esc(row.id)}">
+                                        ${esc(displayName)}
+                                        ${row.first_name ? `<span style="font-size:11px; color:#888; font-weight:400; margin-left:4px;">@${esc(row.username)}</span>` : ""}
+                                    </a>
                                     ${followsYou && !isMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
                                 </div>
                                 ${metaStr ? `<div class="user-meta">${metaStr}</div>` : ""}
@@ -466,23 +489,23 @@
                 }).join("");
             }
 
+            // Event Listeners
             qEl.addEventListener("input", () => {
                 clearTimeout(debounce);
                 clearBtn.hidden = qEl.value.length === 0;
-                debounce = setTimeout(() => {
-                    currentQuery = qEl.value;
-                    runSearch(currentQuery);
-                }, 300);
+                debounce = setTimeout(runSearch, 350);
             });
 
             clearBtn.addEventListener("click", () => {
                 qEl.value = "";
                 clearBtn.hidden = true;
-                statusEl.textContent = "";
-                currentQuery = "";
-                renderEmpty("Start typing", "Usernames look like <em>Zany_Durian_45</em>.");
+                runSearch();
                 qEl.focus();
             });
+
+            sortFilter.addEventListener("change", runSearch);
+            countryFilter.addEventListener("change", runSearch);
+            genderFilter.addEventListener("change", runSearch);
 
             resultsEl.addEventListener("click", async (e) => {
                 const btn = e.target.closest("[data-action]");
@@ -525,6 +548,7 @@
             boot();
         })();
     </script>
+   
 
 </body>
 </html>

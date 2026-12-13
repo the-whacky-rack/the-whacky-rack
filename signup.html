@@ -395,7 +395,16 @@
             <p class="signup-sub">Create an account to Yap, Tape, and build your public profile.</p>
 
             <form id="signup-form" novalidate>
-
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label for="first_name" class="optional">First Name</label>
+                        <input id="first_name" type="text" placeholder="First Name" maxlength="50">
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="last_name" class="optional">Last Name</label>
+                        <input id="last_name" type="text" placeholder="Last Name" maxlength="50">
+                    </div>
+                </div>
                 <label for="email">Email</label>
                 <input id="email" type="email" autocomplete="email" required>
 
@@ -475,6 +484,8 @@
             const emailEl = document.getElementById("email");
             const pwEl = document.getElementById("password");
             const countryEl = document.getElementById("country");
+                        const firstNameEl = document.getElementById("first_name");
+            const lastNameEl = document.getElementById("last_name");
             const genderEl = document.getElementById("gender");
             const ageEl = document.getElementById("age");
             const bioEl = document.getElementById("bio");
@@ -639,6 +650,8 @@
                         captchaToken,
                         data: {
                             username: currentUsername,
+                                                        first_name: firstNameEl.value.trim() || null,
+                            last_name: lastNameEl.value.trim() || null,
                             country: countryEl.value.trim() || null,
                             gender: genderEl.value || null,
                             age: ageVal,

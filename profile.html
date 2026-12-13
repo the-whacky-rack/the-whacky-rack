@@ -1037,9 +1037,10 @@
                     month: "short",
                     day: "numeric"
                 });
-                const country = profile.country ?
+                               const country = profile.country ?
                     `${countryFlag(profile.country)} ${esc(profile.country)}` :
                     "🌍 Somewhere weird";
+                const ageStr = profile.age ? ` · ${profile.age} yrs` : "";
 
                 return `
       <section class="hero">
@@ -1056,7 +1057,7 @@
             ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
           </h1>
           <p class="hero-meta">
-            ${country} · joined <strong>${joined}</strong>
+                        ${country}${ageStr} · joined <strong>${joined}</strong>
           </p>
         </div>
       </section>

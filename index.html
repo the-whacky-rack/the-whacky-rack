@@ -1776,7 +1776,7 @@
            FILTER + SORT
            ========================================================== */
 
-        function getFilteredProducts() {
+               function getFilteredProducts() {
 
             let filtered = products.filter(product => {
 
@@ -1794,43 +1794,29 @@
 
             });
 
-
             if (currentSort === "az") {
-
                 filtered.sort((a, b) => a.name.localeCompare(b.name));
-
             } else if (currentSort === "za") {
-
                 filtered.sort((a, b) => b.name.localeCompare(a.name));
-
             } else if (currentSort === "category") {
-
                 filtered.sort((a, b) => a.category.localeCompare(b.category));
-
             } else if (currentSort === "popular") {
-
                 filtered.sort((a, b) => {
                     const ca = likeCounts[a.id] || 0;
                     const cb = likeCounts[b.id] || 0;
                     return cb - ca;
                 });
             } else if (currentSort === "trending") {
-                
                 filtered.sort((a, b) => {
                     const likesA = likeCounts[a.id] || 0;
                     const likesB = likeCounts[b.id] || 0;
                     
-                    // "Trending Score" = likes * 2 (recency is applied by the fact we only load recent items)
                     const scoreA = likesA * 2;
                     const scoreB = likesB * 2;
                     
                     if (scoreA !== scoreB) return scoreB - scoreA;
-                    // Tiebreaker: newest first
                     return new Date(b.created_at) - new Date(a.created_at);
                 });
-                
-            }
-                
             }
 
             /* "default" falls through with no sort — the array is

@@ -2053,7 +2053,7 @@
 
                 // ✨ SECRET PRODUCT TRIGGER — fires on the 5th like ✨
                 console.log("[Secret] Like count is now:", userLikes.size, "| unlocked flag:", localStorage.getItem("wr_secret_unlocked"));
-                if (userLikes.size === 5 && !localStorage.getItem("wr_secret_unlocked")) {
+                                if (userLikes.size >= 5 && !localStorage.getItem("wr_secret_unlocked")) {
                     console.log("[Secret] 5th like reached! Firing modal…");
                     localStorage.setItem("wr_secret_unlocked", "1");
                     setTimeout(showSecretProduct, 400);

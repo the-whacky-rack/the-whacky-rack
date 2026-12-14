@@ -2059,10 +2059,12 @@
                 }
             }
         }
-                // ✨ SECRET PRODUCT TRIGGER ✨
+                console.log("Like count is now:", userLikes.size);
+
                 if (userLikes.size === 5 && !localStorage.getItem('wr_secret_unlocked')) {
+                    console.log("🎉 5th like reached! Triggering secret modal...");
                     localStorage.setItem('wr_secret_unlocked', '1');
-                    setTimeout(showSecretProduct, 500); // Slight delay for the heart animation to finish
+                    setTimeout(showSecretProduct, 500);
                 }
 
         /* ==========================================================

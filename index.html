@@ -268,7 +268,66 @@
                 text-align: center;
             }
         }
+        /* ---------------- HOT DRAMA BANNER ---------------- */
 
+        .drama-banner {
+            max-width: 1250px;
+            margin: 22px auto 0;
+            padding: 0 22px;
+        }
+        .drama-banner[hidden] { display: none; }
+        .drama-banner-inner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, #fff 0%, #fff5f0 100%);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--accent);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: inherit;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .drama-banner-inner:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .08);
+        }
+        .drama-flame { font-size: 32px; line-height: 1; flex-shrink: 0; }
+        .drama-body { flex: 1; min-width: 0; }
+        .drama-kicker {
+            font-size: 10px; font-weight: 900;
+            text-transform: uppercase; letter-spacing: .5px;
+            color: var(--accent-dark); margin-bottom: 4px;
+        }
+        .drama-title {
+            font-size: 15px; font-weight: 800; line-height: 1.35;
+            color: var(--text); margin: 0 0 6px;
+            display: -webkit-box; -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .drama-meta {
+            font-size: 11px; color: var(--muted);
+            display: flex; gap: 10px; flex-wrap: wrap;
+        }
+        .drama-meta .pill {
+            background: var(--pill); color: var(--accent-dark);
+            padding: 2px 8px; border-radius: 50px;
+            font-weight: 800; font-size: 10px;
+        }
+        .drama-cta {
+            font-size: 12px; font-weight: 800;
+            color: var(--accent-dark);
+            white-space: nowrap; flex-shrink: 0;
+        }
+        @media (max-width: 700px) {
+            .drama-banner { padding: 0 15px; margin-top: 18px; }
+            .drama-banner-inner { padding: 14px 16px; gap: 12px; }
+            .drama-flame { font-size: 26px; }
+            .drama-title { font-size: 13px; }
+            .drama-cta { font-size: 11px; }
+        }
         /* ---------------- CONTROLS ---------------- */
 
         .controls-wrapper {
@@ -1353,7 +1412,19 @@
             </div>
         </div>
     </section>
+    <!-- ================= HOT DRAMA BANNER ================= -->
 
+    <section class="drama-banner" id="dramaBanner" hidden>
+        <a class="drama-banner-inner" id="dramaBannerLink" href="#">
+            <div class="drama-flame">🔥</div>
+            <div class="drama-body">
+                <div class="drama-kicker">The Rack is arguing about</div>
+                <h3 class="drama-title" id="dramaTitle"></h3>
+                <div class="drama-meta" id="dramaMeta"></div>
+            </div>
+            <div class="drama-cta">Join the thread →</div>
+        </a>
+    </section>
 
     <!-- ================= SEARCH / SORT ================= -->
 
@@ -1614,7 +1685,38 @@
         /* ==========================================================
            LOAD PRODUCTS + LIKES FROM SUPABASE
            ========================================================== */
+        async function loadDramaBanner() {
+            try {
+                const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+                const { data, error } = await supabaseClient
+                    .from("yaps")
+                    .select(`
+                        id, title, comment_count, upvotes,
+                        author:profiles!yaps_author_id_fkey(username)
+                    `)
+                    .eq("is_deleted", false)
+                    .gte("comment_count", 3)
+                    .gte("created_at", cutoff)
+                    .order("comment_count", { ascending: false })
+                    .limit(1);
 
+                if (error) { console.warn("[drama] fetch:", error); return; }
+                const y = data && data[0];
+                if (!y) return;
+
+                document.getElementById("dramaTitle").textContent = y.title;
+                document.getElementById("dramaMeta").innerHTML = `
+                    <span class="pill">💬 ${y.comment_count} comments</span>
+                    <span class="pill">▲ ${y.upvotes}</span>
+                    <span>by ${escapeHTML(y.author?.username || "unknown")}</span>
+                `;
+                document.getElementById("dramaBannerLink").href = `yap-thread.html?id=${encodeURIComponent(y.id)}`;
+                document.getElementById("dramaBanner").hidden = false;
+            } catch (e) {
+                console.warn("[drama] error:", e);
+            }
+        }
+        
         async function loadProductsFromSupabase() {
 
             resultCount.textContent = "Loading...";
@@ -2476,6 +2578,7 @@
             }
 
             await loadProductsFromSupabase();
+              loadDramaBanner();
             initCompanion();
         })();
     </script>

@@ -127,7 +127,79 @@
         .mini-tape-meta { font-size: 11px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
         .mini-tape-meta .pill { background: var(--pill); color: var(--accent-dark); padding: 2px 8px; border-radius: 50px; font-weight: 800; font-size: 10px; }
         .mini-tape-empty { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-
+        /* ── Quest List ── */
+        .quest-card {
+            background: linear-gradient(135deg, #fff 0%, #fafafa 100%);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+        .quest-card.complete {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .quest-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .quest-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--text);
+        }
+        .quest-card.complete .quest-header h3 {
+            color: #166534;
+        }
+        .quest-progress {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent-dark);
+            background: var(--pill);
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+        .quest-card.complete .quest-progress {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .quest-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .quest-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #555;
+        }
+        .quest-item.done {
+            color: #166534;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        .quest-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f1eee8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .quest-item.done .quest-icon {
+            background: #16a34a;
+            color: #fff;
+        }
+        
         .placeholder { background: #fff; border: 1px dashed var(--border); border-radius: 18px; padding: 34px 24px; text-align: center; color: var(--muted); }
         .placeholder .big { font-size: 42px; margin-bottom: 8px; }
         .placeholder h3 { margin: 0 0 8px; color: var(--text); font-size: 18px; letter-spacing: -.3px; }
@@ -857,7 +929,7 @@
             let savedYapsCount = 0;
             let savedTapesCount = 0;
             let profileTapes = [];
-
+            let questStats = { yaps: 0, tapes: 0, letters: 0, likes: 0 };
             // Passport state
             let passportState = null;
 
@@ -1063,7 +1135,49 @@
       </section>
     `;
             }
+            function renderQuestList() {
+                if (!isOwnProfile) return "";
 
+                const qLikes = questStats.likes >= 3;
+                const qYap = questStats.yaps > 0;
+                const qTape = questStats.tapes > 0;
+                const qLetter = questStats.letters > 0;
+                
+                const completedCount = [qLikes, qYap, qTape, qLetter].filter(Boolean).length;
+                const allDone = completedCount === 4;
+
+                const check = (done) => done ? `<div class="quest-icon">✓</div>` : `<div class="quest-icon">○</div>`;
+                const cls = (done) => done ? "quest-item done" : "quest-item";
+
+                return `
+                    <div class="quest-card ${allDone ? 'complete' : ''}">
+                        <div class="quest-header">
+                            <h3>${allDone ? "🎉 You're a true Rack Citizen!" : "Your First Steps"}</h3>
+                            <span class="quest-progress">${completedCount} / 4</span>
+                        </div>
+                        <div class="quest-list">
+                            <div class="${cls(qLikes)}">
+                                ${check(qLikes)}
+                                <span>Like 3 weird products <span style="font-size:11px;opacity:0.6;">(${questStats.likes}/3)</span></span>
+                            </div>
+                            <div class="${cls(qYap)}">
+                                ${check(qYap)}
+                                <span>Post your first Yap on the board</span>
+                            </div>
+                            <div class="${cls(qTape)}">
+                                ${check(qTape)}
+                                <span>Tape a product to your timeline</span>
+                            </div>
+                            <div class="${cls(qLetter)}">
+                                ${check(qLetter)}
+                                <span>Write a letter to the Globe</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            
             /* ---------- Passport section ---------- */
             function renderPassportSection() {
                 return `
@@ -1621,6 +1735,7 @@
 
                 root.innerHTML = `
       ${renderHero()}
+            ${renderQuestList()}
       ${renderPassportSection()}
       <div class="grid">
         <div>${renderSidebar(visitors)}</div>
@@ -1715,7 +1830,23 @@
                     }
 
                     isOwnProfile = session && session.user.id === profile.id;
+                    // Fetch quest stats if it's our own profile
+                    if (isOwnProfile && session) {
+                        const clientId = localStorage.getItem("whackyrack_client_id");
+                        const [yapsRes, tapesRes, lettersRes, likesRes] = await Promise.all([
+                            sb.from('yaps').select('*', { count: 'exact', head: true }).eq('author_id', session.user.id),
+                            sb.from('tapes').select('*', { count: 'exact', head: true }).eq('user_id', session.user.id),
+                            sb.from('letters').select('*', { count: 'exact', head: true }).eq('author_id', session.user.id),
+                            clientId ? sb.from('product_likes').select('*', { count: 'exact', head: true }).eq('client_id', clientId) : Promise.resolve({ count: 0 })
+                        ]);
+                        
+                        questStats.yaps = yapsRes.count || 0;
+                        questStats.tapes = tapesRes.count || 0;
+                        questStats.letters = lettersRes.count || 0;
+                        questStats.likes = likesRes.count || 0;
+                    }
 
+                    
                     if (session && !isOwnProfile) {
                         recordVisit(profile.id).catch(() => {});
                         const {

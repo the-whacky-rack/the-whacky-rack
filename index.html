@@ -1367,7 +1367,7 @@
 
             <select id="sortSelect" aria-label="Sort products">
                 <option value="default">Sort: Featured</option>
-                <option value="popular">Most liked</option>
+                                <option value="trending">🔥 Trending Now</option>
                 <option value="az">Name: A–Z</option>
                 <option value="za">Name: Z–A</option>
                 <option value="category">Category</option>
@@ -1814,7 +1814,23 @@
                     const cb = likeCounts[b.id] || 0;
                     return cb - ca;
                 });
-
+            } else if (currentSort === "trending") {
+                
+                filtered.sort((a, b) => {
+                    const likesA = likeCounts[a.id] || 0;
+                    const likesB = likeCounts[b.id] || 0;
+                    
+                    // "Trending Score" = likes * 2 (recency is applied by the fact we only load recent items)
+                    const scoreA = likesA * 2;
+                    const scoreB = likesB * 2;
+                    
+                    if (scoreA !== scoreB) return scoreB - scoreA;
+                    // Tiebreaker: newest first
+                    return new Date(b.created_at) - new Date(a.created_at);
+                });
+                
+            }
+                
             }
 
             /* "default" falls through with no sort — the array is

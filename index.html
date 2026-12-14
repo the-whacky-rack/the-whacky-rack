@@ -1887,9 +1887,17 @@
                 ${escapeHTML(product.name)}
             </h2>
 
-            <a class="product-button" href="${escapeHTML(product.link)}" target="_blank" rel="nofollow sponsored noopener">
-                Check It Out →
-            </a>
+                    ${(() => {
+            const c = likeCounts[product.id] || 0;
+            let btnText = "Check It Out →";
+            if (c >= 10) btnText = `🔥 Join ${c}+ people ↗`;
+            else if (c > 0) btnText = `👀 See why ${c} ${c === 1 ? 'person' : 'people'} liked this ↗`;
+            else if (product.price_note) btnText = `💰 See price ↗`;
+            
+            return `<a class="product-button" href="${escapeHTML(product.link)}" target="_blank" rel="nofollow sponsored noopener">
+                ${btnText}
+            </a>`;
+        })()}
 
                       <div class="product-actions">
 

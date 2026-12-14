@@ -13,7 +13,12 @@
   var SUPABASE_URL = "https://rmqoayzrplotejgnnvov.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtcW9heXpycGxvdGVqZ25udm92Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk1NDIzNDAsImV4cCI6MjEwNTExODM0MH0.MyIJizHgA-b3L8t9-qYB_1ac5K0_yk7DrFWKnqIOEN8";
 
-  var EXCLUDED_PATHS = [/\/analytics\.html?$/i, /\/admin\.html?$/i];
+    var EXCLUDED_PATHS = [
+    /\/analytics\.html?$/i, 
+    /\/admin\.html?$/i,
+    /\/vendor-portal\.html?$/i,
+    /\/vendor-apply\.html?$/i
+  ];
 
   /* ---------------- Debug ---------------- */
   var DEBUG = false;

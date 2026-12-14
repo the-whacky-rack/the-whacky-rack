@@ -286,7 +286,81 @@
                 transform: translateY(0);
             }
         }
-
+        /* Profile form */
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 600px) {
+            .field-grid { grid-template-columns: 1fr; }
+        }
+        .profile-form label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: #555;
+            margin: 12px 0 6px;
+        }
+        .profile-form input[type=text],
+        .profile-form input[type=number],
+        .profile-form select,
+        .profile-form textarea {
+            width: 100%;
+            padding: 11px 13px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            color: var(--text);
+            transition: .2s ease;
+        }
+        .profile-form input:focus,
+        .profile-form select:focus,
+        .profile-form textarea:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .profile-form textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.55;
+        }
+        .profile-form .hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+        .profile-form .status {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: none;
+            line-height: 1.5;
+        }
+        .profile-form .status.show { display: block; }
+        .profile-form .status.ok {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .profile-form .status.err {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        .profile-form .save-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
         /* Delete modal */
         .modal {
             display: none;
@@ -487,7 +561,7 @@
                 const {
                     data
                 } = await sb.from("profiles")
-                    .select("id, username, rank, bio, country, avatar_url, created_at")
+                                        .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at")
                     .eq("id", session.user.id)
                     .maybeSingle();
                 me = data;
@@ -504,6 +578,54 @@
         <h1>Account <span>settings</span></h1>
         <p>Signed in as <strong>${esc(me.username)}</strong>.</p>
       </div>
+            <section class="card">
+        <h2>Profile details</h2>
+        <p>Edit the info that shows up on your public profile.</p>
+
+        <form id="profile-form" class="profile-form" novalidate>
+          <div class="field-grid">
+            <div>
+              <label for="edit-first-name">First name <span class="optional" style="font-weight:600;text-transform:none;letter-spacing:0;color:#aaa;">(optional)</span></label>
+              <input id="edit-first-name" type="text" maxlength="50" value="${esc(me.first_name || '')}">
+            </div>
+            <div>
+              <label for="edit-last-name">Last name <span class="optional" style="font-weight:600;text-transform:none;letter-spacing:0;color:#aaa;">(optional)</span></label>
+              <input id="edit-last-name" type="text" maxlength="50" value="${esc(me.last_name || '')}">
+            </div>
+          </div>
+
+          <label for="edit-bio">Bio</label>
+          <textarea id="edit-bio" maxlength="2000">${esc(me.bio || '')}</textarea>
+          <div class="hint">If you write something, it needs to be at least 20 characters.</div>
+
+          <div class="field-grid">
+            <div>
+              <label for="edit-country">Country</label>
+              <input id="edit-country" type="text" maxlength="60" value="${esc(me.country || '')}" placeholder="e.g. India or IN">
+              <div class="hint">For the Letter Globe, use a 2-letter code (IN, US, GB…) if you can.</div>
+            </div>
+            <div>
+              <label for="edit-age">Age</label>
+              <input id="edit-age" type="number" min="18" max="120" value="${me.age || ''}" required>
+            </div>
+          </div>
+
+          <label for="edit-gender">Gender</label>
+          <select id="edit-gender">
+            <option value="">Prefer not to say</option>
+            <option value="Male"${me.gender === 'Male' ? ' selected' : ''}>Male</option>
+            <option value="Female"${me.gender === 'Female' ? ' selected' : ''}>Female</option>
+            <option value="Other"${me.gender === 'Other' ? ' selected' : ''}>Other</option>
+            <option value="Prefer not to say"${me.gender === 'Prefer not to say' ? ' selected' : ''}>Prefer not to say</option>
+          </select>
+
+          <div class="status" id="profile-status"></div>
+
+          <div class="save-row">
+            <button class="btn btn-primary" type="submit" id="profile-save-btn">Save changes</button>
+          </div>
+        </form>
+      </section>
 
       <section class="card">
         <div class="row">
@@ -538,7 +660,9 @@
       </section>
     `;
                 document.getElementById("open-delete").addEventListener("click", openDeleteModal);
-            }
+            } 
+                            const profileForm = document.getElementById("profile-form");
+                if (profileForm) profileForm.addEventListener("submit", handleProfileSave);
 
             /* ---------- Delete modal ---------- */
             const modal = document.getElementById("delete-modal");
@@ -593,6 +717,73 @@
                     submit.textContent = "Delete forever";
                 }
             });
+                        async function handleProfileSave(e) {
+                e.preventDefault();
+                const statusEl = document.getElementById("profile-status");
+                const btn = document.getElementById("profile-save-btn");
+                statusEl.className = "status";
+
+                const firstName = document.getElementById("edit-first-name").value.trim() || null;
+                const lastName  = document.getElementById("edit-last-name").value.trim() || null;
+                const bio       = document.getElementById("edit-bio").value.trim();
+                const country   = document.getElementById("edit-country").value.trim() || null;
+                const ageRaw    = document.getElementById("edit-age").value.trim();
+                const genderRaw = document.getElementById("edit-gender").value;
+                const gender    = genderRaw || null;
+
+                // Client-side validation
+                const errs = [];
+                if (firstName && firstName.length > 50) errs.push("First name too long (max 50).");
+                if (lastName  && lastName.length  > 50) errs.push("Last name too long (max 50).");
+                if (bio && bio.length < 20)             errs.push("Bio must be at least 20 characters (or leave it blank).");
+                if (bio && bio.length > 2000)           errs.push("Bio too long (max 2000).");
+                if (country && country.length > 60)     errs.push("Country too long (max 60).");
+
+                const age = parseInt(ageRaw, 10);
+                if (!Number.isFinite(age) || age < 18 || age > 120) {
+                    errs.push("Age must be between 18 and 120.");
+                }
+
+                if (errs.length) {
+                    statusEl.className = "status show err";
+                    statusEl.textContent = errs.join(" ");
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.textContent = "Saving…";
+
+                try {
+                    const { error } = await sb.from("profiles").update({
+                        first_name: firstName,
+                        last_name:  lastName,
+                        bio:        bio || null,
+                        country:    country,
+                        age:        age,
+                        gender:     gender
+                    }).eq("id", me.id);
+
+                    if (error) throw error;
+
+                    // Refresh cached `me`
+                    me = await sb.from("profiles")
+                        .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at")
+                        .eq("id", me.id)
+                        .maybeSingle()
+                        .then(r => r.data);
+
+                    statusEl.className = "status show ok";
+                    statusEl.textContent = "Profile updated.";
+                    toast("Profile updated.", "ok");
+                } catch (err) {
+                    console.error(err);
+                    statusEl.className = "status show err";
+                    statusEl.textContent = err.message || "Could not save. Please try again.";
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "Save changes";
+                }
+            }
 
             boot();
         })();

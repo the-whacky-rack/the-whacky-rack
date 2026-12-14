@@ -1115,6 +1115,7 @@
             <div class="sort-tabs">
                 <button class="sort-tab active" data-sort="top">🔥 Top</button>
                 <button class="sort-tab" data-sort="new">✨ New</button>
+                                <button class="sort-tab" data-sort="trending">🔥 Trending</button>
             </div>
             <div class="search-box">
                 <input type="search" id="yap-search" placeholder="Search titles and bodies…" autocomplete="off">
@@ -1431,18 +1432,18 @@
                     }
                 }
 
-                if (currentSort === "top") {
-                    query = query.order("net_votes", {
-                        ascending: false
-                    });
+                                if (currentSort === "top") {
+                    query = query.order("net_votes", { ascending: false });
+                } else if (currentSort === "trending") {
+                    // Sort by most upvotes, then most comments, then newest
+                    query = query
+                        .order("upvotes", { ascending: false })
+                        .order("comment_count", { ascending: false })
+                        .order("created_at", { ascending: false });
                 } else {
-                    query = query.order("created_at", {
-                        ascending: false
-                    });
+                    // "new" (default fallback)
+                    query = query.order("created_at", { ascending: false });
                 }
-                query = query.order("created_at", {
-                    ascending: false
-                });
 
                 query = query.range(offset, offset + PAGE_SIZE - 1);
 

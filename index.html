@@ -1987,8 +1987,7 @@
             document.getElementById('secretModal').classList.add("open");
             document.getElementById('secretModal').setAttribute("aria-hidden", "false");
         }
-        
-        async function handleLike(product, btn) {
+                async function handleLike(product, btn) {
 
             const productIdStr = String(product.id);
             const isLiked = userLikes.has(productIdStr);
@@ -2008,16 +2007,13 @@
                 countEl.textContent = Math.max(0, currentCount - 1);
                 likeCounts[product.id] = Math.max(0, currentCount - 1);
 
-                const {
-                    error
-                } = await supabaseClient
+                const { error } = await supabaseClient
                     .from(LIKES_TABLE)
                     .delete()
                     .eq("product_id", product.id)
                     .eq("client_id", getClientId());
 
                 if (error) {
-
                     userLikes.add(productIdStr);
                     saveUserLikes();
                     btn.classList.add("liked");
@@ -2038,9 +2034,7 @@
                 countEl.textContent = currentCount + 1;
                 likeCounts[product.id] = currentCount + 1;
 
-                const {
-                    error
-                } = await supabaseClient
+                const { error } = await supabaseClient
                     .from(LIKES_TABLE)
                     .insert({
                         product_id: product.id,
@@ -2048,7 +2042,6 @@
                     });
 
                 if (error && error.code !== "23505") {
-
                     userLikes.delete(productIdStr);
                     saveUserLikes();
                     btn.classList.remove("liked");
@@ -2057,15 +2050,17 @@
                     likeCounts[product.id] = currentCount;
                     console.error("Like failed:", error);
                 }
+
+                // ✨ SECRET PRODUCT TRIGGER — fires on the 5th like ✨
+                console.log("[Secret] Like count is now:", userLikes.size, "| unlocked flag:", localStorage.getItem("wr_secret_unlocked"));
+                if (userLikes.size === 5 && !localStorage.getItem("wr_secret_unlocked")) {
+                    console.log("[Secret] 5th like reached! Firing modal…");
+                    localStorage.setItem("wr_secret_unlocked", "1");
+                    setTimeout(showSecretProduct, 400);
+                }
             }
         }
-                console.log("Like count is now:", userLikes.size);
-
-                if (userLikes.size === 5 && !localStorage.getItem('wr_secret_unlocked')) {
-                    console.log("🎉 5th like reached! Triggering secret modal...");
-                    localStorage.setItem('wr_secret_unlocked', '1');
-                    setTimeout(showSecretProduct, 500);
-                }
+       
 
         /* ==========================================================
            SHARE MODAL

@@ -199,6 +199,39 @@
             background: #16a34a;
             color: #fff;
         }
+                      /* ── Daily Streak ── */
+        .streak-card {
+            background: linear-gradient(135deg, #fff5f0 0%, #ffe2d8 100%);
+            border: 1px solid var(--accent);
+            border-radius: 18px;
+            padding: 22px 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .streak-info { display: flex; align-items: center; gap: 16px; }
+        .streak-icon { font-size: 42px; line-height: 1; }
+        .streak-text h3 { margin: 0 0 4px; font-size: 20px; font-weight: 950; color: var(--text); }
+        .streak-text p { margin: 0; font-size: 13px; color: var(--accent-dark); font-weight: 700; }
+        .streak-btn {
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 14px;
+            border: 0;
+            cursor: pointer;
+            transition: .2s ease;
+            background: var(--accent);
+            color: #fff;
+            white-space: nowrap;
+        }
+        .streak-btn:hover:not(:disabled) { background: var(--accent-dark); }
+        .streak-btn:disabled { background: #fff; color: var(--accent-dark); border: 1px solid var(--accent); opacity: .7; cursor: not-allowed; }  
         
         .placeholder { background: #fff; border: 1px dashed var(--border); border-radius: 18px; padding: 34px 24px; text-align: center; color: var(--muted); }
         .placeholder .big { font-size: 42px; margin-bottom: 8px; }
@@ -1135,6 +1168,30 @@
       </section>
     `;
             }
+            function renderStreakWidget() {
+                if (!isOwnProfile) return "";
+                
+                const today = new Date().toISOString().split('T')[0];
+                const lastCheck = questStats.last_checkin ? questStats.last_checkin.split('T')[0] : null;
+                const claimedToday = today === lastCheck;
+                const streak = questStats.streak || 0;
+
+                return `
+                    <div class="streak-card">
+                        <div class="streak-info">
+                            <div class="streak-icon">${streak > 0 ? '🔥' : '✨'}</div>
+                            <div class="streak-text">
+                                <h3>${streak}-Day Streak</h3>
+                                <p>${claimedToday ? "You've visited today. Come back tomorrow!" : "Claim your daily dose of weirdness."}</p>
+                            </div>
+                        </div>
+                        <button class="streak-btn" id="streak-claim-btn" ${claimedToday ? 'disabled' : ''}>
+                            ${claimedToday ? 'Claimed Today' : 'Claim Daily Streak'}
+                        </button>
+                    </div>
+                `;
+            }
+            
             function renderQuestList() {
                 if (!isOwnProfile) return "";
 
@@ -1736,6 +1793,7 @@
                 root.innerHTML = `
       ${renderHero()}
             ${renderQuestList()}
+                  ${renderStreakWidget()}
       ${renderPassportSection()}
       <div class="grid">
         <div>${renderSidebar(visitors)}</div>
@@ -1748,11 +1806,39 @@
 
                 const followBtn = document.getElementById("follow-btn");
                 if (followBtn) followBtn.addEventListener("click", handleFollowToggle);
-
+                const streakBtn = document.getElementById("streak-claim-btn");
+                if (streakBtn) streakBtn.addEventListener("click", (e) => handleStreakClaim(e.target));
                 // Wire up passport toggle (lazy loading on first open)
                 await hydratePassportToggle();
             }
-
+            async function handleStreakClaim(btn) {
+                btn.disabled = true;
+                btn.textContent = "Claiming...";
+                try {
+                    const { data, error } = await sb.rpc("claim_daily_streak");
+                    if (error) throw error;
+                    
+                    const result = data[0];
+                    if (result.already_claimed) {
+                        btn.textContent = "Claimed Today";
+                        return;
+                    }
+                    
+                    questStats.streak = result.new_streak;
+                    questStats.last_checkin = new Date().toISOString();
+                    
+                    // Re-render just the streak card
+                    const card = btn.closest('.streak-card');
+                    if (card) {
+                        card.outerHTML = renderStreakWidget();
+                    }
+                } catch (err) {
+                    console.error(err);
+                    btn.disabled = false;
+                    btn.textContent = "Error";
+                }
+            }
+            
             async function handleFollowToggle() {
                 const btn = document.getElementById("follow-btn");
                 const status = document.getElementById("follow-status");
@@ -1844,6 +1930,9 @@
                         questStats.tapes = tapesRes.count || 0;
                         questStats.letters = lettersRes.count || 0;
                         questStats.likes = likesRes.count || 0;
+                                                const { data: pRow } = await sb.from('profiles').select('streak_count, last_checkin_at').eq('id', session.user.id).single();
+                        questStats.streak = pRow?.streak_count || 0;
+                        questStats.last_checkin = pRow?.last_checkin_at || null;
                     }
 
                     

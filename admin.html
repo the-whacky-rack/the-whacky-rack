@@ -3340,12 +3340,6 @@ ${csvRows}`;
                     }
                     return;
                 }
-                if (e.target.id === "npc-purge-btn") {
-                    const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
-                    if (confirmText !== "PURGE") {
-                        if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
-                        return;
-                    }
                 // ── Reply templates ────────────────────────────────────────
                 const rtFilter = e.target.closest("[data-reply-template-filter]");
                 if (rtFilter) {
@@ -3409,6 +3403,14 @@ ${csvRows}`;
                         return;
                     }
                 }
+
+                if (e.target.id === "npc-purge-btn") {
+                    const confirmText = prompt("Type PURGE to confirm deleting ALL NPCs and their content forever:");
+                    if (confirmText !== "PURGE") {
+                        if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
+                        return;
+                    }
+                
                     e.target.disabled = true;
                     e.target.textContent = "Purging...";
 
@@ -3428,8 +3430,6 @@ ${csvRows}`;
                     }
                     return;
                 }
-
-
 
                 if (e.target.id === "btn-copy-prompt") {
                     const ta = document.getElementById("ai-prompt-text");

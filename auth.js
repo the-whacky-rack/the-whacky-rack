@@ -17,6 +17,7 @@ let cached = null;               // cached profile row for the current user
 let cachedVendor = null;         // cached vendor row (or null)
 let vendorResolved = false;      // whether we've checked the vendor table
 let unreadCount = 0;
+    let _followingSet = new Set();
 let notifChannel = null;
 let subscribedUserId = null;
 let panelEl = null;
@@ -177,6 +178,29 @@ word-wrap: break-word;
 .wr-notif-text strong { color: #202020; font-weight: 800; }
 .wr-notif-text .snippet { color: #888; font-style: italic; }
 .wr-notif-time { font-size: 11px; color: #999; }
+.wr-notif-follow-btn {
+    margin-top: 8px;
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 1px solid #ff5a36;
+    background: #ff5a36;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .15s ease;
+}
+.wr-notif-follow-btn:hover:not(:disabled) {
+    background: #e84625;
+    border-color: #e84625;
+}
+.wr-notif-follow-btn:disabled { opacity: .7; cursor: default; }
+.wr-notif-follow-btn.done {
+    background: #fff;
+    color: #16a34a;
+    border-color: #16a34a;
+}
 
 .wr-notif-empty {
 text-align: center;
@@ -232,11 +256,13 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             const followUrl = `profile.html?id=${actorId}`;
 
             switch (n.type) {
-            case "follow":
+                   case "follow":
             return {
-            icon: "👤",
-            text: `<strong>${esc(actor)}</strong> started following you`,
-            url: followUrl
+                icon: "👤",
+                text: `<strong>${esc(actor)}</strong> started following you`,
+                url: followUrl,
+                actorId: n.actor_id,
+                showFollowBack: !!(n.actor_id && n.actor_id !== session?.user?.id && !_followingSet.has(n.actor_id))
             };
                           case "comment_moderated":
         return { icon: "⚠️", text: `Your comment was removed by a moderator.`, url: "#" };
@@ -392,10 +418,13 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             return `
             <div class="wr-notif-row${n.is_read ? "" : " unread"}" data-notif-id="${esc(n.id)}" data-notif-url="${esc(meta.url)}">
                 <div class="wr-notif-icon">${meta.icon}</div>
-                <div class="wr-notif-body">
-                    <div class="wr-notif-text">${meta.text}</div>
-                    <div class="wr-notif-time">${esc(timeAgo(n.created_at))}</div>
-                </div>
+                                    <div class="wr-notif-body">
+                        <div class="wr-notif-text">${meta.text}</div>
+                        <div class="wr-notif-time">${esc(timeAgo(n.created_at))}</div>
+                        ${meta.showFollowBack
+                            ? `<button class="wr-notif-follow-btn" data-action="follow-back" data-actor-id="${esc(meta.actorId)}">Follow back</button>`
+                            : ""}
+                    </div>
             </div>
             `;
             }).join("");
@@ -416,7 +445,16 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             </div>
             `;
             }
-
+    async function loadFollowingForNotifications(items) {
+        const actorIds = items.filter(n => n.type === "follow" && n.actor_id).map(n => n.actor_id);
+        if (actorIds.length === 0) { _followingSet = new Set(); return; }
+        const { data, error } = await sb.from("follows")
+            .select("following_id")
+            .eq("follower_id", session.user.id)
+            .in("following_id", actorIds);
+        if (error) { console.warn("follow lookup:", error); _followingSet = new Set(); return; }
+        _followingSet = new Set((data || []).map(f => f.following_id));
+    }
             async function fetchRecent(limit = 12) {
             if (!session) return [];
             const { data, error } = await sb.from("notifications")
@@ -438,6 +476,7 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             positionPanel();
             p.innerHTML = `<div class="wr-notif-empty">Loading…</div>`;
             const items = await fetchRecent();
+                 await loadFollowingForNotifications(items);
             renderPanel(items);
             positionPanel();
             }
@@ -489,7 +528,11 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             updateBadge();
             const p = getPanel();
             if (p.classList.contains("open")) {
-            fetchRecent().then(renderPanel).then(positionPanel);
+                            fetchRecent().then(async (items) => {
+                    await loadFollowingForNotifications(items);
+                    renderPanel(items);
+                    positionPanel();
+                });
             }
             })
             .subscribe();
@@ -625,6 +668,31 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             fetchRecent().then(renderPanel).then(positionPanel);
             }
             return;
+            }
+            // Follow-back button
+            const followBtn = e.target.closest("[data-action='follow-back']");
+            if (followBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const actorId = followBtn.dataset.actorId;
+                if (!actorId || !session) return;
+                followBtn.disabled = true;
+                followBtn.textContent = "Following…";
+                try {
+                    const { error } = await sb.from("follows").insert({
+                        follower_id: session.user.id,
+                        following_id: actorId
+                    });
+                    if (error && error.code !== "23505") throw error;
+                    _followingSet.add(actorId);
+                    followBtn.textContent = "Following ✓";
+                    followBtn.classList.add("done");
+                } catch (err) {
+                    console.error("follow back:", err);
+                    followBtn.disabled = false;
+                    followBtn.textContent = "Follow back";
+                }
+                return;
             }
 
             // Notification row click

@@ -1587,11 +1587,11 @@
                 const s = npcStats || {};
 
                 // This array must be perfectly formatted.
-                const subBtns = [
+                               const subBtns = [
                     ["personas", "👥 Personas (" + (s.npc_count || 0) + ")"],
                     ["queue-content", "📥 Queue Content"],
                     ["queue-status", "📋 Queue (" + (s.queue_pending || 0) + " pending" + (s.queue_failed ? " · " + s.queue_failed + " failed" : "") + ")"],
-                    ["ai-prompts", "🧠 AI Prompts"]
+                    ["ai-prompts", "🧠 AI Prompts"],
                     ["reply-templates", "💬 Replies"]
                 ];
 

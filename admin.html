@@ -1162,7 +1162,9 @@
     <div class="modal" id="npc-help-modal" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="modal-inner" id="npc-help-modal-body"></div>
     </div>
-
+<div class="modal" id="reply-template-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-inner" id="reply-template-modal-body"></div>
+</div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="header.js"></script>
     <script src="auth.js"></script>
@@ -1205,7 +1207,9 @@
                 search: "",
                 status: "pending"
             };
-
+            let replyTemplates = [];
+            let replyTemplateFilter = "all";
+            
             // Letter Globe state
             let letterReports = [];
             let letters = [];
@@ -1496,6 +1500,12 @@
                 }
                 npcQueue = data || [];
             }
+                        async function loadReplyTemplates() {
+                const args = replyTemplateFilter === "all" ? { p_type: null } : { p_type: replyTemplateFilter };
+                const { data, error } = await sb.rpc("admin_list_reply_templates", args);
+                if (error) { console.error(error); replyTemplates = []; return; }
+                replyTemplates = data || [];
+            }
             async function loadAllNpc() {
                 await Promise.all([loadNpcs(), loadNpcStats(), loadNpcQueue()]);
             }
@@ -1582,6 +1592,7 @@
                     ["queue-content", "📥 Queue Content"],
                     ["queue-status", "📋 Queue (" + (s.queue_pending || 0) + " pending" + (s.queue_failed ? " · " + s.queue_failed + " failed" : "") + ")"],
                     ["ai-prompts", "🧠 AI Prompts"]
+                    ["reply-templates", "💬 Replies"]
                 ];
 
                 return `
@@ -1649,12 +1660,13 @@
     `;
             }
 
-            function renderNpcSubContent() {
+                        function renderNpcSubContent() {
                 const el = document.getElementById("npc-sub-content");
                 if (!el) return;
                 if (npcSubTab === "personas") el.innerHTML = renderNpcPersonas();
                 else if (npcSubTab === "queue-content") el.innerHTML = renderNpcQueueContent();
                 else if (npcSubTab === "ai-prompts") el.innerHTML = renderNpcAiPrompts();
+                else if (npcSubTab === "reply-templates") el.innerHTML = renderNpcReplyTemplates();
                 else el.innerHTML = renderNpcQueueStatus();
             }
 
@@ -1884,7 +1896,56 @@
       </div>
     `;
             }
+            function renderNpcReplyTemplates() {
+                const filters = [
+                    ["all", "All"],
+                    ["yap", "Yap replies"],
+                    ["letter", "Letter replies"]
+                ];
+                const filterBar = `
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
+                        ${filters.map(([v,l]) => `
+                            <button class="tab-btn ${replyTemplateFilter===v?"active":""}" style="padding:8px 14px; font-size:12px;"
+                                data-reply-template-filter="${v}">${l}</button>
+                        `).join("")}
+                        <button class="rep-btn approve" id="reply-template-add-btn" type="button" style="margin-left:auto;">+ Add template</button>
+                        <button class="rep-btn" id="reply-template-reset-btn" type="button" title="Reset last_used_at and use_count">↻ Reset usage</button>
+                    </div>
+                `;
 
+                if (replyTemplates.length === 0) {
+                    return filterBar + `<div class="card"><div class="empty">
+                        <div class="emoji">💬</div>
+                        <strong>No templates found</strong>
+                        Click <em>+ Add template</em> to create the first one.
+                    </div></div>`;
+                }
+
+                const rows = replyTemplates.map(t => {
+                    const typeBadge = t.action_type === "yap"
+                        ? `<span class="country-pill" style="font-size:9px; background:#fff0eb; color:#e84625;">YAP</span>`
+                        : `<span class="country-pill" style="font-size:9px; background:#e0f2fe; color:#0369a1;">LETTER</span>`;
+                    const usedInfo = t.last_used_at
+                        ? `used ${t.use_count}× · last ${timeAgo(t.last_used_at)}`
+                        : `never used`;
+                    return `
+                        <div class="rep-row">
+                            <div class="rep-head">
+                                ${typeBadge}
+                                <span class="rep-time">${usedInfo}</span>
+                            </div>
+                            <div class="rep-preview" style="white-space: pre-wrap;">${esc(t.body)}</div>
+                            <div class="rep-actions">
+                                <button class="rep-btn" data-action="edit-reply-template" data-template-id="${t.id}">Edit</button>
+                                <button class="rep-btn remove" data-action="delete-reply-template" data-template-id="${t.id}">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return filterBar + `<div class="card">${rows}</div>`;
+            }
+            
             function renderReports() {
                 if (reports.length === 0) {
                     return `<div class="card"><div class="empty">
@@ -3102,8 +3163,9 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                 // ── NPC subtab switching ──────────────────────────────────
                 const npcSub = e.target.closest("[data-npc-subtab]");
                 if (npcSub) {
-                    npcSubTab = npcSub.dataset.npcSubtab;
+                                        npcSubTab = npcSub.dataset.npcSubtab;
                     if (npcSubTab === "queue-status" && npcQueue.length === 0) await loadNpcQueue();
+                    if (npcSubTab === "reply-templates" && replyTemplates.length === 0) await loadReplyTemplates();
                     render();
                     return;
                 }
@@ -3284,7 +3346,69 @@ ${csvRows}`;
                         if (confirmText !== null) toast("Incorrect confirmation word. Nothing was deleted.", "err");
                         return;
                     }
+                // ── Reply templates ────────────────────────────────────────
+                const rtFilter = e.target.closest("[data-reply-template-filter]");
+                if (rtFilter) {
+                    replyTemplateFilter = rtFilter.dataset.replyTemplateFilter;
+                    await loadReplyTemplates();
+                    render();
+                    return;
+                }
 
+                if (e.target.id === "reply-template-add-btn") {
+                    openReplyTemplateModal("add", null);
+                    return;
+                }
+
+                if (e.target.id === "reply-template-reset-btn") {
+                    if (!confirm("Reset use counts and last_used_at for all templates?")) return;
+                    e.target.disabled = true;
+                    try {
+                        const args = replyTemplateFilter === "all" ? { p_type: null } : { p_type: replyTemplateFilter };
+                        const { data, error } = await sb.rpc("admin_reset_reply_templates_usage", args);
+                        if (error) throw error;
+                        toast(`Reset ${data} templates.`, "ok");
+                        await loadReplyTemplates();
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        toast(err.message || "Reset failed.", "err");
+                        e.target.disabled = false;
+                    }
+                    return;
+                }
+
+                if (e.target === document.getElementById("reply-template-modal")) {
+                    document.getElementById("reply-template-modal").classList.remove("open");
+                    document.getElementById("reply-template-modal").setAttribute("aria-hidden", "true");
+                    return;
+                }
+
+                const rtBtn = e.target.closest("[data-action='edit-reply-template'], [data-action='delete-reply-template']");
+                if (rtBtn) {
+                    const id = parseInt(rtBtn.dataset.templateId, 10);
+                    if (rtBtn.dataset.action === "edit-reply-template") {
+                        const template = replyTemplates.find(t => t.id === id);
+                        if (template) openReplyTemplateModal("edit", template);
+                        return;
+                    }
+                    if (rtBtn.dataset.action === "delete-reply-template") {
+                        if (!confirm("Delete this template? This cannot be undone.")) return;
+                        rtBtn.disabled = true;
+                        try {
+                            const { error } = await sb.rpc("admin_delete_reply_template", { p_id: id });
+                            if (error) throw error;
+                            toast("Template deleted.", "ok");
+                            await loadReplyTemplates();
+                            render();
+                        } catch (err) {
+                            console.error(err);
+                            toast(err.message || "Delete failed.", "err");
+                            rtBtn.disabled = false;
+                        }
+                        return;
+                    }
+                }
                     e.target.disabled = true;
                     e.target.textContent = "Purging...";
 
@@ -3793,6 +3917,10 @@ ${csvRows}`;
                     if (document.getElementById("npc-help-modal").classList.contains("open")) {
                         document.getElementById("npc-help-modal").classList.remove("open");
                         document.getElementById("npc-help-modal").setAttribute("aria-hidden", "true");
+                                            if (document.getElementById("reply-template-modal").classList.contains("open")) {
+                        document.getElementById("reply-template-modal").classList.remove("open");
+                        document.getElementById("reply-template-modal").setAttribute("aria-hidden", "true");
+                    }
                     }
                 }
             });
@@ -4053,7 +4181,94 @@ Sneaky_Mango_11,follow,1,,,,,,,<admin-uuid-here></div>
                 m.classList.remove("open");
                 m.setAttribute("aria-hidden", "true");
             }
+            function openReplyTemplateModal(mode, template) {
+                const isEdit = mode === "edit";
+                const body = document.getElementById("reply-template-modal-body");
+                const defaultType = replyTemplateFilter === "all" ? "yap" : replyTemplateFilter;
 
+                body.innerHTML = `
+                    <button class="modal-close" type="button" id="reply-template-modal-close">×</button>
+                    <h3>${isEdit ? "Edit reply template" : "Add reply template"}</h3>
+                    <p class="modal-sub">${isEdit ? "Update the body text. Type can't be changed." : "Choose the type and write the body. Templates are picked least-recently-used."}</p>
+
+                    <label for="rt-type">Type</label>
+                    <select id="rt-type" ${isEdit ? "disabled" : ""}>
+                        <option value="yap"${(isEdit && template.action_type === "yap") || (!isEdit && defaultType === "yap") ? " selected" : ""}>Yap reply</option>
+                        <option value="letter"${(isEdit && template.action_type === "letter") || (!isEdit && defaultType === "letter") ? " selected" : ""}>Letter reply</option>
+                    </select>
+
+                    <label for="rt-body">Body</label>
+                    <textarea id="rt-body" rows="4" maxlength="500" placeholder="e.g., This is wild!">${isEdit ? esc(template.body) : ""}</textarea>
+                    <div style="font-size:11px; color:#999; text-align:right; margin-top:4px;"><span id="rt-char-count">0</span> / 500</div>
+
+                    <div class="status" id="rt-status"></div>
+
+                    <div class="modal-actions">
+                        <button class="rep-btn" type="button" id="reply-template-modal-cancel">Cancel</button>
+                        <button class="rep-btn approve" type="button" id="reply-template-modal-submit">${isEdit ? "Save changes" : "Add template"}</button>
+                    </div>
+                `;
+
+                const modal = document.getElementById("reply-template-modal");
+                modal.classList.add("open");
+                modal.setAttribute("aria-hidden", "false");
+
+                const bodyInput = document.getElementById("rt-body");
+                const charCount = document.getElementById("rt-char-count");
+                charCount.textContent = String(bodyInput.value.length);
+                bodyInput.addEventListener("input", () => { charCount.textContent = String(bodyInput.value.length); });
+
+                const close = () => {
+                    modal.classList.remove("open");
+                    modal.setAttribute("aria-hidden", "true");
+                };
+                document.getElementById("reply-template-modal-close").onclick = close;
+                document.getElementById("reply-template-modal-cancel").onclick = close;
+
+                document.getElementById("reply-template-modal-submit").onclick = async () => {
+                    const statusEl = document.getElementById("rt-status");
+                    const submitBtn = document.getElementById("reply-template-modal-submit");
+                    const type = document.getElementById("rt-type").value;
+                    const newBody = bodyInput.value.trim();
+
+                    if (newBody.length < 10) {
+                        statusEl.className = "status show err";
+                        statusEl.textContent = "Body must be at least 10 characters.";
+                        return;
+                    }
+                    if (newBody.length > 500) {
+                        statusEl.className = "status show err";
+                        statusEl.textContent = "Body must be 500 characters or fewer.";
+                        return;
+                    }
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Saving…";
+                    statusEl.className = "status";
+
+                    try {
+                        let error;
+                        if (isEdit) {
+                            ({ error } = await sb.rpc("admin_update_reply_template", { p_id: template.id, p_body: newBody }));
+                        } else {
+                            ({ error } = await sb.rpc("admin_add_reply_template", { p_type: type, p_body: newBody }));
+                        }
+                        if (error) throw error;
+                        toast(isEdit ? "Template updated." : "Template added.", "ok");
+                        close();
+                        await loadReplyTemplates();
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        statusEl.className = "status show err";
+                        statusEl.textContent = err.message || "Could not save.";
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = isEdit ? "Save changes" : "Add template";
+                    }
+                };
+
+                bodyInput.focus();
+            }
             function openNpcHelpModal() {
                 const body = document.getElementById("npc-help-modal-body");
                 body.innerHTML = `

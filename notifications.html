@@ -202,7 +202,29 @@
             font-size: 12px;
             color: var(--muted);
         }
-
+        .notif-follow-btn {
+            margin-top: 8px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            transition: .15s ease;
+        }
+        .notif-follow-btn:hover:not(:disabled) {
+            background: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+        .notif-follow-btn:disabled { opacity: .7; cursor: default; }
+        .notif-follow-btn.done {
+            background: #fff;
+            color: #16a34a;
+            border-color: #16a34a;
+        }
         .notif-delete {
             position: absolute;
             top: 12px;
@@ -327,6 +349,7 @@
             let session = null;
             let tab = "all";
             let notifications = [];
+                        let followingSet = new Set();
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -359,11 +382,13 @@
                 const followUrl = `profile.html?id=${actorId}`;
 
                 switch (n.type) {
-                    case "follow":
+                                        case "follow":
                         return {
                             icon: "👤",
                             text: `<strong>${esc(actor)}</strong> started following you`,
-                            url: followUrl
+                            url: followUrl,
+                            actorId: n.actor_id,
+                            showFollowBack: !!(n.actor_id && n.actor_id !== session?.user?.id && !followingSet.has(n.actor_id))
                         };
                                             case "comment_moderated":
                         return {
@@ -521,7 +546,20 @@ case "vendor_flagged_for_review":
                     notifications = [];
                     return;
                 }
-                notifications = data || [];
+                              notifications = data || [];
+
+                const actorIds = notifications
+                    .filter(n => n.type === "follow" && n.actor_id)
+                    .map(n => n.actor_id);
+                if (actorIds.length > 0) {
+                    const { data: fl } = await sb.from("follows")
+                        .select("following_id")
+                        .eq("follower_id", session.user.id)
+                        .in("following_id", actorIds);
+                    followingSet = new Set((fl || []).map(f => f.following_id));
+                } else {
+                    followingSet = new Set();
+                }
             }
 
             function render() {
@@ -580,9 +618,12 @@ case "vendor_flagged_for_review":
                              data-notif-id="${esc(n.id)}"
                              data-notif-url="${esc(meta.url)}">
                             <div class="notif-icon">${meta.icon}</div>
-                            <div class="notif-body">
+                                                        <div class="notif-body">
                                 <div class="notif-text">${meta.text}</div>
                                 <div class="notif-time">${esc(timeAgo(n.created_at))}</div>
+                                ${meta.showFollowBack
+                                    ? `<button class="notif-follow-btn" data-action="follow-back" data-actor-id="${esc(meta.actorId)}">Follow back</button>`
+                                    : ""}
                             </div>
                             <button class="notif-delete" type="button"
                                     data-action="delete"
@@ -631,6 +672,30 @@ case "vendor_flagged_for_review":
                     notifications = notifications.filter(n => n.id !== id);
                     window.wr.refreshUnreadCount();
                     render();
+                    return;
+                }
+                const followBtn = e.target.closest("[data-action='follow-back']");
+                if (followBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const actorId = followBtn.dataset.actorId;
+                    if (!actorId || !session) return;
+                    followBtn.disabled = true;
+                    followBtn.textContent = "Following…";
+                    try {
+                        const { error } = await sb.from("follows").insert({
+                            follower_id: session.user.id,
+                            following_id: actorId
+                        });
+                        if (error && error.code !== "23505") throw error;
+                        followingSet.add(actorId);
+                        followBtn.textContent = "Following ✓";
+                        followBtn.classList.add("done");
+                    } catch (err) {
+                        console.error("follow back:", err);
+                        followBtn.disabled = false;
+                        followBtn.textContent = "Follow back";
+                    }
                     return;
                 }
 

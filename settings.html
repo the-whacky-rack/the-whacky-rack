@@ -547,7 +547,58 @@
                 toastBox.appendChild(el);
                 setTimeout(() => el.remove(), 3000);
             }
+            async function loadBlockedUsers() {
+                const el = document.getElementById("blocked-users-list");
+                if (!el) return;
+                const { data: blocks, error } = await sb.from("user_blocks")
+                    .select("blocked_id, created_at")
+                    .eq("blocker_id", me.id)
+                    .order("created_at", { ascending: false });
+                if (error || !blocks || blocks.length === 0) {
+                    el.innerHTML = `<div style="font-size: 13px; color: #999; font-style: italic;">You haven't blocked anyone.</div>`;
+                    return;
+                }
+                const ids = blocks.map(b => b.blocked_id);
+                const { data: profiles } = await sb.from("profiles")
+                    .select("id, username, first_name, last_name")
+                    .in("id", ids);
+                const profMap = {};
+                (profiles || []).forEach(p => profMap[p.id] = p);
 
+                el.innerHTML = blocks.map(b => {
+                    const p = profMap[b.blocked_id] || {};
+                    const name = p.first_name ? `${p.first_name} ${p.last_name || ""}`.trim() : (p.username || "unknown");
+                    return `
+                        <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border);">
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-weight: 800; font-size: 14px;">${esc(name)}</div>
+                                <div style="font-size: 12px; color: var(--muted);">@${esc(p.username || "unknown")}</div>
+                            </div>
+                            <a class="btn btn-ghost" href="profile.html?id=${esc(b.blocked_id)}" style="padding: 6px 12px; font-size: 12px;">View profile</a>
+                            <button class="btn btn-ghost" type="button" data-unblock-id="${esc(b.blocked_id)}" style="padding: 6px 12px; font-size: 12px;">Unblock</button>
+                        </div>
+                    `;
+                }).join("");
+
+                el.querySelectorAll("[data-unblock-id]").forEach(btn => {
+                    btn.addEventListener("click", async () => {
+                        const uid = btn.dataset.unblockId;
+                        btn.disabled = true;
+                        btn.textContent = "Unblocking…";
+                        try {
+                            const { error: rpcErr } = await sb.rpc("unblock_user", { p_user_id: uid });
+                            if (rpcErr) throw rpcErr;
+                            toast("Unblocked.", "ok");
+                            await loadBlockedUsers();
+                        } catch (err) {
+                            console.error(err);
+                            toast(err.message || "Could not unblock.", "err");
+                            btn.disabled = false;
+                            btn.textContent = "Unblock";
+                        }
+                    });
+                });
+            }
             async function boot() {
                 const {
                     data: {
@@ -570,6 +621,7 @@
                     return;
                 }
                 render();
+                loadBlockedUsers();
             }
 
             function render() {
@@ -626,7 +678,13 @@
           </div>
         </form>
       </section>
-
+      <section class="card">
+        <h2>Blocked users</h2>
+        <p>People you've blocked. Their content is hidden from you and yours from them.</p>
+        <div id="blocked-users-list" style="margin-top: 12px;">
+          <div class="loading" style="padding: 12px 0; font-size: 13px;">Loading…</div>
+        </div>
+      </section>
       <section class="card">
         <div class="row">
           <div class="info">

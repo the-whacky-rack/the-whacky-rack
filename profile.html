@@ -962,6 +962,7 @@
             let savedYapsCount = 0;
             let savedTapesCount = 0;
             let profileTapes = [];
+            let isBlocking = false;
             let questStats = { yaps: 0, tapes: 0, letters: 0, likes: 0 };
             // Passport state
             let passportState = null;
@@ -1728,6 +1729,7 @@
               : `<a class="btn btn-primary" href="signup.html">Sign up to follow</a>`
           }
           ${!isOwnProfile && session ? `<button class="btn btn-ghost" type="button" onclick="window.report.open('profile', '${esc(profile.id)}', '${esc(profile.username)}')">Report</button>` : ""}
+                 ${!isOwnProfile && session ? `<button class="btn btn-ghost" type="button" id="block-btn" data-blocking="${isBlocking ? '1' : '0'}">${isBlocking ? "Unblock" : "Block"}</button>` : ""}
         </div>
         <div class="status" id="follow-status"></div>
       </div>
@@ -1791,6 +1793,9 @@
                 ]);
 
                 root.innerHTML = `
+            ${isBlocking ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #991b1b; line-height: 1.6;">
+        <strong>You've blocked @${esc(profile.username)}.</strong> Their content is hidden from you and yours from them. <button type="button" id="block-banner-unblock" style="background: transparent; border: 0; color: #991b1b; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0; font-size: 13px;">Unblock</button>
+      </div>` : ""}
       ${renderHero()}
             ${renderQuestList()}
                   ${renderStreakWidget()}
@@ -1806,6 +1811,10 @@
 
                 const followBtn = document.getElementById("follow-btn");
                 if (followBtn) followBtn.addEventListener("click", handleFollowToggle);
+                                const blockBtn = document.getElementById("block-btn");
+                if (blockBtn) blockBtn.addEventListener("click", handleBlockToggle);
+                const bannerUnblock = document.getElementById("block-banner-unblock");
+                if (bannerUnblock) bannerUnblock.addEventListener("click", handleBlockToggle);
                 const streakBtn = document.getElementById("streak-claim-btn");
                 if (streakBtn) streakBtn.addEventListener("click", (e) => handleStreakClaim(e.target));
                 // Wire up passport toggle (lazy loading on first open)
@@ -1838,7 +1847,33 @@
                     btn.textContent = "Error";
                 }
             }
-            
+                        async function handleBlockToggle() {
+                if (!session || isOwnProfile) return;
+                const isCurrentlyBlocking = isBlocking;
+
+                if (isCurrentlyBlocking) {
+                    if (!confirm(`Unblock @${profile.username}?`)) return;
+                } else {
+                    if (!confirm(`Block @${profile.username}? You won't see each other's content. This breaks any mutual follow.`)) return;
+                }
+
+                try {
+                    if (isCurrentlyBlocking) {
+                        const { error } = await sb.rpc("unblock_user", { p_user_id: profile.id });
+                        if (error) throw error;
+                        isBlocking = false;
+                    } else {
+                        const { error } = await sb.rpc("block_user", { p_user_id: profile.id });
+                        if (error) throw error;
+                        isBlocking = true;
+                    }
+                    toast(isBlocking ? "User blocked." : "User unblocked.", "ok");
+                    await renderAll();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not update block.", "err");
+                }
+            }
             async function handleFollowToggle() {
                 const btn = document.getElementById("follow-btn");
                 const status = document.getElementById("follow-status");
@@ -1916,6 +1951,14 @@
                     }
 
                     isOwnProfile = session && session.user.id === profile.id;
+                                        if (session && !isOwnProfile) {
+                        const { data: blk } = await sb.from("user_blocks")
+                            .select("blocker_id")
+                            .eq("blocker_id", session.user.id)
+                            .eq("blocked_id", profile.id)
+                            .maybeSingle();
+                        isBlocking = !!blk;
+                    }
                     // Fetch quest stats if it's our own profile
                     if (isOwnProfile && session) {
                         const clientId = localStorage.getItem("whackyrack_client_id");

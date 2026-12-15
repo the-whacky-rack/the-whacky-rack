@@ -241,7 +241,45 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
         function timeAgo(iso) {
         const d = new Date(iso);
         const s = Math.floor((Date.now() - d.getTime()) / 1000);
-        if (s < 60) return "just now" ; if (s < 3600) return Math.floor(s/60) + "m ago" ; if (s < 86400) return Math.floor(s/3600) + "h ago" ; if (s < 604800) return Math.floor(s/86400) + "d ago" ; if (s < 2592000) return Math.floor(s/604800) + "w ago" ; return d.toLocaleDateString(); } /* ---------- Header injection ---------- */ function getArea() { let area=document.querySelector(".wr-auth-area"); if (area) return area; const headerRight=document.querySelector("header .header-right"); if (!headerRight) return null; area=document.createElement("div"); area.className="wr-auth-area" ; headerRight.appendChild(area); return area; } /* ---------- Notification panel element ---------- */ function getPanel() { if (panelEl && document.body.contains(panelEl)) return panelEl; panelEl=document.createElement("div"); panelEl.className="wr-bell-panel" ; panelEl.setAttribute("role", "dialog" ); document.body.appendChild(panelEl); return panelEl; } function closePanel() { const p=getPanel(); p.classList.remove("open"); } function positionPanel() { const bell=document.querySelector(".wr-bell"); if (!bell) return; const p=getPanel(); const rect=bell.getBoundingClientRect(); const panelWidth=Math.min(340, window.innerWidth - 20); p.style.width=panelWidth + "px" ; let right=window.innerWidth - rect.right; if (right < 10) right=10; if (right + panelWidth> window.innerWidth - 10) {
+        if (s < 60) return "just now" ; if (s < 3600) return Math.floor(s/60) + "m ago" ; if (s < 86400) return Math.floor(s/3600) + "h ago" ; if (s < 604800) return Math.floor(s/86400) + "d ago" ; if (s < 2592000) return Math.floor(s/604800) + "w ago" ; return d.toLocaleDateString(); } 
+/* ---------- Global toast helper ---------- */
+function showToast(msg, kind = "ok") {
+    if (!document.body) return;
+
+    let container = document.getElementById("wr-global-toast-container");
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "wr-global-toast-container";
+        container.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;font-family:Arial,Helvetica,sans-serif;";
+        document.body.appendChild(container);
+    }
+
+    if (!document.getElementById("wr-toast-keyframes")) {
+        const s = document.createElement("style");
+        s.id = "wr-toast-keyframes";
+        s.textContent = "@keyframes wrToastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}";
+        document.head.appendChild(s);
+    }
+
+    const el = document.createElement("div");
+    el.textContent = msg;
+    el.style.cssText = "padding:12px 20px;border-radius:50px;background:" + (kind === "err" ? "#dc2626" : "#16a34a") + ";color:#fff;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:wrToastIn .2s ease-out;pointer-events:auto;max-width:90vw;text-align:center;";
+    container.appendChild(el);
+
+    setTimeout(() => {
+        el.style.transition = "opacity .3s ease, transform .3s ease";
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+    }, 2500);
+}
+
+// Expose globally — only set if no page has already defined `toast` at top level
+window.toast = window.toast || showToast;
+
+    
+    /* ---------- Header injection ---------- */
+    function getArea() { let area=document.querySelector(".wr-auth-area"); if (area) return area; const headerRight=document.querySelector("header .header-right"); if (!headerRight) return null; area=document.createElement("div"); area.className="wr-auth-area" ; headerRight.appendChild(area); return area; } /* ---------- Notification panel element ---------- */ function getPanel() { if (panelEl && document.body.contains(panelEl)) return panelEl; panelEl=document.createElement("div"); panelEl.className="wr-bell-panel" ; panelEl.setAttribute("role", "dialog" ); document.body.appendChild(panelEl); return panelEl; } function closePanel() { const p=getPanel(); p.classList.remove("open"); } function positionPanel() { const bell=document.querySelector(".wr-bell"); if (!bell) return; const p=getPanel(); const rect=bell.getBoundingClientRect(); const panelWidth=Math.min(340, window.innerWidth - 20); p.style.width=panelWidth + "px" ; let right=window.innerWidth - rect.right; if (right < 10) right=10; if (right + panelWidth> window.innerWidth - 10) {
             right = 10;
             }
 
@@ -724,6 +762,7 @@ return String(s ?? "").replace(/[&<>"']/g, c => ({
             /* ---------- Public API ---------- */
             window.wr = {
             sb,
+                 toast: showToast,
             turnstileSiteKey: "0x4AAAAAAE-T6yl4RUNhYl0a",
             refresh,
             getProfile: () => cached,

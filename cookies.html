@@ -517,7 +517,7 @@
         <div class="hero-kicker">The smallest possible footprint</div>
         <h1>Cookie <span>Policy</span></h1>
         <p class="hero-description">
-            We keep cookies to an absolute minimum. We set no first-party cookies and
+            We keep cookies to an absolute minimum. We set no first-party tracking cookies and
             run no advertising trackers. We do use your browser's <strong>localStorage</strong>
             to hold your sign-in session, remember which products you've liked, and store
             an anonymous analytics ID. We also record anonymous analytics (page views and
@@ -571,7 +571,7 @@
             <h2><span class="num">2</span>Cookies we set ourselves</h2>
             <div class="callout">
                 <strong>No first-party cookies.</strong> The Whacky Rack does not set any
-                first-party cookies, does not install analytics or advertising scripts
+                first-party tracking cookies, does not install analytics or advertising scripts
                 from third parties, and does not run any form of cross-site tracking.
             </div>
             <p>
@@ -585,6 +585,9 @@
                 <li><strong>Page-view debounce marker</strong> — a timestamp in sessionStorage used to avoid recording the same page twice within a minute. Cleared when you close the tab. Key prefix: <code>wr_analytics_last_pv:</code>.</li>
                 <li><strong>Consent record</strong> — stores your cookie consent choice (Accept all / Reject non-essential). Key: <code>wr_cookie_consent_v1</code>.</li>
                 <li><strong>Analytics debug flag</strong> — only present if you've ever added <code>?debugAnalytics=1</code> to a URL. Stores a flag to keep console logging on. Key: <code>wr_analytics_debug</code>. Normal visitors never set this.</li>
+                           <li><strong>Country override</strong> — only present if you've manually picked a country from the "Show products for" dropdown on the Shop page. Key: <code>wr_visitor_country_override</code>.</li>
+                <li><strong>18+ gate flag</strong> — set when you confirm you're 18 or older to enter The Letter Globe. Key: <code>wr_letters_18plus_v1</code>.</li>
+                <li><strong>Reward flag</strong> — set after you unlock the "A little reward" modal at 5 likes, so it doesn't fire twice on the same device. Key: <code>wr_secret_unlocked</code>.</li>
             </ul>
             <p>
                 Unlike cookies, localStorage data is never sent automatically to any
@@ -622,7 +625,7 @@
                         <td><strong>The Whacky Rack Analytics</strong></td>
                         <td>When you visit the Shop page or any Side Rack page after accepting all cookies</td>
                         <td>Records anonymous page views and product link clicks (IP, country, timezone, screen size, user agent) to help us and Side Rack vendors understand which products interest visitors. For vendor products, an internal vendor identifier is attached so the vendor sees only aggregated statistics for their own listings — never IP addresses, session identifiers, or user identities. Stored in our Supabase database, never shared with other third parties.</td>
-                        <td>90 days, then auto-deleted</td>
+                                                <td>90 days, then auto-deleted. See the Data Retention section in our <a class="inline-link" href="privacy.html">Privacy Policy</a> for the full retention schedule across all data types.</td>
                     </tr>
                     <tr>
                         <td><strong>Cloudflare Turnstile</strong></td>
@@ -644,6 +647,14 @@
                     </tr>
                 </tbody>
             </table>
+                        <p>
+                <strong>Our analytics is anonymous by design.</strong> Even if you are
+                signed in when you browse, our analytics events do not carry your user
+                ID — every event is stored anonymously and we cannot tie a record back
+                to your account. We track patterns (which products get clicked, from
+                which countries) rather than individuals. This is a deliberate design
+                choice, not a limitation.
+            </p>
 
             <p>
                 Amazon's use of these cookies is governed by the
@@ -667,6 +678,7 @@
                 <li><strong>Resend</strong> — delivers password reset emails. It is a server-side service and does not run on your device.</li>
                 <li><strong>ImgBB and other image hosts</strong> — serve product images. No cookies are set for anonymous image requests.</li>
                 <li><strong>Our fonts and stylesheets</strong> — served from the same domain as the site.</li>
+                            <li><strong>CDNs (jsDelivr, unpkg)</strong> — serve our JavaScript libraries (Supabase client, globe.gl on the Letter Globe, Leaflet on Analytics). No cookies are set by these CDNs.</li>
             </ul>
         </div>
 

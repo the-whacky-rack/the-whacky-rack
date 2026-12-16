@@ -848,7 +848,10 @@
                 <li><strong>Server logs</strong> are retained by our hosting and backend providers according to their standard retention schedules.</li>
                 <li><strong>Transactional email logs</strong> (Resend) are retained only as long as needed to confirm delivery.</li>
                 <li><strong>Anonymous like records</strong> are retained indefinitely so product like counts remain accurate. The identifier associated with a like is anonymous and cannot be linked to an individual.</li>
-                <li><strong>Analytics records</strong> (page views and link clicks) are automatically deleted after <strong>90 days</strong>.</li>
+                                <li><strong>Analytics records</strong> (page views and link clicks) are automatically deleted after <strong>90 days</strong>.</li>
+                <li><strong>Profile visit records</strong> (who visited whose profile) are automatically deleted after <strong>90 days</strong>.</li>
+                <li><strong>Block records</strong> (which user has blocked which) are retained until you unblock, at which point the record is deleted.</li>
+                <li><strong>Letter Arc events</strong> (anonymous country-to-country conversation indicators) are automatically deleted after <strong>24 hours</strong>.</li>
             </ul>
         </div>
 
@@ -1436,6 +1439,125 @@
                 within The Whacky Rack.
             </p>
         </div>
+                <!-- ============ 22: Blocking, profile visits, moderation ============ -->
+        <div class="content-section">
+            <h2><span class="num">22</span>Blocking, Profile Visits &amp; Moderation</h2>
+
+            <h3>Blocking</h3>
+            <p>
+                Any signed-in user can block another user from their profile page.
+                Blocking is a <strong>silent action</strong> — the blocked user is
+                not notified and cannot tell they have been blocked except by the
+                absence of your content.
+            </p>
+            <p>When you block someone, we store the following:</p>
+            <ul>
+                <li><strong>Your user ID as the blocker</strong> — visible to you and to site administrators only.</li>
+                <li><strong>The blocked user's ID</strong> — visible to you and to site administrators only.</li>
+                <li><strong>Timestamp of the block.</strong></li>
+            </ul>
+            <p>
+                Blocking has the following effects, enforced at the database level
+                via Row-Level Security:
+            </p>
+            <ul>
+                <li>Neither of you can see the other's Yaps, Tapes, or comments.</li>
+                <li>Neither of you can see the other's Letters on the globe.</li>
+                <li>Neither of you can see notifications triggered by the other.</li>
+                <li>Neither of you can follow the other.</li>
+                <li>Any existing mutual follow between you is broken automatically.</li>
+                <li>You cannot read the other's Letter bodies (the read attempts fail silently).</li>
+            </ul>
+            <p>
+                Blocking is <strong>reversible</strong>. You can unblock at any time
+                from the same profile page or from the Blocked Users section of your
+                settings. When you unblock, the block entry is deleted and normal
+                visibility is restored. Any new follow between you must be made
+                manually.
+            </p>
+            <p>
+                Blocking is <strong>not</strong> the same as reporting. If the user
+                has broken our Terms, please also file a report — blocking hides
+                them from you but does not alert our moderators.
+            </p>
+
+            <h3>Profile visits</h3>
+            <p>
+                When you visit another user's profile page while signed in, we record
+                the visit. This powers the "Recent visitors" section that profile
+                owners see on their own profile page. We record:
+            </p>
+            <ul>
+                <li><strong>Your user ID as visitor.</strong></li>
+                <li><strong>The profile you visited.</strong></li>
+                <li><strong>Timestamp.</strong></li>
+            </ul>
+            <p>
+                Visits are <strong>deduped</strong> — if you visit the same profile
+                multiple times within the same hour, only one record is stored.
+                Profile owners see a list of recent visitors (up to the last 50
+                unique visitors, sorted by most recent) and, for each, the total
+                visit count and most recent visit time.
+            </p>
+            <p>
+                You are <strong>not notified</strong> in real time when someone
+                visits your profile. Profile owners see the visitor list only when
+                they open their own profile page.
+            </p>
+            <p>
+                Profile visit records are automatically deleted after <strong>90 days</strong>
+                by our scheduled cleanup job.
+            </p>
+            <p>
+                If you would prefer that your visits not be recorded, you can browse
+                profiles while signed out. Signed-out visits are not recorded.
+            </p>
+
+            <h3>Moderation and reports</h3>
+            <p>
+                When you report content (a Yap, comment, Tape, Tape comment, or
+                Profile), we store:
+            </p>
+            <ul>
+                <li><strong>Your user ID as reporter</strong> — visible only to you and to moderators.</li>
+                <li><strong>The reported content's ID</strong> and its type.</li>
+                <li><strong>Your reason for reporting</strong> — the free-text explanation you write.</li>
+                <li><strong>Timestamp.</strong></li>
+            </ul>
+            <p>
+                The <strong>reported user is never shown who reported them</strong>.
+                Reports are private to the reporter and to moderators. If you are
+                reported, all you will see (if a moderator takes action) is that
+                your content was removed and, in some cases, a moderation
+                notification.
+            </p>
+            <p>
+                When a moderator resolves or dismisses a report, or takes a content
+                action (hide, delete, suspend, approve), we record a
+                <strong>moderation log entry</strong> containing:
+            </p>
+            <ul>
+                <li><strong>The moderator's user ID.</strong></li>
+                <li><strong>The action taken</strong> (for example: "letter_hidden", "content_removed", "vendor_approved").</li>
+                <li><strong>The target</strong> — the content type and ID.</li>
+                <li><strong>An optional note</strong> — the moderator's explanation, if recorded.</li>
+                <li><strong>Timestamp.</strong></li>
+            </ul>
+            <p>
+                Moderation logs are retained indefinitely for audit and legal
+                compliance purposes. They are visible only to site administrators.
+            </p>
+
+            <h3>Reporting rate limits</h3>
+            <p>
+                To prevent abuse of the reporting system, you can file up to
+                <strong>10 reports per hour</strong>. Similar rate limits apply to
+                sending Letters (5 per hour, 20 per day) and to replies (20 per
+                hour, 80 per day), as described in our
+                <a class="inline-link" href="terms.html">Terms of Service</a>.
+            </p>
+        </div>
+
 
         <div class="contact-card">
             <h2>Privacy questions?</h2>

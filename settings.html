@@ -361,6 +361,71 @@
             justify-content: flex-end;
             margin-top: 16px;
         }
+                /* Avatar picker */
+        #avatar-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .avatar-option {
+            padding: 10px 6px 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: .15s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .avatar-option:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+        .avatar-option.selected {
+            border-color: var(--accent);
+            background: var(--pill);
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+        .avatar-option.locked {
+            opacity: .45;
+            cursor: not-allowed;
+            background: #fafafa;
+        }
+        .avatar-option:disabled { cursor: not-allowed; }
+        .avatar-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #f1eee8;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .avatar-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #555;
+            text-align: center;
+            line-height: 1.3;
+            word-wrap: break-word;
+        }
+        .avatar-tier-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #222;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 50px;
+            letter-spacing: .3px;
+        }
         /* Delete modal */
         .modal {
             display: none;
@@ -599,6 +664,99 @@
                     });
                 });
             }
+                        function computeEffectiveBadge(rank, badgeLevel) {
+                if (badgeLevel) return badgeLevel;
+                const r = Number(rank) || 999;
+                if (r <= 4) return 'founder';
+                if (r <= 100) return 'royal';
+                return 'citizen';
+            }
+
+            async function loadAvatarPicker() {
+                const picker = document.getElementById("avatar-picker");
+                if (!picker || !me) return;
+
+                const userTier = computeEffectiveBadge(me.rank, me.badge_level);
+                const tierVal = { founder: 2, royal: 1, citizen: 0 }[userTier] || 0;
+
+                const { data: avatars, error } = await sb.from("avatar_catalog")
+                    .select("id, name, category, tier_required, avatar_url, gif_url, sort_order")
+                    .eq("is_active", true)
+                    .order("sort_order", { ascending: true });
+
+                if (error) {
+                    console.error(error);
+                    picker.innerHTML = `<div style="font-size: 13px; color: #999; grid-column: 1/-1;">Could not load avatars. Please try again.</div>`;
+                    return;
+                }
+
+                const currentUrl = me.avatar_url;
+                if (!avatars || avatars.length === 0) {
+                    picker.innerHTML = `<div style="font-size: 13px; color: #999; grid-column: 1/-1;">No avatars available yet.</div>`;
+                    return;
+                }
+
+                picker.innerHTML = avatars.map(a => {
+                    const requiredVal = { founder: 2, royal: 1, citizen: 0 }[a.tier_required] || 0;
+                    const locked = requiredVal > tierVal;
+                    const url = a.gif_url || a.avatar_url;
+                    const hasImage = !!url;
+                    const selected = hasImage && currentUrl === url;
+
+                    const imgHtml = hasImage
+                        ? `<img src="${esc(url)}" alt="" style="width:100%;height:100%;object-fit:cover;">`
+                        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:10px;text-align:center;padding:4px;line-height:1.2;">No image yet</div>`;
+
+                    const tierBadge = locked
+                        ? `<span class="avatar-tier-badge">${esc(a.tier_required.toUpperCase())}</span>`
+                        : "";
+
+                    return `
+                        <button type="button"
+                                class="avatar-option${selected ? " selected" : ""}${locked ? " locked" : ""}"
+                                data-avatar-id="${a.id}"
+                                ${locked || !hasImage ? "disabled" : ""}>
+                            ${tierBadge}
+                            <div class="avatar-preview">${imgHtml}</div>
+                            <div class="avatar-name">${esc(a.name)}</div>
+                        </button>
+                    `;
+                }).join("");
+
+                picker.querySelectorAll("[data-avatar-id]").forEach(btn => {
+                    btn.addEventListener("click", () => handleAvatarPick(parseInt(btn.dataset.avatarId, 10), btn));
+                });
+            }
+
+            async function handleAvatarPick(avatarId, btn) {
+                const statusEl = document.getElementById("avatar-status");
+                if (!statusEl) return;
+                statusEl.className = "status";
+                btn.disabled = true;
+
+                try {
+                    const { error } = await sb.rpc("set_avatar", { p_avatar_id: avatarId });
+                    if (error) throw error;
+
+                    // Reload `me` to pick up new avatar_url
+                    const { data: fresh } = await sb.from("profiles")
+                        .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, badge_level")
+                        .eq("id", me.id)
+                        .maybeSingle();
+                    if (fresh) me = fresh;
+
+                    statusEl.className = "status show ok";
+                    statusEl.textContent = "Avatar updated.";
+                    toast("Avatar updated.", "ok");
+
+                    await loadAvatarPicker();
+                } catch (err) {
+                    console.error(err);
+                    statusEl.className = "status show err";
+                    statusEl.textContent = err.message || "Could not set avatar.";
+                    btn.disabled = false;
+                }
+            }
             async function boot() {
                 const {
                     data: {
@@ -620,8 +778,9 @@
                     root.innerHTML = `<div class="err-card">Could not load your profile. <a href="index.html">Home →</a></div>`;
                     return;
                 }
-                render();
+                                render();
                 loadBlockedUsers();
+                loadAvatarPicker();
             }
 
             function render() {
@@ -685,6 +844,15 @@
           <div class="loading" style="padding: 12px 0; font-size: 13px;">Loading…</div>
         </div>
       </section>
+      <section class="card">
+        <h2>Profile picture</h2>
+        <p>Choose an avatar. Founders and Royals have access to exclusive animated avatars.</p>
+        <div id="avatar-picker">
+          <div class="loading" style="padding: 20px 0; font-size: 13px;">Loading avatars…</div>
+        </div>
+        <div class="status" id="avatar-status"></div>
+      </section>
+      
       <section class="card">
         <div class="row">
           <div class="info">
@@ -825,7 +993,7 @@
 
                     // Refresh cached `me`
                     me = await sb.from("profiles")
-                        .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at")
+                                           .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, badge_level")
                         .eq("id", me.id)
                         .maybeSingle()
                         .then(r => r.data);

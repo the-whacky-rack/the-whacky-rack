@@ -74,6 +74,17 @@
             margin: 0 0 6px; font-size: 32px; letter-spacing: -1px; font-weight: 950;
             display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
         }
+                .hero-badge {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        @media (max-width: 700px) {
+            .hero-badge { width: 18px; height: 18px; }
+        }
         .rank-badge {
             font-size: 12px; font-weight: 900; background: #222; color: #fff;
             padding: 4px 12px; border-radius: 50px; letter-spacing: .3px;
@@ -1041,7 +1052,7 @@
                     data,
                     error
                 } = await sb.from("profiles")
-                    .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number")
+                    .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number",badge_level")
                     .eq("id", id)
                     .maybeSingle();
                 if (error) throw error;
@@ -1156,6 +1167,24 @@
                     last: g.last
                 }));
             }
+                        function computeEffectiveBadge(p) {
+                if (p.badge_level) return p.badge_level;
+                const rank = Number(p.rank) || 999;
+                if (rank <= 4) return 'founder';
+                if (rank <= 100) return 'royal';
+                return 'citizen';
+            }
+
+            function renderBadge(p) {
+                const badge = computeEffectiveBadge(p);
+                const map = {
+                    founder: { url: 'https://res.cloudinary.com/bdlql1e3/image/upload/v1797467621/approve.png', label: 'Founder' },
+                    royal:   { url: 'https://res.cloudinary.com/bdlql1e3/image/upload/v1797467618/verify.png',  label: 'Royal'   }
+                };
+                const m = map[badge];
+                if (!m) return '';   // citizen — no badge
+                return `<img src="${m.url}" alt="${m.label}" title="${m.label}" class="hero-badge">`;
+            }
 
             function renderHero() {
                 const joined = new Date(profile.created_at).toLocaleDateString(undefined, {
@@ -1175,7 +1204,8 @@
                        <h1 class="hero-name" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
        ${profile.first_name ? `<strong>${esc(profile.first_name)} ${esc(profile.last_name || "")}</strong>` : esc(profile.username)}
-       <span class="rank-badge">#${profile.rank}</span>
+             <span class="rank-badge">#${profile.rank}</span>
+       ${renderBadge(profile)}
        ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
      </div>
      ${profile.first_name ? `<span style="font-size: 14px; color: #777; font-family: inherit;">@${esc(profile.username)}</span>` : ""}

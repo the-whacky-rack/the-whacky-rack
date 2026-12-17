@@ -38,7 +38,127 @@
             color: var(--text);
         }
         a { color: inherit; text-decoration: none; }
-
+        /* ── Theme picker ── */
+        .theme-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 100000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .theme-modal-backdrop.open { display: flex; }
+        .theme-modal {
+            background: #fff;
+            border-radius: 20px;
+            padding: 26px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            position: relative;
+            animation: themeModalIn .18s ease-out;
+        }
+        @keyframes themeModalIn {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .theme-modal-close {
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 34px; height: 34px;
+            border: 0;
+            background: #f1eee8;
+            border-radius: 50%;
+            font-size: 20px; line-height: 1;
+            cursor: pointer; color: #555;
+            display: flex; align-items: center; justify-content: center;
+            font-family: inherit;
+        }
+        .theme-modal-close:hover { background: #e8e4dc; color: #222; }
+        .theme-modal h3 {
+            margin: 0 0 6px;
+            font-size: 22px; font-weight: 900; letter-spacing: -.3px;
+            color: #202020;
+        }
+        .theme-modal .theme-sub {
+            margin: 0 0 18px;
+            font-size: 13px; color: #777; line-height: 1.5;
+        }
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .theme-card {
+            border: 2px solid #e8e4dc;
+            border-radius: 14px;
+            padding: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
+            transition: .15s ease;
+            position: relative;
+        }
+        .theme-card:hover:not(:disabled) {
+            border-color: #ff5a36;
+        }
+        .theme-card.selected {
+            border-color: #ff5a36;
+            box-shadow: 0 0 0 3px rgba(255, 90, 54, .15);
+        }
+        .theme-card.locked {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+        .theme-card:disabled { cursor: not-allowed; }
+        .theme-swatch {
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            min-height: 70px;
+            position: relative;
+            overflow: hidden;
+        }
+        .theme-swatch-inner {
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+        .theme-card-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #202020;
+            margin-bottom: 2px;
+        }
+        .theme-card-desc {
+            font-size: 11px;
+            color: #777;
+            line-height: 1.35;
+        }
+        .theme-tier-badge {
+            position: absolute;
+            top: 6px; right: 6px;
+            font-size: 8px; font-weight: 900;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            padding: 3px 7px;
+            border-radius: 50px;
+            background: #222;
+            color: #fff;
+            z-index: 2;
+        }
+        .theme-tier-badge.founder {
+            background: linear-gradient(135deg, #d4af37, #f0d970);
+            color: #2a1e10;
+        }
+        .theme-tier-badge.royal {
+            background: #7c3aed;
+            color: #fff;
+        }
         /* ---------- Header ---------- */
         header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
         .header-inner { max-width: 1250px; margin: auto; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -1052,7 +1172,7 @@
                     data,
                     error
                 } = await sb.from("profiles")
-                                        .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number,badge_level")
+                                                           .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number,badge_level,theme_id")
                     .eq("id", id)
                     .maybeSingle();
                 if (error) throw error;
@@ -1166,6 +1286,44 @@
                     count: g.count,
                     last: g.last
                 }));
+            }
+                        function applyTheme(theme) {
+                let styleEl = document.getElementById("profile-theme-style");
+                if (!styleEl) {
+                    styleEl = document.createElement("style");
+                    styleEl.id = "profile-theme-style";
+                    document.head.appendChild(styleEl);
+                }
+
+                if (!theme) {
+                    styleEl.textContent = "";
+                    return;
+                }
+
+                const vars = theme.vars || {};
+                const varLines = Object.entries(vars)
+                    .map(([k, v]) => `  ${k}: ${v};`)
+                    .join("\n");
+                const font = theme.font_body || "Arial, Helvetica, sans-serif";
+
+                styleEl.textContent = `
+:root {
+${varLines}
+}
+body {
+  font-family: ${font};
+}
+`;
+            }
+
+            async function applyThemeById(themeId) {
+                if (!themeId) { applyTheme(null); return; }
+                const { data: theme, error } = await sb.from("profile_themes")
+                    .select("id, name, vars, font_body")
+                    .eq("id", themeId)
+                    .maybeSingle();
+                if (error || !theme) { applyTheme(null); return; }
+                applyTheme(theme);
             }
                         function renderAvatar(url, fallback) {
                 if (!url) return fallback || "🧙";
@@ -1775,8 +1933,9 @@
             <div class="card">
         <h2 class="card-title">Actions</h2>
             <div class="btn-row">
-          ${isOwnProfile
-            ? `<a class="btn btn-ghost" href="settings.html" style="text-decoration:none;">Account settings</a>`
+                    ${isOwnProfile
+            ? `<a class="btn btn-ghost" href="settings.html" style="text-decoration:none;">Account settings</a>
+               <button class="btn btn-ghost" type="button" id="open-theme-modal">🎨 Appearance</button>`
             : canFollow
               ? `<button class="btn ${following ? "btn-ghost" : "btn-primary"}" id="follow-btn" type="button" data-following="${following ? "1" : "0"}">
                    ${following ? "Unfollow" : "Follow"}
@@ -1872,8 +2031,111 @@
                 if (bannerUnblock) bannerUnblock.addEventListener("click", handleBlockToggle);
                 const streakBtn = document.getElementById("streak-claim-btn");
                 if (streakBtn) streakBtn.addEventListener("click", (e) => handleStreakClaim(e.target));
+                                const themeBtn = document.getElementById("open-theme-modal");
+                if (themeBtn) themeBtn.addEventListener("click", openThemeModal);
                 // Wire up passport toggle (lazy loading on first open)
                 await hydratePassportToggle();
+            }
+                        async function openThemeModal() {
+                if (!isOwnProfile || !profile) return;
+
+                const { data: themes, error } = await sb.from("profile_themes")
+                    .select("id, name, tier_required, description, vars, font_body, sort_order")
+                    .eq("is_active", true)
+                    .order("sort_order", { ascending: true });
+
+                if (error || !themes) {
+                    toast("Could not load themes.", "err");
+                    return;
+                }
+
+                const userTier = computeEffectiveBadge(profile.rank, profile.badge_level);
+                const tierVal = { founder: 2, royal: 1, citizen: 0 }[userTier] || 0;
+                const currentThemeId = profile.theme_id || "default";
+
+                const cards = themes.map(t => {
+                    const requiredVal = { founder: 2, royal: 1, citizen: 0 }[t.tier_required] || 0;
+                    const locked = requiredVal > tierVal;
+                    const selected = t.id === currentThemeId;
+                    const v = t.vars || {};
+                    const bg = v["--bg"] || "#f7f5ef";
+                    const card = v["--card"] || "#ffffff";
+                    const text = v["--text"] || "#202020";
+                    const muted = v["--muted"] || "#777777";
+                    const accent = v["--accent"] || "#ff5a36";
+                    const border = v["--border"] || "#e8e4dc";
+
+                    const tierBadge = t.tier_required === "founder"
+                        ? `<span class="theme-tier-badge founder">FOUNDER</span>`
+                        : t.tier_required === "royal"
+                          ? `<span class="theme-tier-badge royal">ROYAL</span>`
+                          : "";
+
+                    return `
+                        <button type="button"
+                                class="theme-card${selected ? " selected" : ""}${locked ? " locked" : ""}"
+                                data-theme-id="${esc(t.id)}"
+                                ${locked ? "disabled" : ""}>
+                            ${tierBadge}
+                            <div class="theme-swatch" style="background: ${bg}; border: 1px solid ${border};">
+                                <div class="theme-swatch-inner" style="background: ${card};">
+                                    <div style="color: ${text}; font-weight: 800; font-size: 12px;">Username</div>
+                                    <div style="color: ${muted}; font-size: 10px; margin-top: 1px;">#42</div>
+                                    <div style="background: ${accent}; height: 5px; width: 45%; border-radius: 3px; margin-top: 5px;"></div>
+                                </div>
+                            </div>
+                            <div class="theme-card-name">${esc(t.name)}</div>
+                            <div class="theme-card-desc">${esc(t.description || "")}</div>
+                        </button>
+                    `;
+                }).join("");
+
+                // Build modal
+                let modal = document.getElementById("theme-modal-backdrop");
+                if (!modal) {
+                    modal = document.createElement("div");
+                    modal.id = "theme-modal-backdrop";
+                    modal.className = "theme-modal-backdrop";
+                    document.body.appendChild(modal);
+                }
+                modal.innerHTML = `
+                    <div class="theme-modal">
+                        <button type="button" class="theme-modal-close" id="theme-modal-close" aria-label="Close">×</button>
+                        <h3>Profile appearance</h3>
+                        <p class="theme-sub">Pick a look for your profile. Everyone who visits will see it. You're a <strong>${esc(userTier)}</strong> — some themes are exclusive to your tier.</p>
+                        <div class="theme-grid">${cards}</div>
+                    </div>
+                `;
+                modal.classList.add("open");
+
+                document.getElementById("theme-modal-close").onclick = closeThemeModal;
+                modal.onclick = (e) => { if (e.target === modal) closeThemeModal(); };
+
+                modal.querySelectorAll("[data-theme-id]").forEach(btn => {
+                    btn.addEventListener("click", () => handleThemeSave(btn.dataset.themeId));
+                });
+            }
+
+            function closeThemeModal() {
+                const modal = document.getElementById("theme-modal-backdrop");
+                if (modal) modal.classList.remove("open");
+            }
+
+            async function handleThemeSave(themeId) {
+                if (!themeId) return;
+                try {
+                    const { error } = await sb.rpc("set_profile_theme", { p_theme_id: themeId });
+                    if (error) throw error;
+
+                    profile.theme_id = themeId;
+                    await applyThemeById(themeId);
+
+                    closeThemeModal();
+                    toast("Theme applied.", "ok");
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not save theme.", "err");
+                }
             }
             async function handleStreakClaim(btn) {
                 btn.disabled = true;
@@ -2061,7 +2323,10 @@
                         savedTapesCount = tapesRes.count || 0;
                     }
 
-                    profileTapes = await fetchProfileTapes(profile.id);
+                                        profileTapes = await fetchProfileTapes(profile.id);
+
+                    // Apply the profile's theme (or reset if none)
+                    await applyThemeById(profile.theme_id || "default");
 
                     await renderAll();
                 } catch (e) {

@@ -13,13 +13,27 @@
         :root {
             --bg: #f7f5ef;
             --card: #fff;
+            --surface: #fff;
+            --soft: #fafafa;
             --text: #202020;
+            --text-2: #333;
             --muted: #777;
             --accent: #ff5a36;
             --accent-dark: #e84625;
             --border: #e8e4dc;
             --pill: #fff0eb;
             --shadow: 0 8px 25px rgba(0, 0, 0, .06);
+            --header-bg: #fff;
+            --hover-border: #bbb;
+            --badge-bg: #222;
+            --badge-text: #fff;
+            --ok-bg: #f0fdf4;
+            --ok-border: #bbf7d0;
+            --ok-text: #166534;
+            --streak-from: #fff5f0;
+            --streak-to: #ffe2d8;
+            --font-body: Arial, Helvetica, sans-serif;
+
             --airmail-red: #d33a3a;
             --airmail-blue: #26478f;
             --passport-paper: #fbf6e8;
@@ -30,23 +44,80 @@
             --passport-navy-deep: #0d1628;
         }
 
+        /* ============================================================
+           CUSTOMIZATION THEMES
+           ============================================================ */
+        body[data-theme="midnight"] {
+            color-scheme: dark;
+            --bg: #0f1117;
+            --card: #181b26;
+            --surface: #1f2331;
+            --soft: #222636;
+            --text: #f2f3f7;
+            --text-2: #c8ccd8;
+            --muted: #8c93a5;
+            --accent: #ff7a59;
+            --accent-dark: #f06a43;
+            --border: #2c3142;
+            --pill: #33231f;
+            --shadow: 0 8px 25px rgba(0, 0, 0, .45);
+            --header-bg: #13151d;
+            --hover-border: #555c70;
+            --badge-bg: #ff7a59;
+            --badge-text: #0f1117;
+            --ok-bg: #12261c;
+            --ok-border: #1f4d33;
+            --ok-text: #6ee7a0;
+            --streak-from: #2a1d22;
+            --streak-to: #3a2420;
+        }
+
+        body[data-theme="sunset"] {
+            --bg: #fde8d7;
+            --card: #fff8f2;
+            --surface: #fff;
+            --soft: #fdf0e6;
+            --text: #3b1d2a;
+            --text-2: #5a2f40;
+            --muted: #8a6372;
+            --accent: #e4572e;
+            --accent-dark: #c2401b;
+            --border: #f2c7ac;
+            --pill: #ffe3cc;
+            --shadow: 0 8px 25px rgba(120, 40, 20, .12);
+            --header-bg: #fff8f2;
+            --hover-border: #d9a384;
+            --badge-bg: #3b1d2a;
+            --badge-text: #ffe8d6;
+            --ok-bg: #eaf7ee;
+            --ok-border: #b7e4c4;
+            --ok-text: #1d6b3a;
+            --streak-from: #ffe9d6;
+            --streak-to: #ffc9a8;
+        }
+
+        /* Font options */
+        body[data-font="serif"] { --font-body: "Playfair Display", Georgia, serif; }
+        body[data-font="typewriter"] { --font-body: "Courier Prime", "Courier New", monospace; }
+
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: var(--font-body);
             background: var(--bg);
             color: var(--text);
+            transition: background .3s ease, color .3s ease;
         }
         a { color: inherit; text-decoration: none; }
 
         /* ---------- Header ---------- */
-        header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+        header { background: var(--header-bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
         .header-inner { max-width: 1250px; margin: auto; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
         .logo { font-size: 25px; font-weight: 900; letter-spacing: -1px; white-space: nowrap; }
         .logo span { color: var(--accent); }
         .header-right { display: flex; align-items: center; gap: 12px; }
-        .nav-link { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px; border: 1px solid var(--border); background: #fff; transition: .2s ease; white-space: nowrap; }
-        .nav-link:hover { border-color: #bbb; }
+        .nav-link { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px; border: 1px solid var(--border); background: var(--surface); transition: .2s ease; white-space: nowrap; }
+        .nav-link:hover { border-color: var(--hover-border); }
 
         .wrap { max-width: 1100px; margin: auto; padding: 36px 22px 80px; }
 
@@ -75,11 +146,11 @@
             display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
         }
         .rank-badge {
-            font-size: 12px; font-weight: 900; background: #222; color: #fff;
+            font-size: 12px; font-weight: 900; background: var(--badge-bg); color: var(--badge-text);
             padding: 4px 12px; border-radius: 50px; letter-spacing: .3px;
         }
         .hero-meta { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.7; }
-        .hero-meta strong { color: #444; }
+        .hero-meta strong { color: var(--text-2); }
 
         /* ---------- Grid ---------- */
         .grid { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px; }
@@ -88,25 +159,25 @@
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
         .card-title {
             margin: 0 0 14px; font-size: 14px; font-weight: 900;
-            text-transform: uppercase; letter-spacing: .5px; color: #555;
+            text-transform: uppercase; letter-spacing: .5px; color: var(--text-2);
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
         }
         .card-title .count { font-size: 12px; font-weight: 700; background: var(--pill); color: var(--accent-dark); padding: 3px 10px; border-radius: 50px; letter-spacing: 0; text-transform: none; }
-        .bio-text { font-size: 15px; line-height: 1.7; color: #333; margin: 0; }
+        .bio-text { font-size: 15px; line-height: 1.7; color: var(--text-2); margin: 0; }
         .stat-row { display: flex; gap: 10px; }
-        .stat-box { flex: 1; background: #fafafa; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+        .stat-box { flex: 1; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
         .stat-box .n { font-size: 20px; font-weight: 900; color: var(--text); }
         .stat-box .l { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); margin-top: 2px; }
         a.stat-box { text-decoration: none; color: inherit; cursor: pointer; transition: .2s ease; }
-        a.stat-box:hover { border-color: var(--accent); background: #fff; }
+        a.stat-box:hover { border-color: var(--accent); background: var(--card); }
         a.stat-box:hover .n { color: var(--accent-dark); }
         .follows-you-badge { font-size: 10px; font-weight: 800; background: var(--pill); color: var(--accent-dark); padding: 3px 10px; border-radius: 50px; letter-spacing: .3px; align-self: center; }
 
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 20px; border-radius: 50px; font-family: inherit; font-weight: 800; font-size: 13px; border: 1px solid transparent; cursor: pointer; transition: .2s ease; text-decoration: none; }
         .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
         .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-        .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
-        .btn-ghost:hover { border-color: #bbb; }
+        .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+        .btn-ghost:hover { border-color: var(--hover-border); }
         .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
         .visitor-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
@@ -116,20 +187,47 @@
         .visitor-time { color: var(--muted); font-size: 11px; margin-left: auto; white-space: nowrap; }
         .empty { color: var(--muted); font-size: 13px; font-style: italic; padding: 8px 0; }
 
+        /* ---------- Customizer ---------- */
+        .cz-group + .cz-group { margin-top: 16px; }
+        .cz-label {
+            display: block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: .5px; color: var(--muted); margin-bottom: 8px;
+        }
+        .cz-options { display: flex; gap: 8px; flex-wrap: wrap; }
+        .cz-chip {
+            font-family: inherit; font-size: 13px; font-weight: 700;
+            padding: 8px 14px; border-radius: 50px;
+            border: 1px solid var(--border); background: var(--surface); color: var(--text);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+            transition: .2s ease;
+        }
+        .cz-chip:hover { border-color: var(--hover-border); }
+        .cz-chip.is-active {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent) inset;
+            color: var(--accent-dark);
+        }
+        .cz-swatch {
+            width: 14px; height: 14px; border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, .15); display: inline-block; flex-shrink: 0;
+        }
+        .cz-note { font-size: 11px; color: var(--muted); margin: 14px 0 0; line-height: 1.5; }
+
         .mini-tape-list { display: flex; flex-direction: column; gap: 12px; }
-        .mini-tape { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; transition: transform .15s ease, box-shadow .15s ease; text-decoration: none; color: inherit; }
+        .mini-tape { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; transition: transform .15s ease, box-shadow .15s ease; text-decoration: none; color: inherit; }
         .mini-tape:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .07); }
-        .mini-tape-img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #f1eee8; flex-shrink: 0; }
+        .mini-tape-img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: var(--soft); flex-shrink: 0; }
         .mini-tape-info { flex: 1; min-width: 0; }
         .mini-tape-cat { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--accent-dark); margin-bottom: 3px; }
         .mini-tape-name { font-size: 14px; font-weight: 800; line-height: 1.35; margin: 0 0 4px; color: var(--text); }
-        .mini-tape-caption { font-size: 12px; line-height: 1.5; color: #555; margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .mini-tape-caption { font-size: 12px; line-height: 1.5; color: var(--text-2); margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .mini-tape-meta { font-size: 11px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
         .mini-tape-meta .pill { background: var(--pill); color: var(--accent-dark); padding: 2px 8px; border-radius: 50px; font-weight: 800; font-size: 10px; }
         .mini-tape-empty { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
         /* ── Quest List ── */
         .quest-card {
-            background: linear-gradient(135deg, #fff 0%, #fafafa 100%);
+            background: linear-gradient(135deg, var(--card) 0%, var(--soft) 100%);
             border: 1px solid var(--border);
             border-radius: 18px;
             padding: 22px 24px;
@@ -137,8 +235,8 @@
             margin-bottom: 24px;
         }
         .quest-card.complete {
-            background: #f0fdf4;
-            border-color: #bbf7d0;
+            background: var(--ok-bg);
+            border-color: var(--ok-border);
         }
         .quest-header {
             display: flex;
@@ -153,7 +251,7 @@
             color: var(--text);
         }
         .quest-card.complete .quest-header h3 {
-            color: #166534;
+            color: var(--ok-text);
         }
         .quest-progress {
             font-size: 12px;
@@ -164,8 +262,8 @@
             border-radius: 50px;
         }
         .quest-card.complete .quest-progress {
-            background: #dcfce7;
-            color: #166534;
+            background: var(--ok-border);
+            color: var(--ok-text);
         }
         .quest-list {
             display: flex;
@@ -177,10 +275,10 @@
             align-items: center;
             gap: 12px;
             font-size: 14px;
-            color: #555;
+            color: var(--text-2);
         }
         .quest-item.done {
-            color: #166534;
+            color: var(--ok-text);
             text-decoration: line-through;
             opacity: 0.7;
         }
@@ -188,7 +286,7 @@
             width: 24px;
             height: 24px;
             border-radius: 50%;
-            background: #f1eee8;
+            background: var(--soft);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -199,9 +297,10 @@
             background: #16a34a;
             color: #fff;
         }
-                      /* ── Daily Streak ── */
+
+        /* ── Daily Streak ── */
         .streak-card {
-            background: linear-gradient(135deg, #fff5f0 0%, #ffe2d8 100%);
+            background: linear-gradient(135deg, var(--streak-from) 0%, var(--streak-to) 100%);
             border: 1px solid var(--accent);
             border-radius: 18px;
             padding: 22px 24px;
@@ -231,9 +330,9 @@
             white-space: nowrap;
         }
         .streak-btn:hover:not(:disabled) { background: var(--accent-dark); }
-        .streak-btn:disabled { background: #fff; color: var(--accent-dark); border: 1px solid var(--accent); opacity: .7; cursor: not-allowed; }  
-        
-        .placeholder { background: #fff; border: 1px dashed var(--border); border-radius: 18px; padding: 34px 24px; text-align: center; color: var(--muted); }
+        .streak-btn:disabled { background: var(--surface); color: var(--accent-dark); border: 1px solid var(--accent); opacity: .7; cursor: not-allowed; }
+
+        .placeholder { background: var(--card); border: 1px dashed var(--border); border-radius: 18px; padding: 34px 24px; text-align: center; color: var(--muted); }
         .placeholder .big { font-size: 42px; margin-bottom: 8px; }
         .placeholder h3 { margin: 0 0 8px; color: var(--text); font-size: 18px; letter-spacing: -.3px; }
         .placeholder p { margin: 0; font-size: 13px; line-height: 1.6; }
@@ -523,7 +622,7 @@
         }
         .pp-print-inline:hover { background: rgba(232,200,92,.1); border-color: var(--passport-gold-light); }
 
-        /* Data page (design A adapted to page context) */
+        /* Data page */
         .pp-data-page {
             background-color: var(--passport-paper);
             background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><path d='M0 20 Q20 10 40 20 T80 20' fill='none' stroke='%2326478f' stroke-opacity='0.06' stroke-width='0.8'/><path d='M0 40 Q20 30 40 40 T80 40' fill='none' stroke='%2326478f' stroke-opacity='0.05' stroke-width='0.8'/><path d='M0 60 Q20 50 40 60 T80 60' fill='none' stroke='%2326478f' stroke-opacity='0.04' stroke-width='0.8'/></svg>");
@@ -967,6 +1066,111 @@
             // Passport state
             let passportState = null;
 
+            /* ---------- Customization ---------- */
+            const DEFAULT_PREFS = { theme: "classic", font: "default" };
+            const VALID_THEMES = ["classic", "midnight", "sunset"];
+            const VALID_FONTS = ["default", "serif", "typewriter"];
+
+            function prefsKey() {
+                return `whackyrack_profile_prefs_${session?.user?.id || "anon"}`;
+            }
+
+            function loadPrefs() {
+                try {
+                    const raw = localStorage.getItem(prefsKey());
+                    const p = raw ? JSON.parse(raw) : {};
+                    return {
+                        theme: VALID_THEMES.includes(p.theme) ? p.theme : DEFAULT_PREFS.theme,
+                        font: VALID_FONTS.includes(p.font) ? p.font : DEFAULT_PREFS.font
+                    };
+                } catch (e) {
+                    return { ...DEFAULT_PREFS };
+                }
+            }
+
+            function savePrefs(prefs) {
+                try {
+                    localStorage.setItem(prefsKey(), JSON.stringify(prefs));
+                } catch (e) {
+                    console.warn("[customize] could not save prefs:", e);
+                }
+            }
+
+            function applyPrefs(prefs) {
+                document.body.dataset.theme = prefs.theme;
+                document.body.dataset.font = prefs.font;
+            }
+
+            function markActiveChips(prefs) {
+                document.querySelectorAll("[data-set-theme]").forEach(btn => {
+                    btn.classList.toggle("is-active", btn.dataset.setTheme === prefs.theme);
+                });
+                document.querySelectorAll("[data-set-font]").forEach(btn => {
+                    btn.classList.toggle("is-active", btn.dataset.setFont === prefs.font);
+                });
+            }
+
+            function setPref(kind, value) {
+                const prefs = loadPrefs();
+                prefs[kind] = value;
+                savePrefs(prefs);
+                applyPrefs(prefs);
+                markActiveChips(prefs);
+            }
+
+            function renderCustomizer() {
+                if (!isOwnProfile) return "";
+                const current = loadPrefs();
+
+                const themes = [
+                    { key: "classic", label: "Classic", a: "#ff5a36", b: "#fff" },
+                    { key: "midnight", label: "Midnight", a: "#ff7a59", b: "#0f1117" },
+                    { key: "sunset", label: "Sunset", a: "#e4572e", b: "#fde8d7" }
+                ];
+                const fonts = [
+                    { key: "default", label: "Classic Sans", family: "Arial, Helvetica, sans-serif" },
+                    { key: "serif", label: "Elegant Serif", family: '"Playfair Display", Georgia, serif' },
+                    { key: "typewriter", label: "Typewriter", family: '"Courier Prime", "Courier New", monospace' }
+                ];
+
+                return `
+                    <div class="card" id="customizer">
+                        <h2 class="card-title">Customize your page</h2>
+                        <div class="cz-group">
+                            <span class="cz-label">Theme</span>
+                            <div class="cz-options">
+                                ${themes.map(t => `
+                                    <button type="button" class="cz-chip ${current.theme === t.key ? "is-active" : ""}" data-set-theme="${t.key}">
+                                        <span class="cz-swatch" style="background: linear-gradient(135deg, ${t.b} 50%, ${t.a} 50%);"></span>
+                                        ${t.label}
+                                    </button>
+                                `).join("")}
+                            </div>
+                        </div>
+                        <div class="cz-group">
+                            <span class="cz-label">Font</span>
+                            <div class="cz-options">
+                                ${fonts.map(f => `
+                                    <button type="button" class="cz-chip ${current.font === f.key ? "is-active" : ""}" data-set-font="${f.key}" style="font-family: ${f.family};">
+                                        ${f.label}
+                                    </button>
+                                `).join("")}
+                            </div>
+                        </div>
+                        <p class="cz-note">Only you see your customization on this device.</p>
+                    </div>
+                `;
+            }
+
+            function wireCustomizer() {
+                document.querySelectorAll("[data-set-theme]").forEach(btn => {
+                    btn.addEventListener("click", () => setPref("theme", btn.dataset.setTheme));
+                });
+                document.querySelectorAll("[data-set-font]").forEach(btn => {
+                    btn.addEventListener("click", () => setPref("font", btn.dataset.setFont));
+                });
+            }
+
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
                     "&": "&amp;",
@@ -1163,7 +1367,7 @@
                     month: "short",
                     day: "numeric"
                 });
-                               const country = profile.country ?
+                const country = profile.country ?
                     `${countryFlag(profile.country)} ${esc(profile.country)}` :
                     "🌍 Somewhere weird";
                 const ageStr = profile.age ? ` · ${profile.age} yrs` : "";
@@ -1172,26 +1376,25 @@
       <section class="hero">
         <div class="hero-avatar">${esc(profile.avatar_url || "🧙")}</div>
         <div class="hero-info">
-                       <h1 class="hero-name" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-       ${profile.first_name ? `<strong>${esc(profile.first_name)} ${esc(profile.last_name || "")}</strong>` : esc(profile.username)}
-       <span class="rank-badge">#${profile.rank}</span>
-       ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
-     </div>
-     ${profile.first_name ? `<span style="font-size: 14px; color: #777; font-family: inherit;">@${esc(profile.username)}</span>` : ""}
-   </h1>
-            ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
+          <h1 class="hero-name" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              ${profile.first_name ? `<strong>${esc(profile.first_name)} ${esc(profile.last_name || "")}</strong>` : esc(profile.username)}
+              <span class="rank-badge">#${profile.rank}</span>
+              ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
+            </div>
+            ${profile.first_name ? `<span style="font-size: 14px; color: var(--muted); font-family: inherit;">@${esc(profile.username)}</span>` : ""}
           </h1>
           <p class="hero-meta">
-                        ${country}${ageStr} · joined <strong>${joined}</strong>
+            ${country}${ageStr} · joined <strong>${joined}</strong>
           </p>
         </div>
       </section>
     `;
             }
+
             function renderStreakWidget() {
                 if (!isOwnProfile) return "";
-                
+
                 const today = new Date().toISOString().split('T')[0];
                 const lastCheck = questStats.last_checkin ? questStats.last_checkin.split('T')[0] : null;
                 const claimedToday = today === lastCheck;
@@ -1212,7 +1415,7 @@
                     </div>
                 `;
             }
-            
+
             function renderQuestList() {
                 if (!isOwnProfile) return "";
 
@@ -1220,7 +1423,7 @@
                 const qYap = questStats.yaps > 0;
                 const qTape = questStats.tapes > 0;
                 const qLetter = questStats.letters > 0;
-                
+
                 const completedCount = [qLikes, qYap, qTape, qLetter].filter(Boolean).length;
                 const allDone = completedCount === 4;
 
@@ -1255,7 +1458,6 @@
                 `;
             }
 
-            
             /* ---------- Passport section ---------- */
             function renderPassportSection() {
                 return `
@@ -1658,8 +1860,7 @@
 
                 // Update dots
                 document.querySelectorAll(".pp-dot").forEach(dot => {
-                    dot.classList.toggle("active", parseInt(dot.dataset.ppGoTo, 10) === newIndex ||
-                                                  parseInt(dot.dataset.ppGoto, 10) === newIndex);
+                    dot.classList.toggle("active", parseInt(dot.dataset.ppGoto, 10) === newIndex);
                 });
             }
 
@@ -1702,7 +1903,7 @@
       ` : ""}
             <div class="card">
         <h2 class="card-title">Lifetime Ledger</h2>
-        <p style="font-size: 13px; color: #555; line-height: 1.65; margin: 0 0 14px;">
+        <p style="font-size: 13px; color: var(--text-2); line-height: 1.65; margin: 0 0 14px;">
           A complete record of ${isOwnProfile ? 'your' : 'their'} life on the Rack — letters, correspondences, gifts, and years.
         </p>
         <a class="btn btn-ghost" href="ledger.html?id=${esc(profile.id)}" style="width:100%; justify-content:center; text-decoration:none;">
@@ -1737,6 +1938,8 @@
                 const canFollow = session && !isOwnProfile;
 
                 return `
+            ${renderCustomizer()}
+
             <div class="card">
         <h2 class="card-title">Actions</h2>
             <div class="btn-row">
@@ -1831,31 +2034,34 @@
 
                 const followBtn = document.getElementById("follow-btn");
                 if (followBtn) followBtn.addEventListener("click", handleFollowToggle);
-                                const blockBtn = document.getElementById("block-btn");
+                const blockBtn = document.getElementById("block-btn");
                 if (blockBtn) blockBtn.addEventListener("click", handleBlockToggle);
                 const bannerUnblock = document.getElementById("block-banner-unblock");
                 if (bannerUnblock) bannerUnblock.addEventListener("click", handleBlockToggle);
                 const streakBtn = document.getElementById("streak-claim-btn");
                 if (streakBtn) streakBtn.addEventListener("click", (e) => handleStreakClaim(e.target));
+
+                wireCustomizer();
                 // Wire up passport toggle (lazy loading on first open)
                 await hydratePassportToggle();
             }
+
             async function handleStreakClaim(btn) {
                 btn.disabled = true;
                 btn.textContent = "Claiming...";
                 try {
                     const { data, error } = await sb.rpc("claim_daily_streak");
                     if (error) throw error;
-                    
+
                     const result = data[0];
                     if (result.already_claimed) {
                         btn.textContent = "Claimed Today";
                         return;
                     }
-                    
+
                     questStats.streak = result.new_streak;
                     questStats.last_checkin = new Date().toISOString();
-                    
+
                     // Re-render just the streak card
                     const card = btn.closest('.streak-card');
                     if (card) {
@@ -1867,7 +2073,8 @@
                     btn.textContent = "Error";
                 }
             }
-                        async function handleBlockToggle() {
+
+            async function handleBlockToggle() {
                 if (!session || isOwnProfile) return;
                 const isCurrentlyBlocking = isBlocking;
 
@@ -1894,6 +2101,7 @@
                     toast(err.message || "Could not update block.", "err");
                 }
             }
+
             async function handleFollowToggle() {
                 const btn = document.getElementById("follow-btn");
                 const status = document.getElementById("follow-status");
@@ -1971,7 +2179,11 @@
                     }
 
                     isOwnProfile = session && session.user.id === profile.id;
-                                        if (session && !isOwnProfile) {
+
+                    // Customization: your own saved look applies only on your own profile
+                    applyPrefs(isOwnProfile ? loadPrefs() : DEFAULT_PREFS);
+
+                    if (session && !isOwnProfile) {
                         const { data: blk } = await sb.from("user_blocks")
                             .select("blocker_id")
                             .eq("blocker_id", session.user.id)
@@ -1979,6 +2191,7 @@
                             .maybeSingle();
                         isBlocking = !!blk;
                     }
+
                     // Fetch quest stats if it's our own profile
                     if (isOwnProfile && session) {
                         const clientId = localStorage.getItem("whackyrack_client_id");
@@ -1988,17 +2201,17 @@
                             sb.from('letters').select('*', { count: 'exact', head: true }).eq('author_id', session.user.id),
                             clientId ? sb.from('product_likes').select('*', { count: 'exact', head: true }).eq('client_id', clientId) : Promise.resolve({ count: 0 })
                         ]);
-                        
+
                         questStats.yaps = yapsRes.count || 0;
                         questStats.tapes = tapesRes.count || 0;
                         questStats.letters = lettersRes.count || 0;
                         questStats.likes = likesRes.count || 0;
-                                                const { data: pRow } = await sb.from('profiles').select('streak_count, last_checkin_at').eq('id', session.user.id).single();
+
+                        const { data: pRow } = await sb.from('profiles').select('streak_count, last_checkin_at').eq('id', session.user.id).single();
                         questStats.streak = pRow?.streak_count || 0;
                         questStats.last_checkin = pRow?.last_checkin_at || null;
                     }
 
-                    
                     if (session && !isOwnProfile) {
                         recordVisit(profile.id).catch(() => {});
                         const {

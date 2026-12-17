@@ -1375,7 +1375,7 @@ ${extra}
        ${renderBadge(profile)}
        ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
      </div>
-     ${profile.first_name ? <span style="font-size: 14px; color: var(--muted); font-family: inherit;">@${esc(profile.username)}</span> : ""}
+          ${profile.first_name ? `<span style="font-size: 14px; color: var(--muted); font-family: inherit;">@${esc(profile.username)}</span>` : ""}
    </h1>
                      <p class="hero-meta">
                         ${country}${ageStr} · joined <strong>${joined}</strong>

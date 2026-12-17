@@ -1052,7 +1052,7 @@
                     data,
                     error
                 } = await sb.from("profiles")
-                    .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number",badge_level")
+                                        .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number,badge_level")
                     .eq("id", id)
                     .maybeSingle();
                 if (error) throw error;

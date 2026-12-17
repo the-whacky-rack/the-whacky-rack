@@ -1167,6 +1167,13 @@
                     last: g.last
                 }));
             }
+                        function renderAvatar(url, fallback) {
+                if (!url) return fallback || "🧙";
+                if (url.startsWith("http")) {
+                    return `<img src="${esc(url)}" alt="avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                }
+                return esc(url);
+            }
                         function computeEffectiveBadge(p) {
                 if (p.badge_level) return p.badge_level;
                 const rank = Number(p.rank) || 999;
@@ -1199,7 +1206,7 @@
 
                 return `
       <section class="hero">
-        <div class="hero-avatar">${esc(profile.avatar_url || "🧙")}</div>
+                <div class="hero-avatar">${renderAvatar(profile.avatar_url, "🧙")}</div>
         <div class="hero-info">
                        <h1 class="hero-name" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -1554,7 +1561,7 @@
             </div>
 
             <div class="pp-photo-col">
-              <div class="pp-photo">${esc(profile.avatar_url || "🧙")}</div>
+                            <div class="pp-photo">${renderAvatar(profile.avatar_url, "🧙")}</div>
               <div class="pp-photo-caption">Holder</div>
             </div>
           </div>

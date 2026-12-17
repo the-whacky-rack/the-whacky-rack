@@ -1721,7 +1721,7 @@ ${extra}
             </div>
 
             <div class="pp-photo-col">
-                            <div class="pp-photo">${renderAvatar(profile.avatar_url, "🧙")}</div>
+                            <div class="pp-photo">${profile.avatar_url && !profile.avatar_url.startsWith('http') ? esc(profile.avatar_url) : "🧙"}</div>
               <div class="pp-photo-caption">Holder</div>
             </div>
           </div>

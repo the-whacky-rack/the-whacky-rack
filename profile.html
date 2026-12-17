@@ -2049,7 +2049,7 @@ body {
                     return;
                 }
 
-                const userTier = computeEffectiveBadge(profile.rank, profile.badge_level);
+                const userTier = computeEffectiveBadge(profile);
                 const tierVal = { founder: 2, royal: 1, citizen: 0 }[userTier] || 0;
                 const currentThemeId = profile.theme_id || "default";
 

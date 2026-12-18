@@ -213,7 +213,8 @@
               .hero-meta strong { color: var(--muted); }
 
         /* ---------- Grid ---------- */
-        .grid { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px; }
+                .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px; }
+        .grid > div { min-width: 0; }
         @media (max-width:900px) { .grid { grid-template-columns: 1fr; } }
 
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
@@ -1867,10 +1868,7 @@ ${extra}
                 if (profile.country) meta.push(esc(profile.country));
 
                            return `
-      <div class="card">
-        <h2 class="card-title">🎵 Rack Radio</h2>
-        <div id="JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121"></div>
-      </div>
+     
 
       <div class="card">
         <h2 class="card-title">About</h2>
@@ -1961,6 +1959,11 @@ ${extra}
           <span class="count">${profileTapes.length}</span>
         </h2>
         ${renderMiniTapeFeed()}
+            </div>
+
+      <div class="card">
+        <h2 class="card-title">🎵 Rack Radio</h2>
+        <div id="JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121" style="max-width: 100%; overflow-x: auto;"></div>
       </div>
     `;
             }

@@ -1866,7 +1866,12 @@ ${extra}
                 if (profile.age) meta.push(`${profile.age} y/o`);
                 if (profile.country) meta.push(esc(profile.country));
 
-                return `
+                           return `
+      <div class="card">
+        <h2 class="card-title">🎵 Rack Radio</h2>
+        <div id="JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121"></div>
+      </div>
+
       <div class="card">
         <h2 class="card-title">About</h2>
         <p class="bio-text">${esc(bio)}</p>
@@ -2000,7 +2005,20 @@ ${extra}
 
                 return `<div class="mini-tape-list">${cardsHtml}</div>${viewAll}`;
             }
+            function loadRadioWidget() {
+                const containerId = 'JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121';
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                if (container.children.length > 0) return;
 
+                const oldScript = document.getElementById('jf-radio-script');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.id = 'jf-radio-script';
+                script.src = 'https://www.jotform.com/website-widgets/embed/01a28677487070008377ae80fb6ae8cfc121';
+                document.body.appendChild(script);
+            }
             async function renderAll() {
                 const [counts, following, visitors] = await Promise.all([
                     fetchFollowerCounts(profile.id),
@@ -2035,8 +2053,12 @@ ${extra}
                 if (streakBtn) streakBtn.addEventListener("click", (e) => handleStreakClaim(e.target));
                                 const themeBtn = document.getElementById("open-theme-modal");
                 if (themeBtn) themeBtn.addEventListener("click", openThemeModal);
-                // Wire up passport toggle (lazy loading on first open)
+                               // Wire up passport toggle (lazy loading on first open)
                 await hydratePassportToggle();
+
+                // Load the JotForm radio widget (idempotent — no-op if already rendered)
+                loadRadioWidget();
+            }
             }
                         async function openThemeModal() {
                 if (!isOwnProfile || !profile) return;

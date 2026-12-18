@@ -167,6 +167,42 @@
         .header-right { display: flex; align-items: center; gap: 12px; }
         .nav-link { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px; border: 1px solid var(--border); background: #fff; transition: .2s ease; white-space: nowrap; }
         .nav-link:hover { border-color: #bbb; }
+                /* ── Country superscript on logo ── */
+        .logo-country-sup {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: .2px;
+            margin-left: 2px;
+            vertical-align: super;
+            line-height: 1;
+        }
+
+        /* ── Time-of-day greeting ── */
+        .greeting-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 4px 4px 18px;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+        .greeting-line .greeting-emoji {
+            font-size: 16px;
+            line-height: 1;
+        }
+        .greeting-line .greeting-attribution {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--muted);
+            opacity: .75;
+            margin-left: 4px;
+            font-style: normal;
+        }
 
         .wrap { max-width: 1100px; margin: auto; padding: 36px 22px 80px; }
 
@@ -1328,6 +1364,57 @@ ${extra}
                 if (error || !theme) { applyTheme(null); return; }
                 applyTheme(theme);
             }
+                        async function applyCountrySuperscript() {
+                try {
+                    const { data, error } = await sb.rpc('get_visitor_country');
+                    if (error || !data) return;
+                    const code = String(data).toUpperCase().slice(0, 3);
+                    if (!code || code === 'XX' || code.length < 2) return;
+
+                    const logo = document.querySelector('header .logo');
+                    if (!logo) return;
+                    if (logo.querySelector('.logo-country-sup')) return;
+
+                    const sup = document.createElement('sup');
+                    sup.className = 'logo-country-sup';
+                    sup.textContent = code;
+                    logo.appendChild(sup);
+                } catch (e) {
+                    console.warn('[country sup] error:', e);
+                }
+            }
+
+            function renderGreeting() {
+                const now = new Date();
+                const totalMin = now.getHours() * 60 + now.getMinutes();
+
+                if (totalMin >= 240 && totalMin <= 720) {
+                    return `<div class="greeting-line"><span class="greeting-emoji">☀️</span><span>Good morning</span></div>`;
+                }
+                if (totalMin >= 721 && totalMin <= 1020) {
+                    return `<div class="greeting-line"><span class="greeting-emoji">🌤️</span><span>Good afternoon</span></div>`;
+                }
+                if (totalMin >= 1021 || totalMin === 0) {
+                    return `<div class="greeting-line"><span class="greeting-emoji">🌙</span><span>Good evening</span></div>`;
+                }
+                return `<div class="greeting-line"><span class="greeting-emoji">💤</span><span style="font-style: italic;">"Sleep is the best meditation."</span><span class="greeting-attribution">— Dalai Lama</span></div>`;
+            }
+
+            function loadWeatherWidget() {
+                const containerId = 'JFWebsiteWidget-01a286b547887000855af59c8db5c91165c1';
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                if (container.children.length > 0) return;
+
+                const oldScript = document.getElementById('jf-weather-script');
+                if (oldScript) oldScript.remove();
+
+                const script = document.createElement('script');
+                script.id = 'jf-weather-script';
+                script.src = 'https://www.jotform.com/website-widgets/embed/01a286b547887000855af59c8db5c91165c1';
+                document.body.appendChild(script);
+            }
+
                         function renderAvatar(url, fallback) {
                 if (!url) return fallback || "🧙";
                 if (url.startsWith("http")) {
@@ -1965,6 +2052,11 @@ ${extra}
         <h2 class="card-title">🎵 Rack Radio</h2>
         <div id="JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121" style="max-width: 100%; overflow-x: auto;"></div>
       </div>
+
+      <div class="card">
+        <h2 class="card-title">🌤️ Weather</h2>
+        <div id="JFWebsiteWidget-01a286b547887000855af59c8db5c91165c1" style="max-width: 100%; overflow-x: auto;"></div>
+      </div>
     `;
             }
 
@@ -2030,6 +2122,7 @@ ${extra}
                 ]);
 
                 root.innerHTML = `
+                ${renderGreeting()}
             ${isBlocking ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #991b1b; line-height: 1.6;">
         <strong>You've blocked @${esc(profile.username)}.</strong> Their content is hidden from you and yours from them. <button type="button" id="block-banner-unblock" style="background: transparent; border: 0; color: #991b1b; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0; font-size: 13px;">Unblock</button>
       </div>` : ""}
@@ -2061,6 +2154,7 @@ ${extra}
 
                 // Load the JotForm radio widget (idempotent — no-op if already rendered)
                 loadRadioWidget();
+                loadWeatherWidget();
             }
                                   async function openThemeModal() {
                 if (!isOwnProfile || !profile) return;
@@ -2212,6 +2306,7 @@ ${extra}
                     }
                     toast(isBlocking ? "User blocked." : "User unblocked.", "ok");
                     await renderAll();
+                    applyCountrySuperscript();
                 } catch (err) {
                     console.error(err);
                     toast(err.message || "Could not update block.", "err");

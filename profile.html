@@ -246,7 +246,32 @@
             padding: 4px 12px; border-radius: 50px; letter-spacing: .3px;
         }
         .hero-meta { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.7; }
-              .hero-meta strong { color: var(--muted); }
+        .hero-meta strong { color: var(--muted); }
+
+        /* ── Hero side panel: greeting + weather ── */
+        .hero-side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            flex-shrink: 0;
+            min-width: 220px;
+            max-width: 300px;
+            margin-left: auto;
+        }
+        .hero .greeting-line {
+            padding: 0;
+            justify-content: flex-end;
+            font-size: 13px;
+            text-align: right;
+            flex-wrap: wrap;
+            gap: 6px;
+            width: 100%;
+        }
+        .hero-weather {
+            width: 100%;
+            overflow-x: auto;
+        }
 
         /* ---------- Grid ---------- */
                 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px; }
@@ -1006,6 +1031,18 @@
             .hero { padding: 22px; }
             .hero-avatar { width: 76px; height: 76px; font-size: 38px; }
             .hero-name { font-size: 24px; }
+            .hero-side {
+                align-items: center;
+                max-width: none;
+                width: 100%;
+                margin-left: 0;
+                padding-top: 12px;
+                border-top: 1px dashed var(--border);
+            }
+            .hero .greeting-line {
+                justify-content: center;
+                text-align: center;
+            }
             .card { padding: 18px 20px; border-radius: 15px; }
 
             .passport-toggle { padding: 16px 20px; gap: 10px; }
@@ -1485,6 +1522,10 @@ ${extra}
                      <p class="hero-meta">
                         ${country}${ageStr} · joined <strong>${joined}</strong>
           </p>
+        </div>
+        <div class="hero-side">
+          ${renderGreeting()}
+          <div class="hero-weather" id="JFWebsiteWidget-01a286b547887000855af59c8db5c91165c1"></div>
         </div>
       </section>
     `;
@@ -2069,11 +2110,6 @@ ${extra}
         <h2 class="card-title">🎵 Rack Radio</h2>
         <div id="JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121" style="max-width: 100%; overflow-x: auto;"></div>
       </div>
-
-      <div class="card">
-        <h2 class="card-title">🌤️ Weather</h2>
-        <div id="JFWebsiteWidget-01a286b547887000855af59c8db5c91165c1" style="max-width: 100%; overflow-x: auto;"></div>
-      </div>
     `;
             }
 
@@ -2139,7 +2175,6 @@ ${extra}
                 ]);
 
                 root.innerHTML = `
-                ${renderGreeting()}
             ${isBlocking ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #991b1b; line-height: 1.6;">
         <strong>You've blocked @${esc(profile.username)}.</strong> Their content is hidden from you and yours from them. <button type="button" id="block-banner-unblock" style="background: transparent; border: 0; color: #991b1b; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0; font-size: 13px;">Unblock</button>
       </div>` : ""}
@@ -2172,7 +2207,7 @@ ${extra}
                 // Load the JotForm radio widget (idempotent — no-op if already rendered)
                 loadRadioWidget();
                 loadWeatherWidget();
-                applyCountrySuperscript();  
+                applyCountrySuperscript();
             }
                                   async function openThemeModal() {
                 if (!isOwnProfile || !profile) return;

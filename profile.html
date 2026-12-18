@@ -2059,8 +2059,7 @@ ${extra}
                 // Load the JotForm radio widget (idempotent — no-op if already rendered)
                 loadRadioWidget();
             }
-            }
-                        async function openThemeModal() {
+                                  async function openThemeModal() {
                 if (!isOwnProfile || !profile) return;
 
                 const { data: themes, error } = await sb.from("profile_themes")

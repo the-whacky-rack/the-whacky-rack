@@ -1364,25 +1364,42 @@ ${extra}
                 if (error || !theme) { applyTheme(null); return; }
                 applyTheme(theme);
             }
-                        async function applyCountrySuperscript() {
+                               async function applyCountrySuperscript() {
                 try {
+                    console.log('[country sup] starting...');
                     const { data, error } = await sb.rpc('get_visitor_country');
-                    if (error || !data) return;
+                    console.log('[country sup] RPC raw result:', { data, error });
+
+                    if (error) { console.warn('[country sup] RPC error:', error); return; }
+                    if (!data) { console.warn('[country sup] RPC returned no data'); return; }
+
                     const code = String(data).toUpperCase().slice(0, 3);
-                    if (!code || code === 'XX' || code.length < 2) return;
+                    console.log('[country sup] parsed code:', JSON.stringify(code));
+
+                    if (!code || code === 'XX' || code.length < 2) {
+                        console.warn('[country sup] invalid code, skipping:', code);
+                        return;
+                    }
 
                     const logo = document.querySelector('header .logo');
-                    if (!logo) return;
-                    if (logo.querySelector('.logo-country-sup')) return;
+                    console.log('[country sup] logo found:', logo);
+                    if (!logo) { console.warn('[country sup] LOGO NOT FOUND - selector failed'); return; }
+
+                    if (logo.querySelector('.logo-country-sup')) {
+                        console.log('[country sup] sup already exists, skipping');
+                        return;
+                    }
 
                     const sup = document.createElement('sup');
                     sup.className = 'logo-country-sup';
                     sup.textContent = code;
                     logo.appendChild(sup);
+                    console.log('[country sup] ADDED:', sup.outerHTML);
+                    console.log('[country sup] logo outerHTML now:', logo.outerHTML);
                 } catch (e) {
-                    console.warn('[country sup] error:', e);
+                    console.warn('[country sup] exception:', e);
                 }
-            }
+            }     
 
             function renderGreeting() {
                 const now = new Date();

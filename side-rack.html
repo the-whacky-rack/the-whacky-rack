@@ -367,22 +367,22 @@
         }
 
         .product-vendor-tag {
-            position: absolute;
-            right: 12px;
-            bottom: 12px;
-            background: rgba(22, 163, 74, .95);
-            color: #fff;
-            padding: 6px 10px;
-            border-radius: 50px;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: .3px;
-            max-width: 60%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            transition: .2s ease;
-        }
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(22, 163, 74, .95);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 50px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: .2s ease;
+}
 
         .product-vendor-tag:hover {
             background: var(--green);
@@ -1052,7 +1052,7 @@
 
             .product-vendor-tag {
                 font-size: 8px;
-                padding: 5px 8px;
+                padding: 2px 7px;
             }
 
             .product-actions {
@@ -1824,8 +1824,7 @@
        aria-label="View ${esc(p.name)}">
         <img class="product-image" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
         <span class="product-category">${esc(p.category_name || "")}</span>
-        ${vendorTag}
-    </a>
+         </a>
 
     <button class="action-btn like-btn product-like-overlay${liked ? " liked" : ""}" type="button"
             data-action="like" data-product-id="${esc(p.id)}"
@@ -1836,7 +1835,7 @@
 
     <div class="product-content">
         <h2 class="product-name">${esc(p.name)}</h2>
-        <div class="product-notes">${priceNote}${shipNote}</div>
+            <div class="product-notes">${priceNote}${shipNote}${vendorTag}</div>
 
         <a class="product-button" href="${esc(p.link)}" target="_blank"
            rel="nofollow sponsored noopener">Check it out →</a>

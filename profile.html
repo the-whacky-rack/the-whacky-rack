@@ -248,29 +248,35 @@
         .hero-meta { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.7; }
         .hero-meta strong { color: var(--muted); }
 
-        /* ── Hero side panel: greeting + weather ── */
+        /* ── Hero side panel: greeting ── */
         .hero-side {
             display: flex;
             flex-direction: column;
             align-items: flex-end;
+            justify-content: center;
             gap: 8px;
             flex-shrink: 0;
-            min-width: 220px;
-            max-width: 300px;
+            min-width: 160px;
+            max-width: 320px;
             margin-left: auto;
         }
         .hero .greeting-line {
             padding: 0;
             justify-content: flex-end;
-            font-size: 13px;
+            font-size: 20px;
+            font-weight: 950;
+            color: var(--text);
             text-align: right;
             flex-wrap: wrap;
             gap: 6px;
             width: 100%;
         }
-        .hero-weather {
-            width: 100%;
-            overflow-x: auto;
+        .hero .greeting-line .greeting-emoji {
+            font-size: 22px;
+            line-height: 1;
+        }
+        .hero .greeting-line .greeting-attribution {
+            font-size: 12px;
         }
 
         /* ---------- Grid ---------- */
@@ -1042,6 +1048,7 @@
             .hero .greeting-line {
                 justify-content: center;
                 text-align: center;
+                font-size: 18px;
             }
             .card { padding: 18px 20px; border-radius: 15px; }
 
@@ -1525,7 +1532,6 @@ ${extra}
         </div>
         <div class="hero-side">
           ${renderGreeting()}
-          <div class="hero-weather" id="JFWebsiteWidget-01a286b547887000855af59c8db5c91165c1"></div>
         </div>
       </section>
     `;
@@ -2033,6 +2039,11 @@ ${extra}
             <div class="l">Following</div>
           </a>
         </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">🌤️ Weather</h2>
+        <div id="JFWebsiteWidget-01a286b547887000855af59c8db5c91165c1" style="max-width: 100%; overflow-x: auto;"></div>
       </div>
 
                 ${isOwnProfile ? `

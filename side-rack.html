@@ -1665,21 +1665,24 @@
                 renderCategories();
             }
 
-            function renderCategories() {
-                const allBtn = `<button class="category-btn${currentCategoryId === null ? " active" : ""}" data-cat-id="">All</button>`;
-                const catBtns = categories.map(c =>
-                    `<button class="category-btn${currentCategoryId === c.id ? " active" : ""}" data-cat-id="${c.id}">${esc(c.name)}</button>`
-                ).join("");
-                els.categoryBar.innerHTML = allBtn + catBtns;
+           function renderCategories() {
+    const allActive = currentCategoryId === null;
+    const allBtn = `<button class="category-btn${allActive ? " active" : ""}" data-cat-id="">All</button>`;
+    const catBtns = categories.map(c => {
+        const isActive = !allActive && String(currentCategoryId) === String(c.id);
+        return `<button class="category-btn${isActive ? " active" : ""}" data-cat-id="${c.id}">${esc(c.name)}</button>`;
+    }).join("");
+    els.categoryBar.innerHTML = allBtn + catBtns;
 
-                els.categoryBar.querySelectorAll("[data-cat-id]").forEach(b => {
-                    b.addEventListener("click", () => {
-                        const raw = b.dataset.catId;
-                        currentCategoryId = raw === "" ? null : parseInt(raw, 10);
-                        loadProducts(true);
-                    });
-                });
-            }
+    els.categoryBar.querySelectorAll("[data-cat-id]").forEach(b => {
+        b.addEventListener("click", () => {
+            const raw = b.dataset.catId;
+            currentCategoryId = raw === "" ? null : raw;   // ← keep as string, no parseInt
+            renderCategories();                            // ← refresh active state immediately
+            loadProducts(true);
+        });
+    });
+}
 
             /* Load user likes */
             async function loadLikes() {

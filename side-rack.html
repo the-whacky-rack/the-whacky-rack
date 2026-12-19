@@ -300,6 +300,7 @@
 
         /* PRODUCT CARD */
         .product-card {
+            position: relative;   
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 18px;
@@ -313,7 +314,24 @@
             transform: translateY(-4px);
             box-shadow: 0 15px 35px rgba(0, 0, 0, .09);
         }
-
+/* Like button floating over the image, top-right */
+.product-like-overlay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
+}
+.product-like-overlay:hover {
+    background: #fff;
+    border-color: #bbb;
+}
+.product-like-overlay.liked {
+    background: var(--pill);
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(255, 90, 54, .25);
+}
         .product-image-wrap {
             aspect-ratio: 1 / 1;
             background: #f1eee8;
@@ -351,7 +369,7 @@
         .product-vendor-tag {
             position: absolute;
             right: 12px;
-            top: 12px;
+            bottom: 12px;
             background: rgba(22, 163, 74, .95);
             color: #fff;
             padding: 6px 10px;
@@ -442,6 +460,14 @@
             padding-top: 12px;
             border-top: 1px solid var(--border);
         }
+        .product-actions .action-btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
+}
 
         .action-btn {
             display: inline-flex;
@@ -498,11 +524,7 @@
             border-color: var(--accent);
         }
 
-        .share-wrap {
-            margin-left: auto;
-        }
-
-        /* FEATURED CAROUSELS */
+                /* FEATURED CAROUSELS */
         .featured-section {
     max-width: 1250px;
     margin: 0 auto 32px;
@@ -1797,60 +1819,60 @@
                 const shipNote = p.shipping_note ?
                     `<span class="note ship">${esc(p.shipping_note)}</span>` : "";
 
-                card.innerHTML = `
-                    <a class="product-image-wrap" href="${esc(p.link)}" target="_blank" rel="nofollow sponsored noopener"
-                       aria-label="View ${esc(p.name)}">
-                        <img class="product-image" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
-                        <span class="product-category">${esc(p.category_name || "")}</span>
-                        ${vendorTag}
-                    </a>
+               card.innerHTML = `
+    <a class="product-image-wrap" href="${esc(p.link)}" target="_blank" rel="nofollow sponsored noopener"
+       aria-label="View ${esc(p.name)}">
+        <img class="product-image" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+        <span class="product-category">${esc(p.category_name || "")}</span>
+        ${vendorTag}
+    </a>
 
-                    <div class="product-content">
-                        <h2 class="product-name">${esc(p.name)}</h2>
-                        <div class="product-notes">${priceNote}${shipNote}</div>
+    <button class="action-btn like-btn product-like-overlay${liked ? " liked" : ""}" type="button"
+            data-action="like" data-product-id="${esc(p.id)}"
+            aria-label="Like this product">
+        <span class="action-icon">${heartIcon}</span>
+        <span class="like-count">${count}</span>
+    </button>
 
-                        <a class="product-button" href="${esc(p.link)}" target="_blank"
-                           rel="nofollow sponsored noopener">Check it out →</a>
+    <div class="product-content">
+        <h2 class="product-name">${esc(p.name)}</h2>
+        <div class="product-notes">${priceNote}${shipNote}</div>
 
-                        <div class="product-actions">
-                            <button class="action-btn like-btn${liked ? " liked" : ""}" type="button"
-                                    data-action="like" data-product-id="${esc(p.id)}"
-                                    aria-label="Like this product">
-                                <span class="action-icon">${heartIcon}</span>
-                                <span class="like-count">${count}</span>
-                            </button>
+        <a class="product-button" href="${esc(p.link)}" target="_blank"
+           rel="nofollow sponsored noopener">Check it out →</a>
 
-                            <a class="action-btn yap-btn"
-                               href="yap.html?product=${esc(p.id)}"
-                               aria-label="Yap about this product">
-                                <span class="action-icon">💬</span>
-                                <span>Yap it!</span>
-                            </a>
+        <div class="product-actions">
 
-                            <button class="action-btn tape-btn" type="button"
-                                    data-action="tape"
-                                    data-product-id="${esc(p.id)}"
-                                    data-product-name="${esc(p.name)}"
-                                    data-product-image="${esc(p.image)}"
-                                    data-product-category="${esc(p.category_name || "")}">
-                                <span class="action-icon">📼</span>
-                                <span>Tape it!</span>
-                            </button>
+            <a class="action-btn yap-btn"
+               href="yap.html?product=${esc(p.id)}"
+               aria-label="Yap about this product">
+                <span class="action-icon">💬</span>
+                <span>Yap it!</span>
+            </a>
 
-                            <div class="share-wrap">
-                                <button class="action-btn share-btn" type="button"
-                                        data-action="share"
-                                        data-product-id="${esc(p.id)}"
-                                        data-product-name="${esc(p.name)}"
-                                        data-product-link="${esc(p.link)}"
-                                        data-product-image="${esc(p.image)}"
-                                        aria-label="Share this product">
-                                    <span class="action-icon">↗</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
+            <button class="action-btn tape-btn" type="button"
+                    data-action="tape"
+                    data-product-id="${esc(p.id)}"
+                    data-product-name="${esc(p.name)}"
+                    data-product-image="${esc(p.image)}"
+                    data-product-category="${esc(p.category_name || "")}">
+                <span class="action-icon">📼</span>
+                <span>Tape it!</span>
+            </button>
+
+            <button class="action-btn share-btn" type="button"
+                    data-action="share"
+                    data-product-id="${esc(p.id)}"
+                    data-product-name="${esc(p.name)}"
+                    data-product-link="${esc(p.link)}"
+                    data-product-image="${esc(p.image)}"
+                    aria-label="Share this product">
+                <span class="action-icon">↗</span>
+                <span>Share it!</span>
+            </button>
+        </div>
+    </div>
+`;
 
                 return card;
             }

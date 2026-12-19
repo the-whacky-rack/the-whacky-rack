@@ -504,8 +504,10 @@
 
         /* FEATURED CAROUSELS */
         .featured-section {
-            margin-bottom: 32px;
-        }
+    max-width: 1250px;
+    margin: 0 auto 32px;
+    padding: 0 22px;
+}
 
         .featured-header {
             display: flex;
@@ -770,6 +772,9 @@
         }
 
         @media (max-width: 700px) {
+            .featured-section {
+    padding: 0 15px;
+}
             .fv-card {
                 flex-basis: 220px;
                 padding: 14px;

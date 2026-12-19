@@ -261,7 +261,7 @@
             margin-left: auto;
         }
         .hero .greeting-line {
-            padding: 0;
+            padding: 5px 0 0 0;  
             justify-content: flex-end;
             font-size: 20px;
             font-weight: 950;
@@ -1450,13 +1450,13 @@ ${extra}
                 const totalMin = now.getHours() * 60 + now.getMinutes();
 
                 if (totalMin >= 240 && totalMin <= 720) {
-                    return `<div class="greeting-line"><span class="greeting-emoji">☀️</span><span>Good morning</span></div>`;
+                    return `<div class="greeting-line"><span class="greeting-emoji">☀️</span><span>Good Morning</span></div>`;
                 }
                 if (totalMin >= 721 && totalMin <= 1020) {
-                    return `<div class="greeting-line"><span class="greeting-emoji">🌤️</span><span>Good afternoon</span></div>`;
+                    return `<div class="greeting-line"><span class="greeting-emoji">🌤️</span><span>Good Afternoon</span></div>`;
                 }
                 if (totalMin >= 1021 || totalMin === 0) {
-                    return `<div class="greeting-line"><span class="greeting-emoji">🌙</span><span>Good evening</span></div>`;
+                    return `<div class="greeting-line"><span class="greeting-emoji">🌙</span><span>Good Evening</span></div>`;
                 }
                 return `<div class="greeting-line"><span class="greeting-emoji">💤</span><span style="font-style: italic;">"Sleep is the best meditation."</span><span class="greeting-attribution">— Dalai Lama</span></div>`;
             }

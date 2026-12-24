@@ -658,14 +658,28 @@ window.toast = window.toast || showToast;
             }
 
             /* ---------- Data ---------- */
-            async function fetchProfile(userId) {
-            const { data, error } = await sb.from("profiles")
-            .select("id, username, rank, bio, country, avatar_url, is_admin")
-            .eq("id", userId)
-            .maybeSingle();
-            if (error) { console.warn("profile fetch:", error); return null; }
-            return data;
-            }
+           async function fetchProfile(userId) {
+    const { data, error } = await sb.from("profiles")
+        .select("id, username, rank, bio, country, avatar_url")
+        .eq("id", userId)
+        .maybeSingle();
+    if (error) { console.warn("profile fetch:", error); return null; }
+    if (!data) return null;
+
+    // is_admin is column-revoked on profiles (M-4). Read own flag via RPC.
+    const { data: { session: s } } = await sb.auth.getSession();
+    if (s?.user?.id === userId) {
+        try {
+            const { data: isAdmin } = await sb.rpc("get_my_is_admin");
+            data.is_admin = isAdmin === true;
+        } catch (e) {
+            data.is_admin = false;
+        }
+    } else {
+        data.is_admin = false;
+    }
+    return data;
+}
 
             async function refresh() {
             const { data: { session: s } } = await sb.auth.getSession();

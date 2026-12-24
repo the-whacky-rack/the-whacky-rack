@@ -3941,15 +3941,20 @@ ${csvRows}`;
                                 /div>`;
                     return;
                 }
-                const {
-                    data: profile
-                } = await sb.from("profiles")
-                    .select("id, username, is_admin")
-                    .eq("id", session.user.id)
-                    .maybeSingle();
-                me = profile;
+               const {
+    data: profile
+} = await sb.from("profiles")
+    .select("id, username")
+    .eq("id", session.user.id)
+    .maybeSingle();
+me = profile;
 
-                if (!me || !me.is_admin) {
+let __isAdmin = false;
+if (me) {
+    const { data: flag } = await sb.rpc("get_my_is_admin");
+    __isAdmin = flag === true;
+}
+if (!me || !__isAdmin) {
                     root.innerHTML = `<div class="err-card">
         <h2>Admins only</h2>
         <p>This page is only for moderators.</p>

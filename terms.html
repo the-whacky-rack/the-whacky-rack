@@ -922,12 +922,16 @@
             permanence overrides your right to end a correspondence.
         </p>
 
-        <h3>No read receipts</h3>
-        <p>
-            We do not track, store, or show read state for letters or exchanges.
-            You will never know when someone opened your letter. They will never know
-            when you opened theirs. This is intentional.
-        </p>
+       <h3>No visible read receipts</h3>
+<p>
+    We do not show read state to anyone. Letter authors never see when their
+    letter was opened, and readers never see whether their own replies were
+    opened. We keep a short-lived internal log (reader, letter, timestamp)
+    for up to 7 days, solely to enforce a per-user read-rate limit
+    (300 distinct letters per hour). This log is never displayed in the
+    product, is never shown to the author, and is deleted automatically
+    after 7 days. It is not a read receipt.
+</p>
 
         <h3>Country-only display</h3>
         <p>

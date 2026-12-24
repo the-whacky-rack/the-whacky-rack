@@ -971,11 +971,16 @@
                     </div>`;
                     return;
                 }
-                const { data: prof } = await sb.from("profiles")
-                    .select("id, username, is_admin")
-                    .eq("id", session.user.id)
-                    .maybeSingle();
-                if (!prof || !prof.is_admin) {
+               const { data: prof } = await sb.from("profiles")
+    .select("id, username")
+    .eq("id", session.user.id)
+    .maybeSingle();
+let __isAdmin = false;
+if (prof) {
+    const { data: flag } = await sb.rpc("get_my_is_admin");
+    __isAdmin = flag === true;
+}
+if (!prof || !__isAdmin) {
                     root.innerHTML = `<div class="err-card">
                         <h2>Admins only</h2>
                         <p>This dashboard is only visible to site administrators.</p>

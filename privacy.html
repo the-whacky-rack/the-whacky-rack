@@ -1192,7 +1192,7 @@
                 <ul style="margin:8px 0 0; padding-left:20px;">
                     <li>Your exact latitude or longitude, at any point.</li>
                     <li>Your IP address for the Letter Globe feature. Country is derived from headers transiently; the IP itself is discarded and never stored in the letters tables.</li>
-                    <li>Read state — we never record who opened which letter or when.</li>
+                    <li>Read state is not shown to anyone — authors never see who opened their letter, and readers never see whether their own replies were opened. We do keep a short-lived internal read log (reader, letter, timestamp) for up to 7 days, solely to enforce a per-user read-rate limit (300 distinct letters per hour). This log is never displayed anywhere in the product and is deleted automatically after 7 days.</li>
                     <li>Notification preferences for the Letter Globe — there are none.</li>
                     <li>Analytics on letter-specific pages (page views, link clicks). The analytics.js script is not loaded on letters.html, letters-globe.html, or letters-conversation.html.</li>
                 </ul>

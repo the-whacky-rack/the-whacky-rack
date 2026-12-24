@@ -855,11 +855,11 @@
       return;
     }
 
-    const { data: p } = await sb.from("profiles")
-      .select("id, username, is_admin")
-      .eq("id", session.user.id)
-      .maybeSingle();
-    me = p;
+   const { data: p } = await sb.from("profiles")
+    .select("id, username")
+    .eq("id", session.user.id)
+    .maybeSingle();
+me = p;
 
     const { data: v } = await sb.from("vendors")
       .select("*")

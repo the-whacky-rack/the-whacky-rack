@@ -370,6 +370,12 @@ window.toast = window.toast || showToast;
             (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
             url: "vendor-apply.html"
             };
+           case "vendor_restored":
+  return {
+    icon: "🔄",
+    text: `Your vendor account has been <strong>restored</strong>. Your suspended listings are live again.`,
+    url: "vendor-portal.html"
+  };         
             case "vendor_product_approved":
             return {
             icon: "✅",

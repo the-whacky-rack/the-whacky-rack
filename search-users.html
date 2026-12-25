@@ -411,10 +411,30 @@
             }
 
             async function runSearch() {
-                const term = qEl.value.trim();
-                const safe = sanitizeSearch(term);
-                
-                resultsEl.innerHTML = `<div class="loading">Searching…</div>`;
+    const term = qEl.value.trim();
+
+    // P3-1: get_people_directory requires auth (M-3). Show a clear CTA
+    // for signed-out visitors instead of a "Search failed" error.
+    if (!session) {
+        resultsEl.innerHTML = `
+            <div class="empty">
+                <div class="emoji">🔒</div>
+                <strong>Sign in to browse people</strong>
+                <p style="margin:6px 0 12px;">Search the People directory, follow users, and build your network.</p>
+                <a href="login.html"
+                   style="color:var(--accent-dark); font-weight:800; text-decoration:underline;">Sign in →</a>
+                &nbsp;·&nbsp;
+                <a href="signup.html"
+                   style="color:var(--accent-dark); font-weight:800; text-decoration:underline;">Create an account</a>
+            </div>
+        `;
+        statusEl.textContent = "";
+        clearBtn.hidden = term.length === 0;
+        return;
+    }
+
+    const safe = sanitizeSearch(term);
+    resultsEl.innerHTML = `<div class="loading">Searching…</div>`;
                 statusEl.textContent = "";
                 clearBtn.hidden = term.length === 0;
 

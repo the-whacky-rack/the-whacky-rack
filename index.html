@@ -72,6 +72,15 @@
         .logo span {
             color: var(--accent);
         }
+        .logo-country-sup {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: .2px;
+    margin-left: 2px;
+    vertical-align: super;
+    line-height: 1;
+}
 
         .header-right {
             display: flex;
@@ -2632,6 +2641,7 @@ card.innerHTML = `
             await loadProductsFromSupabase();
               loadDramaBanner();
             initCompanion();
+                applyCountrySuperscript();
         })();
         // Task 1: Hide "Join the community" strip when signed in
 (function initCommunityStripVisibility() {
@@ -2686,6 +2696,27 @@ card.innerHTML = `
                         "'": "&#39;"
                     } [c]));
                 }
+              async function applyCountrySuperscript() {
+    try {
+        const { data, error } = await supabaseClient.rpc('get_visitor_country');
+        if (error || !data) return;
+
+        const code = String(data).toUpperCase().slice(0, 3);
+        if (!code || code === 'XX' || code.length < 2) return;
+
+        const logo = document.querySelector('header .logo');
+        if (!logo) return;
+
+        if (logo.querySelector('.logo-country-sup')) return;
+
+        const sup = document.createElement('sup');
+        sup.className = 'logo-country-sup';
+        sup.textContent = code;
+        logo.appendChild(sup);
+    } catch (e) {
+        console.warn('[country sup] exception:', e);
+    }
+}  
 
                 function openModal(product) {
                     currentProduct = product;

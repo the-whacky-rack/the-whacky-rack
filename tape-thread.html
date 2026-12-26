@@ -404,7 +404,115 @@
             color: #fff;
             border-color: #222;
         }
+/* Sticker preview inside comment form */
+.comment-sticker-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 4px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-family: inherit;
+}
+.comment-sticker-preview img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--pill);
+}
+.comment-sticker-preview button {
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 15px;
+    padding: 0 4px;
+    line-height: 1;
+    font-family: inherit;
+}
+.comment-sticker-preview button:hover { color: var(--accent-dark); }
 
+/* Rendered sticker in a comment */
+.comment-sticker { margin-top: 6px; }
+.comment-sticker img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+}
+
+/* Sticker picker modal internals */
+.sticker-pack-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.sticker-pack-tab {
+    border: 1px solid var(--border);
+    background: #fafafa;
+    padding: 7px 14px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #555;
+    transition: .15s ease;
+}
+.sticker-pack-tab:hover { border-color: #bbb; color: var(--text); }
+.sticker-pack-tab.active {
+    background: #222;
+    color: #fff;
+    border-color: #222;
+}
+.sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+.sticker-grid-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    cursor: pointer;
+    transition: .15s ease;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+}
+.sticker-grid-item:hover {
+    border-color: var(--accent);
+    background: var(--pill);
+    transform: scale(1.03);
+}
+.sticker-grid-item img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+.sticker-grid-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    font-style: italic;
+}
+        
         /* ---------------- TOP COMMENT FORM ---------------- */
 
         .comment-form {
@@ -995,7 +1103,19 @@
     <main class="thread-wrap" id="thread-root">
         <div class="loading">Loading Tape...</div>
     </main>
-
+<div class="modal" id="sticker-picker-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-inner" style="max-width: 520px;">
+        <button class="modal-close" id="sticker-picker-close" type="button" aria-label="Close">×</button>
+        <h3>Choose a sticker</h3>
+        <p class="modal-sub">Pick one. If you leave the comment text empty, only the sticker will be sent.</p>
+        <div class="sticker-pack-tabs" id="sticker-pack-tabs"></div>
+        <div class="sticker-grid" id="sticker-grid"></div>
+        <div class="modal-actions">
+            <button class="btn-ghost-sm" id="sticker-picker-cancel" type="button">Cancel</button>
+        </div>
+    </div>
+</div>
+    
     <div class="toast-container" id="toast-container"></div>
 
     <footer>
@@ -1041,6 +1161,11 @@
             let reactionBreakdown = {};
             let myCommentVotes = {};
             let commentsSort = "new";
+            /* Stickers (Part B) */
+let stickerPacks = [];
+let stickersByPack = {};
+let selectedSticker = null;
+let activePackId = null;
 
             const root = document.getElementById("thread-root");
             const toastBox = document.getElementById("toast-container");
@@ -1079,7 +1204,138 @@
                 toastBox.appendChild(el);
                 setTimeout(() => el.remove(), 2800);
             }
+/* ============================================================
+   STICKERS (Part B)
+   ============================================================ */
 
+async function loadStickers() {
+    const [packsRes, stickersRes] = await Promise.all([
+        sb.from('sticker_packs').select('id, name, slug, sort_order')
+            .eq('is_active', true).order('sort_order', { ascending: true }),
+        sb.from('stickers').select('id, pack_id, name, image_url, sort_order')
+            .eq('is_active', true).order('sort_order', { ascending: true })
+    ]);
+
+    if (packsRes.error || stickersRes.error) {
+        console.warn('[stickers] fetch:', packsRes.error || stickersRes.error);
+        stickerPacks = [];
+        stickersByPack = {};
+        return;
+    }
+
+    stickersByPack = {};
+    (stickersRes.data || []).forEach(s => {
+        if (!stickersByPack[s.pack_id]) stickersByPack[s.pack_id] = [];
+        stickersByPack[s.pack_id].push(s);
+    });
+
+    // Only keep packs that have at least one active sticker
+    stickerPacks = (packsRes.data || []).filter(p => (stickersByPack[p.id] || []).length > 0);
+}
+
+function openStickerPicker() {
+    if (stickerPacks.length === 0) return;
+    activePackId = stickerPacks[0].id;
+    renderStickerPicker();
+    const m = document.getElementById('sticker-picker-modal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+}
+
+function closeStickerPicker() {
+    const m = document.getElementById('sticker-picker-modal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+}
+
+function renderStickerPicker() {
+    const tabsEl = document.getElementById('sticker-pack-tabs');
+    const gridEl = document.getElementById('sticker-grid');
+
+    tabsEl.innerHTML = stickerPacks.map(p => `
+        <button type="button" class="sticker-pack-tab${p.id === activePackId ? ' active' : ''}" data-pack-id="${p.id}">
+            ${esc(p.name)}
+        </button>
+    `).join('');
+
+    tabsEl.querySelectorAll('[data-pack-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activePackId = parseInt(btn.dataset.packId, 10);
+            renderStickerPicker();
+        });
+    });
+
+    const stickers = stickersByPack[activePackId] || [];
+    if (stickers.length === 0) {
+        gridEl.innerHTML = `<div class="sticker-grid-empty">No stickers in this pack yet.</div>`;
+        return;
+    }
+
+    gridEl.innerHTML = stickers.map(s => `
+        <button type="button" class="sticker-grid-item" data-sticker-id="${s.id}" title="${esc(s.name)}">
+            <img src="${esc(s.image_url)}" alt="${esc(s.name)}" loading="lazy">
+        </button>
+    `).join('');
+
+    gridEl.querySelectorAll('[data-sticker-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.stickerId, 10);
+            const sticker = stickers.find(s => s.id === id);
+            if (sticker) selectSticker(sticker);
+        });
+    });
+}
+
+function selectSticker(sticker) {
+    selectedSticker = sticker;
+    closeStickerPicker();
+    renderStickerPreview();
+    validateTopComment();
+}
+
+function renderStickerPreview() {
+    const el = document.getElementById('top-comment-sticker-preview');
+    if (!el) return;
+    if (!selectedSticker) {
+        el.innerHTML = '';
+        return;
+    }
+    el.innerHTML = `
+        <span class="comment-sticker-preview">
+            <img src="${esc(selectedSticker.image_url)}" alt="">
+            <span>${esc(selectedSticker.name)}</span>
+            <button type="button" id="top-comment-sticker-remove" aria-label="Remove sticker">×</button>
+        </span>
+    `;
+    document.getElementById('top-comment-sticker-remove')?.addEventListener('click', () => {
+        selectedSticker = null;
+        renderStickerPreview();
+        validateTopComment();
+    });
+}
+
+function validateTopComment() {
+    const input = document.getElementById('top-comment-input');
+    const submit = document.getElementById('top-comment-submit');
+    if (!input || !submit) return;
+    const hasText = input.value.trim().length > 0;
+    const hasSticker = !!selectedSticker;
+    submit.disabled = !(hasText || hasSticker);
+    submit.textContent = (hasSticker && !hasText) ? 'Send sticker' : 'Post comment';
+}
+
+// Wire the modal close controls once
+document.getElementById('sticker-picker-close').addEventListener('click', closeStickerPicker);
+document.getElementById('sticker-picker-cancel').addEventListener('click', closeStickerPicker);
+document.getElementById('sticker-picker-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'sticker-picker-modal') closeStickerPicker();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('sticker-picker-modal').classList.contains('open')) {
+        closeStickerPicker();
+    }
+});
+            
             /* ---------------- Boot ---------------- */
 
             async function boot() {
@@ -1110,6 +1366,7 @@
                 }
 
                 await loadTape();
+                await loadStickers();
                 await loadComments();
                 render();
             }
@@ -1164,15 +1421,16 @@
 
             async function loadComments() {
                                const {
-                    data,
-                    error
-                } = await sb.from("tape_comments")
-                    .select(`
-                        id, tape_id, parent_id, depth, body, upvotes, downvotes, net_votes,
-                        is_deleted, is_moderated, edited_at, created_at,
-                        author:profiles!tape_comments_user_id_fkey(id, username)
-                    `)
-                    .eq("tape_id", tapeId);
+    data,
+    error
+} = await sb.from("tape_comments")
+    .select(`
+        id, tape_id, parent_id, depth, body, upvotes, downvotes, net_votes,
+        is_deleted, is_moderated, edited_at, created_at, sticker_id,
+        author:profiles!tape_comments_user_id_fkey(id, username),
+        sticker:stickers!tape_comments_sticker_id_fkey(id, name, image_url)
+    `)
+    .eq("tape_id", tapeId);
 
                 if (error) {
                     console.error(error);
@@ -1356,13 +1614,21 @@
                     return form;
                 }
 
-                form.innerHTML = `
-                    <textarea id="top-comment-input" maxlength="2000" placeholder="Add a comment..."></textarea>
-                    <div class="comment-form-row">
-                        <span class="char-mini"><span id="top-comment-count">0</span> / 2000</span>
-                        <button class="btn-primary-sm" id="top-comment-submit" type="button" disabled>Post comment</button>
-                    </div>
-                `;
+                const stickerBtn = stickerPacks.length > 0
+    ? `<button class="btn-ghost-sm" id="top-comment-sticker-btn" type="button">🩷 Sticker</button>`
+    : '';
+
+form.innerHTML = `
+    <textarea id="top-comment-input" maxlength="2000" placeholder="Add a comment..."></textarea>
+    <div id="top-comment-sticker-preview"></div>
+    <div class="comment-form-row">
+        <span class="char-mini"><span id="top-comment-count">0</span> / 2000</span>
+        <div style="display:flex; gap:8px;">
+            ${stickerBtn}
+            <button class="btn-primary-sm" id="top-comment-submit" type="button" disabled>Post comment</button>
+        </div>
+    </div>
+`;
                 return form;
             }
 
@@ -1384,9 +1650,18 @@
                     `<span class="comment-author deleted">[deleted]</span>` :
                     `<a class="comment-author" href="profile.html?id=${esc(node.author?.id || "")}">${esc(node.author?.username || "unknown")}</a>`;
 
-                                const textHtml = node.is_deleted || node.is_moderated ?
-                    `<div class="comment-text deleted">${node.is_moderated ? '[Removed by moderator]' : '[deleted]'}</div>` :
-                    `<div class="comment-text">${esc(node.body)}</div>`;
+                                let textHtml;
+if (node.is_deleted || node.is_moderated) {
+    textHtml = `<div class="comment-text deleted">${node.is_moderated ? '[Removed by moderator]' : '[deleted]'}</div>`;
+} else {
+    textHtml = '';
+    if (node.body && node.body.trim()) {
+        textHtml += `<div class="comment-text">${esc(node.body)}</div>`;
+    }
+    if (node.sticker) {
+        textHtml += `<div class="comment-sticker"><img src="${esc(node.sticker.image_url)}" alt="${esc(node.sticker.name || 'sticker')}" loading="lazy"></div>`;
+    }
+}
 
                                 const canReply = !node.is_deleted && !node.is_moderated && session && !atCap;
 
@@ -1558,11 +1833,10 @@
             });
 
             root.addEventListener("input", (e) => {
-                if (e.target.id === "top-comment-input") {
-                    const v = e.target.value.trim();
-                    document.getElementById("top-comment-count").textContent = String(e.target.value.length);
-                    document.getElementById("top-comment-submit").disabled = v.length === 0;
-                }
+                    if (e.target.id === "top-comment-input") {
+        document.getElementById("top-comment-count").textContent = String(e.target.value.length);
+        validateTopComment();
+    }
                 const replyForm = e.target.closest(".reply-form");
                 if (replyForm) {
                     const commentId = replyForm.id.replace("reply-form-", "");
@@ -1571,12 +1845,16 @@
                 }
             });
 
-            root.addEventListener("click", async (e) => {
-                if (e.target.id === "top-comment-submit") {
-                    e.preventDefault();
-                    await submitTopComment();
-                }
-            });
+           root.addEventListener("click", async (e) => {
+    if (e.target.id === "top-comment-submit") {
+        e.preventDefault();
+        await submitTopComment();
+    }
+    if (e.target.id === "top-comment-sticker-btn") {
+        e.preventDefault();
+        openStickerPicker();
+    }
+});
 
             /* ---------------- Actions ---------------- */
 
@@ -1694,38 +1972,40 @@
                 }
             }
 
-            async function submitTopComment() {
-                const input = document.getElementById("top-comment-input");
-                if (!input) return;
-                const body = input.value.trim();
-                if (!body) return;
-                if (!session) {
-                    toast("Sign in to comment.", "err");
-                    return;
-                }
+           async function submitTopComment() {
+    const input = document.getElementById("top-comment-input");
+    if (!input) return;
+    const body = input.value.trim();
+    if (!body && !selectedSticker) return;
+    if (!session) {
+        toast("Sign in to comment.", "err");
+        return;
+    }
 
-                const btn = document.getElementById("top-comment-submit");
-                btn.disabled = true;
-                btn.textContent = "Posting…";
+    const btn = document.getElementById("top-comment-submit");
+    btn.disabled = true;
+    btn.textContent = "Posting…";
 
-                try {
-                    const {
-                        error
-                    } = await sb.rpc("create_tape_comment", {
-                        p_tape_id: tapeId,
-                        p_parent_id: null,
-                        p_body: body
-                    });
-                    if (error) throw error;
-                    toast("Comment posted.", "ok");
-                    await reloadComments();
-                } catch (err) {
-                    console.error(err);
-                    toast(err.message || "Could not post comment.", "err");
-                    btn.disabled = false;
-                    btn.textContent = "Post comment";
-                }
-            }
+    try {
+        const {
+            error
+        } = await sb.rpc("create_tape_comment", {
+            p_tape_id: tapeId,
+            p_parent_id: null,
+            p_body: body || '',
+            p_sticker_id: selectedSticker ? selectedSticker.id : null
+        });
+        if (error) throw error;
+        toast(selectedSticker && !body ? "Sticker sent." : "Comment posted.", "ok");
+        selectedSticker = null;
+        await reloadComments();
+    } catch (err) {
+        console.error(err);
+        toast(err.message || "Could not post comment.", "err");
+        btn.disabled = false;
+        btn.textContent = "Post comment";
+    }
+}
 
             function openReplyForm(commentId) {
                 const f = document.getElementById("reply-form-" + commentId);
@@ -1822,9 +2102,11 @@
             }
 
             async function reloadComments() {
-                await loadComments();
-                render();
-            }
+    await loadComments();
+    render();
+    renderStickerPreview();
+    validateTopComment();
+}
 
             boot();
         })();

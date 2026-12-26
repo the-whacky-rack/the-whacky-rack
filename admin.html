@@ -3905,7 +3905,7 @@ ${csvRows}`;
                     renderNpcSubContent();
                 }
             });
-            document.addEventListener("keydown", (e) => {
+                       document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     if (vendorModal.classList.contains("open")) closeVendorModal();
                     if (shopProductModal.classList.contains("open")) closeShopProductModal();
@@ -3913,17 +3913,16 @@ ${csvRows}`;
                     if (giftModal.classList.contains("open")) closeGiftModal();
                     if (document.getElementById("npc-bulk-modal").classList.contains("open")) closeNpcBulkCreateModal();
                     if (document.getElementById("npc-queue-modal").classList.contains("open")) closeNpcQueueContentModal();
-                    // also close the help modal:
                     if (document.getElementById("npc-help-modal").classList.contains("open")) {
                         document.getElementById("npc-help-modal").classList.remove("open");
                         document.getElementById("npc-help-modal").setAttribute("aria-hidden", "true");
-                                            if (document.getElementById("reply-template-modal").classList.contains("open")) {
+                    }
+                    if (document.getElementById("reply-template-modal").classList.contains("open")) {
                         document.getElementById("reply-template-modal").classList.remove("open");
                         document.getElementById("reply-template-modal").setAttribute("aria-hidden", "true");
                     }
-                                }
+                }
             });
-
             async function boot() {
                 const {
                     data: {

@@ -159,7 +159,7 @@
             font-size: 14px;
             letter-spacing: .3px;
             cursor: pointer;
-            transition: .2s ease;
+            transition: background-color .2s ease
             margin-top: 8px;
         }
 
@@ -314,10 +314,21 @@
             initTurnstile();
 
             function validate() {
-                const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailEl.value);
-                const pwOk = pwEl.value.length >= 1;
-                submitBtn.disabled = !(emailOk && pwOk && captchaToken);
-            }
+    const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailEl.value);
+    const pwOk = pwEl.value.length >= 1;
+    const formOk = emailOk && pwOk;
+
+    if (!formOk) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sign in";
+    } else if (!captchaToken) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verifying…";
+    } else {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign in";
+    }
+}
             [emailEl, pwEl].forEach(el => el.addEventListener("input", validate));
 
             function status(msg) {
@@ -372,15 +383,14 @@
                 });
 
                 if (error) {
-                    status(error.message || "Sign-in failed.");
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "Sign in";
-                    if (typeof turnstile !== "undefined" && widgetId !== null) {
-                        turnstile.reset(widgetId);
-                        captchaToken = null;
-                    }
-                    return;
-                }
+    status(error.message || "Sign-in failed.");
+    if (typeof turnstile !== "undefined" && widgetId !== null) {
+        turnstile.reset(widgetId);
+        captchaToken = null;
+    }
+    validate();   // will show "Verifying…" + disable until new captcha arrives
+    return;
+}
 
                 await redirectAfterLogin();
             });

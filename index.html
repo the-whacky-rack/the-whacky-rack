@@ -2499,29 +2499,6 @@ card.innerHTML = `
 
 }
 
-            /* -------- Center-appear: pop in, then vanish -------- */
-            else {
-
-                setTimeout(() => bubble.classList.add("show"), 300);
-
-                /* Whole thing fades out after 8s, then cleans up */
-
-                setTimeout(() => {
-
-                    container.classList.add("hiding");
-
-                    setTimeout(() => {
-                        container.classList.remove("active", "hiding");
-                        container.className = "companion";
-                        container.innerHTML = "";
-                    }, 700);
-
-                }, 8000);
-
-            }
-
-        }
-
 
         /* ==========================================================
            RENDER PRODUCTS

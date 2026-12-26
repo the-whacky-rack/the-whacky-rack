@@ -517,7 +517,69 @@
             border-radius: 50px;
             border: 1px solid var(--border);
         }
+/* Product preview card — matches tape.html's .tape-product */
+.yap-product {
+    display: flex;
+    gap: 14px;
+    padding: 12px;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    transition: .15s ease;
+}
+.yap-product:hover {
+    background: #f5f2ea;
+}
+.yap-product img {
+    width: 92px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #f1eee8;
+    flex-shrink: 0;
+}
+.yap-product-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.yap-product-cat {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+}
+.yap-product-name {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text);
+    margin: 0;
+}
 
+/* Clickable comment-count link — matches tape.html's .tape-comment-link */
+.yap-comment-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    padding: 6px 12px;
+    border-radius: 50px;
+    background: #fff;
+    border: 1px solid var(--border);
+    transition: .15s ease;
+}
+.yap-comment-link:hover {
+    border-color: var(--accent);
+    background: var(--pill);
+}
         .yap-actions {
             display: flex;
             gap: 6px;
@@ -1049,7 +1111,17 @@
                 gap: 10px;
                 border-radius: 14px;
             }
-
+.yap-product {
+    padding: 10px;
+    gap: 10px;
+}
+.yap-product img {
+    width: 72px;
+    height: 72px;
+}
+.yap-product-name {
+    font-size: 14px;
+}
             .yap-title {
                 font-size: 16px;
             }
@@ -1417,7 +1489,7 @@
                         title, body, upvotes, downvotes, net_votes,
                         comment_count, is_deleted, edited_at, created_at,
                         author:profiles!yaps_author_id_fkey(id, username, avatar_url),
-                        product:products!yaps_product_id_fkey(id, name, image, category, vendor_id)
+                                product:products!yaps_product_id_fkey(id, name, image, category, link, vendor_id)
                     `)
                     .eq("is_deleted", false);
 
@@ -1565,47 +1637,52 @@
                     </div>
 
                     <div class="yap-main">
-                        <h2 class="yap-title">${esc(y.title)}</h2>
-                        <p class="yap-body">${esc(bodyPreview)}</p>
+                               <h2 class="yap-title">${esc(y.title)}</h2>
+        <p class="yap-body">${esc(bodyPreview)}</p>
 
-                        <div class="yap-meta">
+        ${product.id ? `
+            <a class="yap-product" href="${esc(product.link || "#")}" target="_blank" rel="nofollow sponsored noopener">
+                <img src="${esc(product.image || "")}" alt="${esc(product.name || "")}" loading="lazy" decoding="async">
+                <div class="yap-product-info">
+                    <div class="yap-product-cat">${esc(product.category || "")}</div>
+                    <h3 class="yap-product-name">${esc(product.name || "")}</h3>
+                </div>
+            </a>
+        ` : ""}
+
+        <div class="yap-meta">
                                                         <a class="yap-author" href="profile.html?id=${esc(author.id)}">${esc(author.username || "unknown")}</a>
-                            ${(product && product.vendor_id && product.vendor_id === author.id) ? `<span class="vendor-pill">VENDOR</span>` : ""}
-                            <span class="yap-dot">·</span>
-                            <span>${esc(timeAgo(y.created_at))}</span>
-                            ${y.edited_at ? `<span class="yap-dot">·</span><span class="yap-edited">edited</span>` : ""}
-                                                       ${product.id && !filterTarget ? `
-                                <a class="yap-product-link" href="yap.html?type=product&id=${esc(product.id)}">
-                                    💬 ${esc(product.name)}
-                                </a>
-                            ` : (!product.id && y.target_type && y.target_type !== "product" && !filterTarget ? `
+            ${(product && product.vendor_id && product.vendor_id === author.id) ? `<span class="vendor-pill">VENDOR</span>` : ""}
+            <span class="yap-dot">·</span>
+            <span>${esc(timeAgo(y.created_at))}</span>
+            ${y.edited_at ? `<span class="yap-dot">·</span><span class="yap-edited">edited</span>` : ""}
+                                                       ${(!product.id && y.target_type && y.target_type !== "product" && !filterTarget) ? `
                                 <a class="yap-product-link" href="yap.html?type=${esc(y.target_type)}&id=${esc(y.target_id)}">
                                     💬 ${esc(y.target_type.charAt(0).toUpperCase() + y.target_type.slice(1))} story
                                 </a>
-                            ` : "")}
-                        </div>
+                            ` : ""}
+        </div>
 
-                        <div class="yap-footer">
-                            <span class="yap-comment-count">
-                                💬 ${y.comment_count} comment${y.comment_count === 1 ? "" : "s"}
-                            </span>
+        <div class="yap-footer">
+            <a class="yap-comment-link" href="yap-thread.html?id=${esc(y.id)}">
+                💬 ${y.comment_count} comment${y.comment_count === 1 ? "" : "s"}
+            </a>
 
-                            <div class="yap-actions">
-                                ${session ? `
-                                    <button class="yap-action-btn bookmark-btn${isSaved ? " saved" : ""}"
-                                            data-action="bookmark"
-                                            data-yap-id="${esc(y.id)}"
-                                            title="${isSaved ? "Remove bookmark" : "Save this Yap"}">
-                                        ${isSaved ? "🔖 Saved" : "🔖 Save"}
-                                    </button>
-                                ` : ""}
-                                ${isAuthor ? `
-                                    <button class="yap-action-btn" data-action="edit" data-yap-id="${esc(y.id)}">Edit</button>
-                                    <button class="yap-action-btn danger" data-action="delete" data-yap-id="${esc(y.id)}">Delete</button>
-                                ` : (session ? window.report.link("yap", y.id, y.title) : "")}
-                                <a class="yap-action-btn" href="yap-thread.html?id=${esc(y.id)}">Open thread →</a>
-                            </div>
-                        </div>
+            <div class="yap-actions">
+                ${session ? `
+                    <button class="yap-action-btn bookmark-btn${isSaved ? " saved" : ""}"
+                            data-action="bookmark"
+                            data-yap-id="${esc(y.id)}"
+                            title="${isSaved ? "Remove bookmark" : "Save this Yap"}">
+                        ${isSaved ? "🔖 Saved" : "🔖 Save"}
+                    </button>
+                ` : ""}
+                ${isAuthor ? `
+                    <button class="yap-action-btn" data-action="edit" data-yap-id="${esc(y.id)}">Edit</button>
+                    <button class="yap-action-btn danger" data-action="delete" data-yap-id="${esc(y.id)}">Delete</button>
+                ` : (session ? window.report.link("yap", y.id, y.title) : "")}
+            </div>
+        </div>
                     </div>
                 `;
 

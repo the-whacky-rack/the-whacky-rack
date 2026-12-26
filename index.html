@@ -2602,6 +2602,24 @@ card.innerHTML = `
               loadDramaBanner();
             initCompanion();
         })();
+        // Task 1: Hide "Join the community" strip when signed in
+(function initCommunityStripVisibility() {
+    function apply(session) {
+        const strip = document.querySelector('.community-strip');
+        if (!strip) return;
+        strip.style.display = session ? 'none' : '';
+    }
+
+    // Fires immediately with INITIAL_SESSION, then on every sign-in/out
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
+        apply(session);
+    });
+
+    // Belt-and-braces: also explicitly check on first paint
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+        apply(session);
+    });
+})();
     </script>
     <script>
         (function() {

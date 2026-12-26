@@ -1055,11 +1055,18 @@
                 padding: 2px 7px;
             }
 
-            .product-actions {
-                gap: 6px;
-                margin-top: 10px;
-                padding-top: 10px;
-            }
+           .product-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+}
+.product-actions .action-btn {
+    flex: 1 1 calc(50% - 3px);
+}
+.product-actions .share-btn {
+    flex: 1 1 100%;
+}
 
             .action-btn {
                 padding: 6px 9px;

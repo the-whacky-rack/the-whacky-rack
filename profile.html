@@ -317,89 +317,90 @@
 
         .mini-tape-list { display: flex; flex-direction: column; gap: 12px; }
         .mini-tape {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    transition: transform .15s ease, box-shadow .15s ease;
-    text-decoration: none;
-    color: inherit;
-    position: relative;
-}
-/* Kawaii washi tape — base structure (same for both corners) */
-.tape-card::before,
-.tape-card::after {
-    content: "";
-    position: absolute;
-    width: 62px;
-    height: 20px;
-    border-radius: 2px;
-    transform: rotate(-40deg);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
-    opacity: 0.92;
-    pointer-events: none;
-    z-index: 1;
-}
-.tape-card::before { top: -7px; left: -11px; }
-.tape-card::after  { bottom: -7px; right: -11px; }
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: transform .15s ease, box-shadow .15s ease;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
 
-/* Pattern 1 — Pink polka dots */
-.tape-card.tape-p-1::before,
-.tape-card.tape-p-1::after {
-    background-color: #ffc9d6;
-    background-image:
-        radial-gradient(circle, #ffffff 1.5px, transparent 1.6px),
-        radial-gradient(circle, #ffffff 1.5px, transparent 1.6px);
-    background-size: 10px 10px;
-    background-position: 0 0, 5px 5px;
-}
+        /* Kawaii washi tape — base structure (mini-tape size) */
+        .mini-tape::before,
+        .mini-tape::after {
+            content: "";
+            position: absolute;
+            width: 52px;
+            height: 17px;
+            border-radius: 2px;
+            transform: rotate(-40deg);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+            opacity: 0.92;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .mini-tape::before { top: -6px; left: -10px; }
+        .mini-tape::after  { bottom: -6px; right: -10px; }
 
-/* Pattern 2 — Mint diagonal stripes */
-.tape-card.tape-p-2::before,
-.tape-card.tape-p-2::after {
-    background: repeating-linear-gradient(
-        45deg,
-        #b8e6d5 0, #b8e6d5 6px,
-        #ffffff 6px, #ffffff 12px
-    );
-}
+        /* Pattern 1 — Pink polka dots */
+        .mini-tape.tape-p-1::before,
+        .mini-tape.tape-p-1::after {
+            background-color: #ffc9d6;
+            background-image:
+                radial-gradient(circle, #ffffff 1.3px, transparent 1.4px),
+                radial-gradient(circle, #ffffff 1.3px, transparent 1.4px);
+            background-size: 9px 9px;
+            background-position: 0 0, 4.5px 4.5px;
+        }
 
-/* Pattern 3 — Lavender hearts */
-.tape-card.tape-p-3::before,
-.tape-card.tape-p-3::after {
-    background-color: #f0e4ff;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='M7 12.5 C7 12.5 1.5 8 1.5 4.5 C1.5 2.5 3 1 4.8 1 C5.6 1 6.4 1.4 7 2.2 C7.6 1.4 8.4 1 9.2 1 C11 1 12.5 2.5 12.5 4.5 C12.5 8 7 12.5 7 12.5 Z' fill='white' stroke='%23c9a0e0' stroke-width='0.5'/></svg>");
-    background-size: 12px 12px;
-}
+        /* Pattern 2 — Mint diagonal stripes */
+        .mini-tape.tape-p-2::before,
+        .mini-tape.tape-p-2::after {
+            background: repeating-linear-gradient(
+                45deg,
+                #b8e6d5 0, #b8e6d5 5px,
+                #ffffff 5px, #ffffff 10px
+            );
+        }
 
-/* Pattern 4 — Peach stars */
-.tape-card.tape-p-4::before,
-.tape-card.tape-p-4::after {
-    background-color: #ffe1c7;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><path d='M8 1.5 L9.8 6.1 L14.7 6.3 L10.9 9.4 L12.1 14.2 L8 11.5 L3.9 14.2 L5.2 9.4 L1.3 6.3 L6.2 6.1 Z' fill='white' stroke='%23e8a570' stroke-width='0.5' stroke-linejoin='round'/></svg>");
-    background-size: 14px 14px;
-}
+        /* Pattern 3 — Lavender hearts */
+        .mini-tape.tape-p-3::before,
+        .mini-tape.tape-p-3::after {
+            background-color: #f0e4ff;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='M7 12.5 C7 12.5 1.5 8 1.5 4.5 C1.5 2.5 3 1 4.8 1 C5.6 1 6.4 1.4 7 2.2 C7.6 1.4 8.4 1 9.2 1 C11 1 12.5 2.5 12.5 4.5 C12.5 8 7 12.5 7 12.5 Z' fill='white' stroke='%23c9a0e0' stroke-width='0.5'/></svg>");
+            background-size: 10px 10px;
+        }
 
-/* Pattern 5 — Cream sparkles */
-.tape-card.tape-p-5::before,
-.tape-card.tape-p-5::after {
-    background-color: #fff5d6;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M6 1 L6.7 5.3 L11 6 L6.7 6.7 L6 11 L5.3 6.7 L1 6 L5.3 5.3 Z' fill='%23f0b341'/></svg>");
-    background-size: 10px 10px;
-}
+        /* Pattern 4 — Peach stars */
+        .mini-tape.tape-p-4::before,
+        .mini-tape.tape-p-4::after {
+            background-color: #ffe1c7;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><path d='M8 1.5 L9.8 6.1 L14.7 6.3 L10.9 9.4 L12.1 14.2 L8 11.5 L3.9 14.2 L5.2 9.4 L1.3 6.3 L6.2 6.1 Z' fill='white' stroke='%23e8a570' stroke-width='0.5' stroke-linejoin='round'/></svg>");
+            background-size: 12px 12px;
+        }
 
-/* Pattern 6 — Sky blue vertical stripes */
-.tape-card.tape-p-6::before,
-.tape-card.tape-p-6::after {
-    background: repeating-linear-gradient(
-        90deg,
-        #b8dcf2 0, #b8dcf2 4px,
-        #ffffff 4px, #ffffff 10px
-    );
-}
+        /* Pattern 5 — Cream sparkles */
+        .mini-tape.tape-p-5::before,
+        .mini-tape.tape-p-5::after {
+            background-color: #fff5d6;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M6 1 L6.7 5.3 L11 6 L6.7 6.7 L6 11 L5.3 6.7 L1 6 L5.3 5.3 Z' fill='%23f0b341'/></svg>");
+            background-size: 9px 9px;
+        }
+
+        /* Pattern 6 — Sky blue vertical stripes */
+        .mini-tape.tape-p-6::before,
+        .mini-tape.tape-p-6::after {
+            background: repeating-linear-gradient(
+                90deg,
+                #b8dcf2 0, #b8dcf2 3px,
+                #ffffff 3px, #ffffff 8px
+            );
+        }
 
         .mini-tape:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .07); }
         .mini-tape-img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #f1eee8; flex-shrink: 0; }
@@ -1135,12 +1136,12 @@
                 font-size: 18px;
             }
             .mini-tape::before,
-.mini-tape::after {
-    width: 40px;
-    height: 14px;
-}
-.mini-tape::before { top: -4px; left: -7px; }
-.mini-tape::after  { bottom: -4px; right: -7px; }
+            .mini-tape::after {
+                width: 40px;
+                height: 14px;
+            }
+            .mini-tape::before { top: -4px; left: -7px; }
+            .mini-tape::after  { bottom: -4px; right: -7px; }
             .card { padding: 18px 20px; border-radius: 15px; }
 
             .passport-toggle { padding: 16px 20px; gap: 10px; }
@@ -1314,16 +1315,16 @@
                 if (s < 604800) return Math.floor(s / 86400) + "d ago";
                 return d.toLocaleDateString();
             }
-function pickTapePattern(id) {
-    let h = 0;
-    const s = String(id);
-    for (let i = 0; i < s.length; i++) {
-        h = ((h << 5) - h) + s.charCodeAt(i);
-        h = h | 0;
-    }
-    return (Math.abs(h) % 6) + 1;
-}
-            
+            function pickTapePattern(id) {
+                let h = 0;
+                const s = String(id);
+                for (let i = 0; i < s.length; i++) {
+                    h = ((h << 5) - h) + s.charCodeAt(i);
+                    h = h | 0;
+                }
+                return (Math.abs(h) % 6) + 1;
+            }
+
             function flagFor(cc) {
                 if (!cc || cc.length !== 2) return "🌍";
                 const A = 0x1F1E6;
@@ -2237,11 +2238,11 @@ ${extra}
                 }
 
                 const cardsHtml = profileTapes.map(t => {
-    const product = t.product || {};
-    const caption = (t.caption || "").trim();
-    const pattern = pickTapePattern(t.id);
-    return `
-        <a class="mini-tape tape-p-${pattern}" href="tape-thread.html?id=${esc(t.id)}">
+                    const product = t.product || {};
+                    const caption = (t.caption || "").trim();
+                    const pattern = pickTapePattern(t.id);
+                    return `
+                        <a class="mini-tape tape-p-${pattern}" href="tape-thread.html?id=${esc(t.id)}">
                             <img class="mini-tape-img" src="${esc(product.image || "")}" alt="" loading="lazy" decoding="async">
                             <div class="mini-tape-info">
                                 <div class="mini-tape-cat">${esc(product.category || "")}</div>

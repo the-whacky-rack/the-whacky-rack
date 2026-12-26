@@ -3921,8 +3921,7 @@ ${csvRows}`;
                         document.getElementById("reply-template-modal").classList.remove("open");
                         document.getElementById("reply-template-modal").setAttribute("aria-hidden", "true");
                     }
-                    }
-                }
+                                }
             });
 
             async function boot() {
@@ -3932,13 +3931,11 @@ ${csvRows}`;
                     }
                 } = await sb.auth.getSession();
                 if (!session) {
-                    root.innerHTML = ` < div class = "err-card" >
-                            <
-                            h2 > Sign in required < /h2> <
-                            p > You must be signed in as an admin to view this page. < /p> <
-                            p > < a href = "login.html" > Sign in → < /a></p >
-                                <
-                                /div>`;
+                    root.innerHTML = `<div class="err-card">
+  <h2>Sign in required</h2>
+  <p>You must be signed in as an admin to view this page.</p>
+  <p><a href="login.html">Sign in →</a></p>
+</div>`;
                     return;
                 }
                const {

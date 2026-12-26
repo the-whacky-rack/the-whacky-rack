@@ -228,12 +228,58 @@
         }
 
         .tape-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 18px 20px;
-            transition: box-shadow .18s ease;
-        }
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 20px;
+    transition: box-shadow .18s ease;
+    position: relative;
+}
+
+/* Kawaii washi tape — top-left corner (pink polka dots) */
+.tape-card::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: -11px;
+    width: 62px;
+    height: 20px;
+    background-color: #ffc9d6;
+    background-image:
+        radial-gradient(circle, #ffffff 1.5px, transparent 1.6px),
+        radial-gradient(circle, #ffffff 1.5px, transparent 1.6px);
+    background-size: 10px 10px;
+    background-position: 0 0, 5px 5px;
+    border-radius: 2px;
+    transform: rotate(-40deg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+    opacity: 0.92;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Kawaii washi tape — bottom-right corner (mint diagonal stripes) */
+.tape-card::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    right: -11px;
+    width: 62px;
+    height: 20px;
+    background: repeating-linear-gradient(
+        45deg,
+        #b8e6d5 0,
+        #b8e6d5 6px,
+        #ffffff 6px,
+        #ffffff 12px
+    );
+    border-radius: 2px;
+    transform: rotate(-40deg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+    opacity: 0.92;
+    pointer-events: none;
+    z-index: 1;
+}
 
         .tape-card:hover {
             box-shadow: 0 12px 30px rgba(0, 0, 0, .06);
@@ -730,7 +776,14 @@
                 font-size: 13px;
                 gap: 5px;
             }
-
+.tape-card::before,
+.tape-card::after {
+    width: 46px;
+    height: 16px;
+}
+.tape-card::before { top: -5px; left: -8px; }
+.tape-card::after  { bottom: -5px; right: -8px; }
+            
             .reaction-btn .reaction-count {
                 font-size: 10px;
             }

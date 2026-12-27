@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page — The Whacky Rack</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <style>
+        :root {
+            --bg: #f7f5ef;
+            --card: #ffffff;
+            --text: #202020;
+            --muted: #777;
+            --accent: #ff5a36;
+            --accent-dark: #e84625;
+            --border: #e8e4dc;
+            --pill: #fff0eb;
+            --shadow: 0 8px 25px rgba(0, 0, 0, .06);
+            --green: #16a34a;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        a { color: inherit; text-decoration: none; }
+
+        /* ---------------- HEADER ---------------- */
+        header {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1250px; margin: auto; padding: 16px 22px;
+            display: flex; align-items: center; justify-content: space-between; gap: 20px;
+        }
+        .logo { font-size: 25px; font-weight: 900; letter-spacing: -1px; white-space: nowrap; }
+        .logo span { color: var(--accent); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .nav-link {
+            font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px;
+            border: 1px solid var(--border); background: #fff; transition: .2s ease; white-space: nowrap;
+        }
+        .nav-link:hover { border-color: #bbb; }
+
+        /* ---------------- WRAP ---------------- */
+        .page-wrap { max-width: 1100px; margin: auto; padding: 24px 22px 70px; }
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+        .breadcrumb a { color: var(--accent-dark); font-weight: 700; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        /* ---------------- HERO ---------------- */
+        .page-hero {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .page-cover {
+            height: 200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 92px;
+            overflow: hidden;
+        }
+        .page-cover::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,.35) 0%, transparent 25%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,.3) 0%, transparent 25%);
+            pointer-events: none;
+        }
+        .page-cover-emoji {
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,.18));
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Color classes matching DB cover_color */
+        .page-cover.color-peach    { background: linear-gradient(135deg, #f6d9b6, #f0b878); }
+        .page-cover.color-pink     { background: linear-gradient(135deg, #ffd6e0, #ffb4c6); }
+        .page-cover.color-blue     { background: linear-gradient(135deg, #c7e6f2, #a6d4e8); }
+        .page-cover.color-green    { background: linear-gradient(135deg, #cdebc1, #a7d490); }
+        .page-cover.color-lavender { background: linear-gradient(135deg, #e9dcf5, #d4c0e8); }
+        .page-cover.color-cream    { background: linear-gradient(135deg, #fff0d1, #f8dcb0); }
+        .page-cover.color-sky      { background: linear-gradient(135deg, #c8e1f6, #a6c4e6); }
+        .page-cover.color-mint     { background: linear-gradient(135deg, #c8ecdc, #9fd6bd); }
+        .page-cover.color-coral    { background: linear-gradient(135deg, #ffc7ba, #ff9d85); }
+        .page-cover.color-gold     { background: linear-gradient(135deg, #f6e1a8, #e6c569); }
+        .page-cover.color-default  { background: linear-gradient(135deg, #e8e4dc, #d4d0c8); }
+
+        .page-id-row {
+            padding: 0 26px 20px;
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            margin-top: -48px;
+            position: relative;
+            flex-wrap: wrap;
+        }
+        .page-avatar {
+            width: 108px;
+            height: 108px;
+            border-radius: 26px;
+            background: #fff;
+            border: 5px solid #fff;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+        }
+        .page-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .page-title-block { flex: 1; min-width: 220px; padding-bottom: 4px; }
+        .page-title {
+            margin: 0 0 6px;
+            font-size: 30px;
+            font-weight: 950;
+            letter-spacing: -1px;
+            line-height: 1.05;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1e40af;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .page-handle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .page-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .page-meta-row a { color: var(--accent-dark); font-weight: 700; }
+        .page-meta-row a:hover { text-decoration: underline; }
+
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            background: var(--pill);
+            color: var(--accent-dark);
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+        .category-pill.large { padding: 6px 14px; font-size: 12px; }
+
+        .page-cta-col {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: 4px;
+        }
+        .follow-btn {
+            background: var(--accent);
+            color: #fff;
+            border: 1px solid var(--accent);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s ease;
+            white-space: nowrap;
+        }
+        .follow-btn:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .follow-btn.done { background: #fff; color: var(--green); border-color: var(--green); }
+        .follow-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+        .edit-btn {
+            background: #fff;
+            color: #444;
+            border: 1px solid var(--border);
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s ease;
+            white-space: nowrap;
+        }
+        .edit-btn:hover { border-color: #bbb; color: var(--text); }
+
+        /* ---------------- STATS ROW ---------------- */
+        .stats-row {
+            background: #fafafa;
+            border-top: 1px solid var(--border);
+            padding: 16px 26px;
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .stats-row strong {
+            color: var(--text);
+            font-weight: 900;
+            font-size: 15px;
+            margin-right: 4px;
+        }
+
+        /* ---------------- INACTIVE BANNER ---------------- */
+        .inactive-banner {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #991b1b;
+            line-height: 1.6;
+        }
+        .inactive-banner strong { color: #7f1d1d; }
+
+        /* ---------------- TABS ---------------- */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            flex: 1;
+            min-width: 100px;
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            color: var(--muted);
+            transition: .2s ease;
+            text-align: center;
+        }
+        .tab-btn:hover { border-color: #bbb; color: var(--text); }
+        .tab-btn.active { background: #222; color: #fff; border-color: #222; }
+        .tab-count {
+            display: inline-block;
+            background: var(--pill);
+            color: var(--accent-dark);
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 900;
+            margin-left: 6px;
+        }
+        .tab-btn.active .tab-count { background: rgba(255,255,255,.2); color: #fff; }
+
+        /* ---------------- GRID ---------------- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+            gap: 22px;
+        }
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+        .grid-2 > div { min-width: 0; }
+
+        /* ---------------- POSTS ---------------- */
+        .post {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .post:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, .06);
+        }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .post-author-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--pill);
+            color: var(--accent-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .post-author-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .post-author-name {
+            font-weight: 800;
+            font-size: 13px;
+            color: var(--text);
+        }
+        .post-author-time {
+            font-size: 11px;
+            color: var(--muted);
+            margin-left: auto;
+        }
+
+        .post-title {
+            margin: 0 0 8px;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -.3px;
+            line-height: 1.3;
+        }
+        .post-body {
+            font-size: 15px;
+            line-height: 1.65;
+            color: #333;
+            margin: 0 0 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .post-product-tag {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 10px 0;
+            transition: .2s ease;
+        }
+        .post-product-tag:hover { background: #f5f2ea; border-color: #d8d2c5; }
+        .post-product-tag .thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: var(--pill);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .post-product-tag .thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .post-product-tag .info { flex: 1; min-width: 0; }
+        .post-product-tag .pcat {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--accent-dark);
+            margin-bottom: 2px;
+        }
+        .post-product-tag .pname {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .post-target-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #555;
+            margin: 8px 0;
+            transition: .15s ease;
+        }
+        .post-target-tag:hover { border-color: #bbb; color: var(--text); }
+
+        .post-foot {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 1px dashed var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .post-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+        }
+        .post-stat strong { color: #444; font-weight: 800; }
+        .post-foot .open-link {
+            margin-left: auto;
+            color: var(--accent-dark);
+            font-weight: 800;
+            font-size: 12px;
+        }
+        .post-foot .open-link:hover { text-decoration: underline; }
+
+        /* ---------------- SIDEBAR ---------------- */
+        .side-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+        .side-title {
+            margin: 0 0 12px;
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: #555;
+        }
+        .side-text {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #444;
+            margin: 0;
+        }
+
+        .owner-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 0;
+            transition: .15s ease;
+        }
+        .owner-row:hover .owner-name { color: var(--accent-dark); }
+        .owner-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--pill);
+            color: var(--accent-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .owner-name {
+            font-weight: 800;
+            font-size: 13px;
+            color: var(--text);
+            transition: .15s ease;
+        }
+        .owner-rank {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ---------------- ABOUT PANEL ---------------- */
+        .about-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 26px;
+            box-shadow: var(--shadow);
+        }
+        .about-panel h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -.3px;
+        }
+        .about-panel p {
+            margin: 0 0 14px;
+            font-size: 15px;
+            line-height: 1.75;
+            color: #444;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .about-facts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 16px;
+        }
+        @media (max-width: 600px) { .about-facts { grid-template-columns: 1fr; } }
+        .about-fact {
+            background: #fafafa;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+        .about-fact .lbl {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+        .about-fact .val {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* ---------------- FOLLOWERS ---------------- */
+        .follower-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+        }
+        .follower-card h2 {
+            margin: 0 0 14px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+        .follower-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border);
+            transition: .15s ease;
+        }
+        .follower-row:last-child { border-bottom: 0; }
+        .follower-row:hover .f-name { color: var(--accent-dark); }
+        .f-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--pill);
+            color: var(--accent-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .f-info { flex: 1; min-width: 0; }
+        .f-name {
+            font-weight: 800;
+            font-size: 14px;
+            color: var(--text);
+            transition: .15s ease;
+        }
+        .f-rank {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ---------------- EMPTY / LOADING ---------------- */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+            background: var(--card);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+        }
+        .empty-state .emoji { font-size: 40px; margin-bottom: 10px; }
+        .empty-state strong {
+            display: block;
+            font-size: 16px;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .empty-state p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .loading-block {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .error-page {
+            text-align: center;
+            padding: 60px 20px;
+            max-width: 480px;
+            margin: 40px auto;
+        }
+        .error-page .emoji { font-size: 56px; margin-bottom: 12px; line-height: 1; }
+        .error-page h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            font-weight: 950;
+            letter-spacing: -.5px;
+        }
+        .error-page p {
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .error-page a {
+            display: inline-block;
+            padding: 12px 22px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .error-page a:hover { background: var(--accent-dark); }
+
+        /* ---------------- EDIT MODAL ---------------- */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .55);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal.open { display: flex; }
+
+        .modal-inner {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px 30px 24px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            position: relative;
+            animation: modalIn .18s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 34px; height: 34px;
+            border: 0;
+            background: #f1eee8;
+            border-radius: 50%;
+            font-size: 20px; line-height: 1;
+            cursor: pointer; color: #555;
+            display: flex; align-items: center; justify-content: center;
+            font-family: inherit;
+            transition: .15s ease;
+        }
+        .modal-close:hover { background: #e8e4dc; color: #222; }
+        .modal h3 {
+            margin: 0 0 6px;
+            font-size: 22px; font-weight: 900; letter-spacing: -.3px;
+        }
+        .modal .modal-sub {
+            margin: 0 0 18px;
+            font-size: 13px; color: #666; line-height: 1.55;
+        }
+        .modal label {
+            display: block;
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: .4px; color: #555;
+            margin: 14px 0 6px;
+        }
+        .modal label .optional {
+            color: #aaa; font-weight: 600; text-transform: none;
+            letter-spacing: 0; font-size: 11px;
+        }
+        .modal input[type=text],
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 11px 13px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            color: var(--text);
+            transition: .2s ease;
+        }
+        .modal input:focus,
+        .modal select:focus,
+        .modal textarea:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .modal textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.5;
+        }
+        .modal .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 600px) { .modal .field-grid { grid-template-columns: 1fr; } }
+
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            transition: .15s ease;
+            font-family: inherit;
+        }
+        .color-swatch:hover { transform: scale(1.05); }
+        .color-swatch.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 90, 54, .2);
+        }
+        .color-swatch::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: 4px;
+            left: 0; right: 0;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            color: rgba(0,0,0,.55);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn-ghost-sm {
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 12px;
+            background: transparent;
+            color: #444;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: .2s ease;
+        }
+        .btn-ghost-sm:hover { border-color: #bbb; }
+        .btn-primary-sm {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 12px;
+            background: var(--accent);
+            color: #fff;
+            border: 1px solid var(--accent);
+            cursor: pointer;
+            transition: .2s ease;
+        }
+        .btn-primary-sm:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .btn-primary-sm:disabled { opacity: .55; cursor: not-allowed; }
+
+        .modal-status {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.55;
+            display: none;
+        }
+        .modal-status.show { display: block; }
+        .modal-status.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* ---------------- TOAST ---------------- */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 12px 20px;
+            border-radius: 50px;
+            background: #222;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+            animation: toastIn .2s ease-out;
+        }
+        .toast.ok { background: var(--green); }
+        .toast.err { background: #dc2626; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------------- FOOTER ---------------- */
+        footer { background: #222; color: #fff; padding: 40px 22px; text-align: center; margin-top: 40px; }
+        .footer-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+        .footer-title span { color: var(--accent); }
+        footer p { max-width: 650px; margin: auto; color: #bbb; font-size: 12px; line-height: 1.7; }
+        .footer-links { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; }
+        .footer-links a { color: #bbb; font-weight: 700; transition: .2s ease; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-disclosure { margin-top: 18px; font-size: 11px; color: #888; }
+
+        /* ---------------- MOBILE ---------------- */
+        @media (max-width: 700px) {
+            .header-inner { padding: 13px 15px; flex-wrap: wrap; }
+            .logo { font-size: 21px; }
+            .nav-link { font-size: 11px; padding: 7px 11px; }
+            .page-wrap { padding: 16px 15px 55px; }
+
+            .page-cover { height: 140px; font-size: 68px; }
+            .page-id-row { padding: 0 18px 16px; margin-top: -38px; gap: 14px; }
+            .page-avatar { width: 84px; height: 84px; font-size: 42px; border-radius: 20px; border-width: 4px; }
+            .page-title { font-size: 22px; letter-spacing: -.6px; }
+            .verify-badge { width: 18px; height: 18px; font-size: 10px; }
+            .page-cta-col { width: 100%; padding-top: 6px; }
+            .follow-btn { flex: 1; padding: 11px 20px; }
+            .edit-btn { padding: 11px 18px; }
+            .stats-row { padding: 14px 18px; gap: 18px; font-size: 12px; }
+            .stats-row strong { font-size: 14px; }
+
+            .post { padding: 14px 16px; border-radius: 14px; }
+            .post-body { font-size: 14px; line-height: 1.6; }
+            .post-foot { gap: 12px; font-size: 11px; }
+            .side-card { padding: 16px 18px; }
+            .about-panel { padding: 18px 20px; }
+            .about-panel h2 { font-size: 16px; }
+            .about-panel p { font-size: 14px; line-height: 1.7; }
+            .modal-inner { padding: 22px 20px 18px; border-radius: 16px; }
+            .modal h3 { font-size: 19px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="logo">The <span>Whacky</span> Rack</a>
+            <div class="header-right">
+                <a href="index.html" class="nav-link">Shop</a>
+                <a href="yap.html" class="nav-link">Yap it!</a>
+                <a href="tape.html" class="nav-link">Tape it!</a>
+                <a href="pages.html" class="nav-link">Pages</a>
+                <a href="search-users.html" class="nav-link">People</a>
+                <a href="about.html" class="nav-link">About</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-wrap" id="page-root">
+        <div class="loading-block">Loading page…</div>
+    </main>
+
+    <!-- Edit modal (owners only) -->
+    <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-inner">
+            <button class="modal-close" id="edit-modal-close" type="button" aria-label="Close">×</button>
+            <h3>Edit page</h3>
+            <p class="modal-sub">Update name, category, description, and look. Handle can't be changed.</p>
+
+            <form id="edit-form" novalidate>
+                <label for="ef-name">Page name</label>
+                <input id="ef-name" type="text" maxlength="60" required>
+
+                <label for="ef-category">Category</label>
+                <select id="ef-category" required></select>
+
+                <label for="ef-description">Description <span class="optional">(optional)</span></label>
+                <textarea id="ef-description" maxlength="500"></textarea>
+
+                <div class="field-grid">
+                    <div>
+                        <label for="ef-avatar-emoji">Avatar emoji <span class="optional">(optional)</span></label>
+                        <input id="ef-avatar-emoji" type="text" maxlength="8">
+                    </div>
+                    <div>
+                        <label for="ef-cover-emoji">Cover emoji <span class="optional">(optional)</span></label>
+                        <input id="ef-cover-emoji" type="text" maxlength="8">
+                    </div>
+                </div>
+
+                <label>Cover color</label>
+                <div class="color-picker" id="ef-colors"></div>
+
+                <div class="modal-status" id="ef-status"></div>
+
+                <div class="modal-actions">
+                    <button class="btn-ghost-sm" type="button" id="edit-modal-cancel">Cancel</button>
+                    <button class="btn-primary-sm" type="submit" id="edit-submit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer>
+        <div class="footer-title">
+            The <span>Whacky</span> Rack
+        </div>
+        <p>
+            We collect weird, wonderful, funny and completely unnecessary products
+            from around the internet. Some links on this site are affiliate links,
+            which means we may earn a commission if you make a purchase through them,
+            at no additional cost to you.
+        </p>
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="cookies.html">Cookie Policy</a>
+            <a href="disclosure.html">Affiliate Disclosure</a>
+            <a href="grievance.html">Grievance Officer</a>
+        </div>
+        <div class="footer-disclosure">
+            Products and availability may change depending on Amazon.com policies.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="header.js"></script>
+    <script src="auth.js"></script>
+    <script src="consent.js"></script>
+
+    <script>
+        (function() {
+            const sb = window.wr ? window.wr.sb : null;
+            if (!sb) {
+                document.getElementById("page-root").innerHTML =
+                    '<div class="error-page"><div class="emoji">⚡</div><h1>Auth library failed to load</h1><p>Please refresh.</p></div>';
+                return;
+            }
+
+            /* ---------------- State ---------------- */
+            let session = null;
+            let me = null;
+            let pageId = null;
+            let page = null;
+            let categories = [];
+            let activeTab = "posts";
+            let postsLoaded = false;
+            let followersLoaded = false;
+            let posts = [];
+            let followers = [];
+
+            const root = document.getElementById("page-root");
+            const toastBox = document.getElementById("toast-container");
+
+            /* ---------------- Utils ---------------- */
+            function esc(s) {
+                return String(s ?? "").replace(/[&<>"']/g, c => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                }[c]));
+            }
+            function toast(msg, kind = "ok") {
+                const el = document.createElement("div");
+                el.className = "toast " + kind;
+                el.textContent = msg;
+                toastBox.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+            function timeAgo(iso) {
+                const d = new Date(iso);
+                const s = Math.floor((Date.now() - d.getTime()) / 1000);
+                if (s < 60) return "just now";
+                if (s < 3600) return Math.floor(s / 60) + "m ago";
+                if (s < 86400) return Math.floor(s / 3600) + "h ago";
+                if (s < 604800) return Math.floor(s / 86400) + "d ago";
+                if (s < 2592000) return Math.floor(s / 604800) + "w ago";
+                return d.toLocaleDateString();
+            }
+            function timeAgoLong(iso) {
+                const d = new Date(iso);
+                const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
+                if (diffDays < 1) return "today";
+                if (diffDays === 1) return "yesterday";
+                if (diffDays < 30) return `${diffDays} days ago`;
+                const months = Math.floor(diffDays / 30);
+                if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`;
+                const years = Math.floor(months / 12);
+                return `${years} year${years === 1 ? "" : "s"} ago`;
+            }
+            function getCoverClass(color) {
+                const allowed = ["peach","pink","blue","green","lavender","cream","sky","mint","coral","gold"];
+                return allowed.includes(color) ? `color-${color}` : "color-default";
+            }
+            function initials(name) {
+                const p = String(name || "?").replace(/[^A-Za-z0-9]/g, " ").trim().split(/\s+/);
+                return (p[0]?.[0] || "?").toUpperCase();
+            }
+            function computeEffectiveBadge(profile) {
+                if (!profile) return "citizen";
+                if (profile.badge_level) return profile.badge_level;
+                const r = Number(profile.rank) || 9999;
+                if (r <= 4) return "founder";
+                if (r <= 100) return "royal";
+                return "citizen";
+            }
+
+            /* ---------------- Data loaders ---------------- */
+            async function loadSession() {
+                const { data: { session: s } } = await sb.auth.getSession();
+                session = s;
+                if (session) {
+                    me = window.wr.getProfile() || null;
+                    if (!me) {
+                        const { data } = await sb.from("profiles")
+                            .select("id, username, rank, badge_level")
+                            .eq("id", session.user.id)
+                            .maybeSingle();
+                        me = data || null;
+                    }
+                }
+            }
+
+            async function loadCategories() {
+                const { data, error } = await sb.from("page_categories")
+                    .select("slug, label")
+                    .eq("is_active", true)
+                    .order("sort_order", { ascending: true });
+                if (error) { console.error("categories:", error); categories = []; return; }
+                categories = data || [];
+            }
+
+            async function loadPage() {
+                const { data, error } = await sb.rpc("get_page", { p_page_id: pageId });
+                if (error) throw error;
+                const row = Array.isArray(data) ? data[0] : data;
+                return row || null;
+            }
+
+            async function loadPosts() {
+                const { data, error } = await sb.rpc("list_page_posts", {
+                    p_page_id: pageId,
+                    p_limit: 30,
+                    p_offset: 0
+                });
+                if (error) { console.error("list_page_posts:", error); return []; }
+                return data || [];
+            }
+
+            async function loadFollowers() {
+                const { data, error } = await sb.rpc("list_page_followers", {
+                    p_page_id: pageId,
+                    p_limit: 50,
+                    p_offset: 0
+                });
+                if (error) { console.error("list_page_followers:", error); return []; }
+                return data || [];
+            }
+
+            /* ---------------- Error screens ---------------- */
+            function renderNotFound() {
+                root.innerHTML = `
+                    <div class="error-page">
+                        <div class="emoji">🍃</div>
+                        <h1>Page not found</h1>
+                        <p>This page doesn't exist, was deactivated, or was removed.</p>
+                        <a href="pages.html">← Back to pages</a>
+                    </div>
+                `;
+            }
+            function renderNoId() {
+                root.innerHTML = `
+                    <div class="error-page">
+                        <div class="emoji">📄</div>
+                        <h1>No page specified</h1>
+                        <p>Open this link from a page listing, or start your own.</p>
+                        <a href="pages.html">Browse pages →</a>
+                    </div>
+                `;
+            }
+
+            /* ---------------- Render: hero ---------------- */
+            function renderHeroHtml() {
+                const coverEmoji = page.cover_emoji || page.avatar_emoji || "📄";
+                const coverClass = getCoverClass(page.cover_color);
+                const avatarEmoji = page.avatar_emoji || coverEmoji;
+                const avatarHtml = page.avatar_url && page.avatar_url.startsWith("http")
+                    ? `<img src="${esc(page.avatar_url)}" alt="${esc(page.name)}">`
+                    : esc(avatarEmoji);
+
+                // Action buttons
+                let ctaHtml;
+                if (page.is_owner) {
+                    ctaHtml = `
+                        <button class="edit-btn" type="button" id="edit-btn">✎ Edit page</button>
+                    `;
+                } else if (page.is_following) {
+                    ctaHtml = `
+                        <button class="follow-btn done" type="button" id="follow-btn">Following ✓</button>
+                    `;
+                } else {
+                    ctaHtml = `
+                        <button class="follow-btn" type="button" id="follow-btn">+ Follow</button>
+                    `;
+                }
+
+                const inactiveBanner = !page.is_active && page.is_owner
+                    ? `<div class="inactive-banner" style="margin: 0 26px 20px;">
+                        <strong>This page is deactivated.</strong> Only you can see it — followers and the public cannot.
+                       </div>`
+                    : "";
+
+                return `
+                    <section class="page-hero">
+                        <div class="page-cover ${coverClass}">
+                            <span class="page-cover-emoji">${esc(coverEmoji)}</span>
+                        </div>
+
+                        <div class="page-id-row">
+                            <div class="page-avatar">${avatarHtml}</div>
+                            <div class="page-title-block">
+                                <h1 class="page-title">
+                                    ${esc(page.name)}
+                                    ${page.is_verified ? `<span class="verify-badge" title="Verified page">✓</span>` : ""}
+                                </h1>
+                                <div class="page-handle">@${esc(page.handle)}</div>
+                                <div class="page-meta-row">
+                                    <span class="category-pill">${esc(page.category_label || page.category)}</span>
+                                    <span>·</span>
+                                    <span>run by <a href="profile.html?id=${esc(page.owner_id)}">@${esc(page.owner_username || "unknown")}</a></span>
+                                </div>
+                            </div>
+                            <div class="page-cta-col">
+                                ${ctaHtml}
+                            </div>
+                        </div>
+
+                        ${inactiveBanner}
+
+                        <div class="stats-row">
+                            <div><strong id="follower-count">${(page.follower_count || 0).toLocaleString()}</strong> follower${page.follower_count === 1 ? "" : "s"}</div>
+                            <div><strong>${page.post_count || 0}</strong> post${page.post_count === 1 ? "" : "s"}</div>
+                            <div>Started <strong>${timeAgoLong(page.created_at)}</strong></div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            /* ---------------- Render: tabs ---------------- */
+            function renderTabsHtml() {
+                return `
+                    <div class="tabs" id="tabs">
+                        <button class="tab-btn${activeTab === "posts" ? " active" : ""}" data-tab="posts" type="button">
+                            Posts<span class="tab-count">${page.post_count || 0}</span>
+                        </button>
+                        <button class="tab-btn${activeTab === "about" ? " active" : ""}" data-tab="about" type="button">
+                            About
+                        </button>
+                        <button class="tab-btn${activeTab === "followers" ? " active" : ""}" data-tab="followers" type="button">
+                            Followers<span class="tab-count">${page.follower_count || 0}</span>
+                        </button>
+                    </div>
+                    <div id="tab-posts"></div>
+                    <div id="tab-about" hidden></div>
+                    <div id="tab-followers" hidden></div>
+                `;
+            }
+
+            /* ---------------- Render: posts ---------------- */
+            function renderPostHtml(p) {
+                const coverEmoji = page.avatar_emoji || page.cover_emoji || "📄";
+
+                // Product card (when target is a product)
+                let targetHtml = "";
+                if (p.target_type === "product" && p.target_title) {
+                    const meta = p.target_meta || {};
+                    const thumbInner = p.target_image
+                        ? `<img src="${esc(p.target_image)}" alt="${esc(p.target_title)}" loading="lazy">`
+                        : "🛒";
+                    targetHtml = `
+                        <a class="post-product-tag"
+                           href="${esc(p.target_link || '#')}"
+                           target="_blank"
+                           rel="nofollow sponsored noopener">
+                            <div class="thumb">${thumbInner}</div>
+                            <div class="info">
+                                <div class="pcat">${esc(meta.category || p.target_subtitle || "Product")}</div>
+                                <div class="pname">${esc(p.target_title)}</div>
+                            </div>
+                        </a>
+                    `;
+                } else if (p.target_type && p.target_type !== "page" && p.target_title) {
+                    // World / History / Blog target chip
+                    targetHtml = `
+                        <a class="post-target-tag" href="${esc(p.target_link || '#')}">
+                            💬 ${esc(p.target_title)}
+                        </a>
+                    `;
+                }
+
+                const bodyHtml = p.body
+                    ? `<p class="post-body">${esc(p.body)}</p>`
+                    : "";
+
+                const titleHtml = p.title
+                    ? `<h2 class="post-title">${esc(p.title)}</h2>`
+                    : "";
+
+                return `
+                    <article class="post">
+                        <div class="post-author">
+                            <div class="post-author-avatar">${esc(coverEmoji)}</div>
+                            <div class="post-author-name">${esc(page.name)}</div>
+                            <div class="post-author-time">${esc(timeAgo(p.created_at))}</div>
+                        </div>
+                        ${titleHtml}
+                        ${bodyHtml}
+                        ${targetHtml}
+                        <div class="post-foot">
+                            <span class="post-stat">▲ <strong>${p.upvotes || 0}</strong></span>
+                            <span class="post-stat">💬 <strong>${p.comment_count || 0}</strong></span>
+                            <a class="open-link" href="yap-thread.html?id=${esc(p.id)}">Open thread →</a>
+                        </div>
+                    </article>
+                `;
+            }
+
+            function renderSidebarHtml() {
+                const badge = page.owner_username ? "" : "";
+                const ownerInitials = initials(page.owner_username || "?");
+                const ownerRankLine = me && page.owner_id === me.id
+                    ? "" // not shown for self, but we don't have owner's rank here unless we fetch
+                    : "";
+
+                return `
+                    <div class="side-card">
+                        <h2 class="side-title">About</h2>
+                        <p class="side-text">${esc(page.description || "No description yet.")}</p>
+                    </div>
+                    <div class="side-card">
+                        <h2 class="side-title">Category</h2>
+                        <span class="category-pill large">${esc(page.category_label || page.category)}</span>
+                    </div>
+                    <div class="side-card">
+                        <h2 class="side-title">Run by</h2>
+                        <a class="owner-row" href="profile.html?id=${esc(page.owner_id)}">
+                            <div class="owner-avatar">${esc(ownerInitials)}</div>
+                            <div>
+                                <div class="owner-name">@${esc(page.owner_username || "unknown")}</div>
+                                ${ownerRankLine}
+                            </div>
+                        </a>
+                    </div>
+                `;
+            }
+
+            function renderPostsTab() {
+                const el = document.getElementById("tab-posts");
+                if (!el) return;
+
+                if (!postsLoaded) {
+                    el.innerHTML = `<div class="loading-block">Loading posts…</div>`;
+                    return;
+                }
+
+                const postsHtml = posts.length === 0
+                    ? `<div class="empty-state">
+                        <div class="emoji">📝</div>
+                        <strong>No posts yet</strong>
+                        <p>The page owner hasn't posted anything yet. Check back soon.</p>
+                       </div>`
+                    : posts.map(renderPostHtml).join("");
+
+                el.innerHTML = `
+                    <div class="grid-2">
+                        <div>${postsHtml}</div>
+                        <aside>${renderSidebarHtml()}</aside>
+                    </div>
+                `;
+            }
+
+            /* ---------------- Render: about ---------------- */
+            function renderAboutTab() {
+                const el = document.getElementById("tab-about");
+                if (!el) return;
+                const joinedDate = new Date(page.created_at).toLocaleDateString(undefined, {
+                    year: "numeric", month: "short", day: "numeric"
+                });
+                el.innerHTML = `
+                    <div class="about-panel">
+                        <h2>About ${esc(page.name)}</h2>
+                        <p>${esc(page.description || "This page hasn't written a description yet.")}</p>
+
+                        <div class="about-facts">
+                            <div class="about-fact">
+                                <div class="lbl">Category</div>
+                                <div class="val">${esc(page.category_label || page.category)}</div>
+                            </div>
+                            <div class="about-fact">
+                                <div class="lbl">Created</div>
+                                <div class="val">${esc(joinedDate)}</div>
+                            </div>
+                            <div class="about-fact">
+                                <div class="lbl">Owner</div>
+                                <div class="val">@${esc(page.owner_username || "unknown")}</div>
+                            </div>
+                            <div class="about-fact">
+                                <div class="lbl">Verification</div>
+                                <div class="val">${page.is_verified ? "✓ Verified" : "Not verified"}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            /* ---------------- Render: followers ---------------- */
+            function renderFollowersTab() {
+                const el = document.getElementById("tab-followers");
+                if (!el) return;
+
+                if (!followersLoaded) {
+                    el.innerHTML = `<div class="loading-block">Loading followers…</div>`;
+                    return;
+                }
+
+                if (followers.length === 0) {
+                    el.innerHTML = `
+                        <div class="follower-card">
+                            <h2>Followers · 0</h2>
+                            <div class="empty-state" style="border: 0; padding: 30px 10px;">
+                                <div class="emoji">👥</div>
+                                <strong>No followers yet</strong>
+                                <p>Be the first to follow this page.</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const rows = followers.map(f => {
+                    const name = f.username || "unknown";
+                    const badge = computeEffectiveBadge(f);
+                    const badgeLine = badge === "founder" ? "Founder" : badge === "royal" ? "Royal" : "Citizen";
+                    return `
+                        <a class="follower-row" href="profile.html?id=${esc(f.user_id)}">
+                            <div class="f-avatar">${esc(initials(name))}</div>
+                            <div class="f-info">
+                                <div class="f-name">@${esc(name)}</div>
+                                <div class="f-rank">${esc(badgeLine)} · rank #${f.rank || "?"}</div>
+                            </div>
+                        </a>
+                    `;
+                }).join("");
+
+                el.innerHTML = `
+                    <div class="follower-card">
+                        <h2>Followers · ${(page.follower_count || 0).toLocaleString()}</h2>
+                        ${rows}
+                    </div>
+                `;
+            }
+
+            /* ---------------- Tab switching ---------------- */
+            function switchTab(tab) {
+                activeTab = tab;
+                document.querySelectorAll(".tab-btn").forEach(b => {
+                    b.classList.toggle("active", b.dataset.tab === tab);
+                });
+                document.getElementById("tab-posts").hidden = tab !== "posts";
+                document.getElementById("tab-about").hidden = tab !== "about";
+                document.getElementById("tab-followers").hidden = tab !== "followers";
+
+                if (tab === "followers" && !followersLoaded) {
+                    followersLoaded = true;
+                    renderFollowersTab();
+                    loadFollowers().then(f => {
+                        followers = f;
+                        renderFollowersTab();
+                    });
+                }
+            }
+
+            /* ---------------- Follow toggle ---------------- */
+            async function handleFollowClick() {
+                if (!session) {
+                    toast("Sign in to follow pages.", "err");
+                    setTimeout(() => { window.location.href = "login.html"; }, 900);
+                    return;
+                }
+
+                const btn = document.getElementById("follow-btn");
+                if (!btn || btn.disabled) return;
+                btn.disabled = true;
+
+                try {
+                    const { data, error } = await sb.rpc("toggle_page_follow", { p_page_id: pageId });
+                    if (error) throw error;
+
+                    const nowFollowing = data === true;
+                    page.is_following = nowFollowing;
+                    page.follower_count = nowFollowing
+                        ? (page.follower_count || 0) + 1
+                        : Math.max(0, (page.follower_count || 0) - 1);
+
+                    // Update button + count text in place
+                    btn.textContent = nowFollowing ? "Following ✓" : "+ Follow";
+                    btn.classList.toggle("done", nowFollowing);
+                    btn.disabled = false;
+
+                    const countEl = document.getElementById("follower-count");
+                    if (countEl) countEl.textContent = (page.follower_count || 0).toLocaleString();
+
+                    // Update tab count
+                    const followerTabCount = document.querySelector('.tab-btn[data-tab="followers"] .tab-count');
+                    if (followerTabCount) followerTabCount.textContent = (page.follower_count || 0).toLocaleString();
+
+                    toast(nowFollowing ? "Following." : "Unfollowed.", "ok");
+                } catch (err) {
+                    console.error("toggle_page_follow:", err);
+                    toast(err.message || "Couldn't update follow.", "err");
+                    btn.disabled = false;
+                }
+            }
+
+            /* ---------------- Edit modal ---------------- */
+            let editSelectedColor = "";
+
+            function renderEditColorSwatches() {
+                const el = document.getElementById("ef-colors");
+                const colors = [
+                    ["peach",    "#f6d9b6"],
+                    ["pink",     "#ffd6e0"],
+                    ["blue",     "#c7e6f2"],
+                    ["green",    "#cdebc1"],
+                    ["lavender", "#e9dcf5"],
+                    ["cream",    "#fff0d1"],
+                    ["sky",      "#c8e1f6"],
+                    ["mint",     "#c8ecdc"],
+                    ["coral",    "#ffc7ba"],
+                    ["gold",     "#f6e1a8"]
+                ];
+                el.innerHTML = colors.map(([slug, hex]) => `
+                    <button type="button" class="color-swatch${editSelectedColor === slug ? " selected" : ""}"
+                            data-color="${esc(slug)}"
+                            style="background: linear-gradient(135deg, ${hex}, #ffffff)"
+                            data-label="${esc(slug)}"
+                            aria-label="${esc(slug)}"></button>
+                `).join("");
+                el.querySelectorAll("[data-color]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        editSelectedColor = btn.dataset.color;
+                        renderEditColorSwatches();
+                    });
+                });
+            }
+
+            function openEditModal() {
+                if (!page || !page.is_owner) return;
+                const m = document.getElementById("edit-modal");
+
+                document.getElementById("ef-name").value = page.name || "";
+                document.getElementById("ef-category").innerHTML = categories.map(c =>
+                    `<option value="${esc(c.slug)}"${c.slug === page.category ? " selected" : ""}>${esc(c.label)}</option>`
+                ).join("");
+                document.getElementById("ef-description").value = page.description || "";
+                document.getElementById("ef-avatar-emoji").value = page.avatar_emoji || "";
+                document.getElementById("ef-cover-emoji").value = page.cover_emoji || "";
+                editSelectedColor = page.cover_color || "";
+                renderEditColorSwatches();
+
+                document.getElementById("ef-status").className = "modal-status";
+                document.getElementById("ef-status").textContent = "";
+                document.getElementById("edit-submit").disabled = false;
+                document.getElementById("edit-submit").textContent = "Save changes";
+
+                m.classList.add("open");
+                m.setAttribute("aria-hidden", "false");
+                setTimeout(() => document.getElementById("ef-name").focus(), 100);
+            }
+            function closeEditModal() {
+                const m = document.getElementById("edit-modal");
+                m.classList.remove("open");
+                m.setAttribute("aria-hidden", "true");
+            }
+
+            function wireEditModal() {
+                document.getElementById("edit-modal-close").addEventListener("click", closeEditModal);
+                document.getElementById("edit-modal-cancel").addEventListener("click", closeEditModal);
+                document.getElementById("edit-modal").addEventListener("click", (e) => {
+                    if (e.target.id === "edit-modal") closeEditModal();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && document.getElementById("edit-modal").classList.contains("open")) {
+                        closeEditModal();
+                    }
+                });
+
+                document.getElementById("edit-form").addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const statusEl = document.getElementById("ef-status");
+                    statusEl.className = "modal-status";
+
+                    const name = document.getElementById("ef-name").value.trim();
+                    const category = document.getElementById("ef-category").value;
+                    const description = document.getElementById("ef-description").value.trim();
+                    const avatarEmoji = document.getElementById("ef-avatar-emoji").value.trim();
+                    const coverEmoji = document.getElementById("ef-cover-emoji").value.trim();
+                    const coverColor = editSelectedColor || null;
+
+                    if (name.length < 2 || name.length > 60) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Name must be 2-60 characters.";
+                        return;
+                    }
+                    if (!category) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Pick a category.";
+                        return;
+                    }
+
+                    const submitBtn = document.getElementById("edit-submit");
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Saving…";
+
+                    try {
+                        const { error } = await sb.rpc("update_page", {
+                            p_page_id: pageId,
+                            p_name: name,
+                            p_category: category,
+                            p_description: description || null,
+                            p_avatar_emoji: avatarEmoji || null,
+                            p_cover_emoji: coverEmoji || null,
+                            p_cover_color: coverColor
+                        });
+                        if (error) throw error;
+
+                        toast("Page updated.", "ok");
+                        closeEditModal();
+
+                        // Reload page data and re-render
+                        page = await loadPage();
+                        if (page) renderPage();
+                    } catch (err) {
+                        console.error("update_page:", err);
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = err.message || "Could not save.";
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = "Save changes";
+                    }
+                });
+            }
+
+            /* ---------------- Full render ---------------- */
+            function renderPage() {
+                document.title = `${page.name} — The Whacky Rack`;
+                root.innerHTML = `
+                    <div class="breadcrumb">
+                        <a href="pages.html">← All pages</a>
+                    </div>
+                    ${renderHeroHtml()}
+                    ${renderTabsHtml()}
+                `;
+
+                // Wire tab clicks
+                document.getElementById("tabs").addEventListener("click", (e) => {
+                    const btn = e.target.closest(".tab-btn");
+                    if (!btn) return;
+                    switchTab(btn.dataset.tab);
+                });
+
+                // Wire follow button (if present)
+                const followBtn = document.getElementById("follow-btn");
+                if (followBtn) followBtn.addEventListener("click", handleFollowClick);
+
+                // Wire edit button (if owner)
+                const editBtn = document.getElementById("edit-btn");
+                if (editBtn) editBtn.addEventListener("click", openEditModal);
+
+                // Render initial tab contents
+                renderPostsTab();
+                renderAboutTab();
+                renderFollowersTab();
+                switchTab(activeTab);
+
+                // Load posts asynchronously
+                if (!postsLoaded) {
+                    loadPosts().then(p => {
+                        posts = p;
+                        postsLoaded = true;
+                        renderPostsTab();
+                    });
+                }
+            }
+
+            /* ---------------- Boot ---------------- */
+            async function boot() {
+                const params = new URLSearchParams(location.search);
+                pageId = params.get("id");
+
+                if (!pageId) {
+                    renderNoId();
+                    return;
+                }
+
+                // Basic UUID validation to fail fast on bad URLs
+                if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pageId)) {
+                    renderNotFound();
+                    return;
+                }
+
+                await loadSession();
+                await loadCategories();
+
+                let p;
+                try {
+                    p = await loadPage();
+                } catch (e) {
+                    console.error("get_page:", e);
+                    renderNotFound();
+                    return;
+                }
+                if (!p) { renderNotFound(); return; }
+
+                page = p;
+                activeTab = "posts";
+                renderPage();
+                wireEditModal();
+            }
+
+            boot();
+        })();
+    </script>
+
+</body>
+
+</html>

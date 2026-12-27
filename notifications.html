@@ -538,7 +538,34 @@ case "vendor_flagged_for_review":
     icon: "🚩",
     text: `<strong>${esc(actor)}</strong> flagged a letter <span class="snippet">"${esc(n.snippet || '')}"</span> — 3+ reports, needs review`,
     url: "#"    // update once you have an admin moderation page
-  };                   
+  }; 
+                              case "jot_received":
+        return {
+          icon: "📝",
+          text: `<strong>${esc(actor)}</strong> jotted on your profile` +
+                (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
+          url: n.target_id ? `profile.html?id=${n.target_id}` : "#"
+        };
+      case "jot_comment":
+        return {
+          icon: "💬",
+          text: `<strong>${esc(actor)}</strong> commented on your Jot` +
+                (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
+          url: n.context_id ? `jot-thread.html?id=${n.context_id}` : "#"
+        };
+      case "jot_reply":
+        return {
+          icon: "↪️",
+          text: `<strong>${esc(actor)}</strong> replied to your Jot comment` +
+                (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
+          url: n.context_id ? `jot-thread.html?id=${n.context_id}` : "#"
+        };
+      case "jot_comment_upvote":
+        return {
+          icon: "▲",
+          text: `<strong>${esc(actor)}</strong> upvoted your Jot comment`,
+          url: n.context_id ? `jot-thread.html?id=${n.context_id}` : "#"
+        };
                     default:
                         return { icon: "🔔", text: "New activity", url: "#" };
                 }

@@ -1226,6 +1226,168 @@
             }
             .passport-page:last-child { page-break-after: auto; break-after: auto; }
         }
+        /* ═══ Jot it! ═══ */
+.jot-header {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.jot-header .card-title { margin: 0; }
+.jot-new-btn {
+  padding: 8px 14px; border-radius: 50px; background: var(--accent); color: #fff;
+  border: 0; font-family: inherit; font-weight: 800; font-size: 12px;
+  cursor: pointer; white-space: nowrap; transition: .2s ease;
+}
+.jot-new-btn:hover { background: var(--accent-dark); }
+
+.jot-list { display: flex; flex-direction: column; gap: 12px; }
+
+.jot-card {
+  background: #fafafa; border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+}
+.jot-head {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; flex-wrap: wrap;
+}
+.jot-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--pill); color: var(--accent-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 11px; flex-shrink: 0;
+  text-decoration: none;
+}
+.jot-avatar-deleted { background: #f1eee8; color: #aaa; }
+.jot-author {
+  font-weight: 800; font-size: 12px;
+  color: var(--accent-dark); text-decoration: none;
+}
+.jot-author:hover { text-decoration: underline; }
+.jot-author-deleted { color: var(--muted); font-style: italic; }
+.jot-dot { color: #ccc; font-size: 11px; }
+.jot-time { font-size: 11px; color: var(--muted); }
+.jot-edited { font-size: 10px; color: var(--muted); font-style: italic; }
+.jot-actions { margin-left: auto; display: flex; gap: 6px; }
+.jot-action-btn {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  background: transparent; border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 50px; cursor: pointer;
+  font-family: inherit; transition: .15s ease;
+}
+.jot-action-btn:hover { border-color: #bbb; color: var(--text); }
+.jot-action-btn.danger:hover { border-color: var(--accent); color: var(--accent-dark); }
+.jot-body {
+  font-size: 14px; line-height: 1.55; color: #333;
+  margin: 0 0 8px; white-space: pre-wrap; word-wrap: break-word;
+}
+.jot-body-deleted { color: #999; font-style: italic; }
+.jot-foot {
+  display: flex; align-items: center; gap: 10px;
+  padding-top: 6px; border-top: 1px dashed var(--border);
+}
+.jot-comment-link {
+  font-size: 12px; font-weight: 700;
+  color: var(--accent-dark); text-decoration: none;
+}
+.jot-comment-link:hover { text-decoration: underline; }
+.jot-comment-link-disabled { color: var(--muted); font-weight: 600; }
+
+.jot-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 14px;
+}
+.jot-nav-btn {
+  padding: 8px 14px; border-radius: 50px; background: #fff;
+  border: 1px solid var(--border); color: #444;
+  font-family: inherit; font-weight: 800; font-size: 12px;
+  cursor: pointer; transition: .2s ease;
+}
+.jot-nav-btn:hover:not(:disabled) { border-color: #bbb; }
+.jot-nav-btn:disabled { opacity: .4; cursor: not-allowed; }
+.jot-nav-counter {
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.jot-empty {
+  text-align: center; padding: 20px 10px;
+  color: var(--muted); font-size: 13px; line-height: 1.6;
+}
+
+/* Jot modal */
+.jot-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.5); z-index: 10000;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.jot-modal.open { display: flex; }
+.jot-modal-inner {
+  background: #fff; border-radius: 20px;
+  padding: 26px 24px 20px; max-width: 460px; width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  position: relative;
+  animation: modalIn .18s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.jot-modal-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 30px; height: 30px; border: 0;
+  background: #f1eee8; border-radius: 50%;
+  font-size: 18px; cursor: pointer; color: #555;
+  display: flex; align-items: center; justify-content: center;
+  font-family: inherit; transition: .15s ease;
+}
+.jot-modal-close:hover { background: #e8e4dc; }
+.jot-modal h3 { margin: 0 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -.3px; }
+.jot-modal .jot-modal-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.jot-modal label {
+  display: block; font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .4px;
+  color: #555; margin: 10px 0 6px;
+}
+.jot-modal textarea {
+  width: 100%; padding: 11px 13px; font-family: inherit;
+  font-size: 14px; background: #fafafa;
+  border: 1px solid var(--border); border-radius: 12px;
+  outline: none; resize: vertical; min-height: 90px;
+  color: var(--text); transition: .2s ease;
+}
+.jot-modal textarea:focus { border-color: var(--accent); background: #fff; }
+.jot-char-count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+.jot-modal-status {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 12px; display: none; line-height: 1.5;
+}
+.jot-modal-status.show { display: block; }
+.jot-modal-status.err {
+  background: #fef2f2; color: #991b1b;
+  border: 1px solid #fecaca;
+}
+.jot-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.jot-btn-ghost {
+  padding: 9px 16px; border-radius: 50px; background: transparent;
+  color: #444; border: 1px solid var(--border);
+  font-family: inherit; font-weight: 800; font-size: 12px;
+  cursor: pointer; transition: .2s ease;
+}
+.jot-btn-ghost:hover { border-color: #bbb; }
+.jot-btn-primary {
+  padding: 9px 18px; border-radius: 50px; background: var(--accent);
+  color: #fff; border: 0; font-family: inherit;
+  font-weight: 800; font-size: 12px; cursor: pointer;
+  transition: .2s ease;
+}
+.jot-btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+.jot-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+@media (max-width: 700px) {
+  .jot-card { padding: 10px 12px; }
+  .jot-body { font-size: 13px; }
+  .jot-modal-inner { padding: 22px 20px 18px; border-radius: 16px; }
+  .jot-modal h3 { font-size: 18px; }
+}
     </style>
 </head>
 
@@ -1247,7 +1409,22 @@
     <main class="wrap" id="profile-root">
         <div class="loading">Loading profile…</div>
     </main>
-
+<!-- Jot it! modal -->
+<div class="jot-modal" id="jot-modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="jot-modal-inner">
+    <button class="jot-modal-close" id="jot-modal-close" type="button" aria-label="Close">×</button>
+    <h3 id="jot-modal-title">Jot it!</h3>
+    <p class="jot-modal-sub" id="jot-modal-sub">Leave a note on this profile.</p>
+    <label for="jot-modal-body">Your jot</label>
+    <textarea id="jot-modal-body" maxlength="500" placeholder="What's on your mind?"></textarea>
+    <div class="jot-char-count"><span id="jot-char-count">0</span> / 500</div>
+    <div class="jot-modal-status" id="jot-modal-status"></div>
+    <div class="jot-modal-actions">
+      <button type="button" class="jot-btn-ghost" id="jot-modal-cancel">Cancel</button>
+      <button type="button" class="jot-btn-primary" id="jot-modal-submit" disabled>Jot it!</button>
+    </div>
+  </div>
+</div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="header.js"></script>
     <script src="auth.js"></script>
@@ -1271,6 +1448,12 @@
             let questStats = { yaps: 0, tapes: 0, letters: 0, likes: 0 };
             // Passport state
             let passportState = null;
+            let profileJots = [];
+let jotPage = 0;
+const JOT_PAGE_SIZE = 5;
+let canJotThisProfile = false;
+let jotModalMode = 'create';
+let jotModalEditId = null;
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -2214,12 +2397,14 @@ ${extra}
           ${!isOwnProfile && session ? `<button class="btn btn-ghost" type="button" onclick="window.report.open('profile', '${esc(profile.id)}', '${esc(profile.username)}')">Report</button>` : ""}
                  ${!isOwnProfile && session ? `<button class="btn btn-ghost" type="button" id="block-btn" data-blocking="${isBlocking ? '1' : '0'}">${isBlocking ? "Unblock" : "Block"}</button>` : ""}
         </div>
-        <div class="status" id="follow-status"></div>
-      </div>
+              <div class="status" id="follow-status"></div>
+    </div>
 
-           <div class="card">
-        <h2 class="card-title">
-          Tape it!
+    ${renderJotWidget()}
+
+    <div class="card">
+      <h2 class="card-title">
+        Tape it!
           <span class="count">${profileTapes.length}</span>
         </h2>
         ${renderMiniTapeFeed()}
@@ -2639,19 +2824,348 @@ ${ownedPages.length > 0 || isOwnProfile ? `
                         savedTapesCount = tapesRes.count || 0;
                     }
 // P6-2: load owned pages (own profile only)
-                    ownedPages = await fetchOwnedPages(profile.id);
-                                        profileTapes = await fetchProfileTapes(profile.id);
+                            ownedPages = await fetchOwnedPages(profile.id);
+        profileTapes = await fetchProfileTapes(profile.id);
+        await loadProfileJots();  // ← NEW
 
-                    // Apply the profile's theme (or reset if none)
-                    await applyThemeById(profile.theme_id || "default");
+        // Apply the profile's theme (or reset if none)
+        await applyThemeById(profile.theme_id || "default");
 
-                    await renderAll();
+        // Wire jots delegation once
+        if (!root.dataset.jotWired) {
+            root.addEventListener('click', handleJotDelegatedClick);
+            root.dataset.jotWired = '1';
+        }
+        initJotModal();  // idempotent — modal DOM lives outside root
+
+        await renderAll();
                 } catch (e) {
                     console.error(e);
                     root.innerHTML = `<div class="error-card">Couldn't load this profile. Please try again.</div>`;
                 }
             }
+/* ═══════════════════════════════════════════════════════════════
+   JOT IT! — profile wall posts
+   ═══════════════════════════════════════════════════════════════ */
 
+async function loadProfileJots() {
+    // Load can_post_jot (only authed users can post)
+    if (session) {
+        try {
+            const { data: can } = await sb.rpc('can_post_jot', { p_profile_id: profile.id });
+            canJotThisProfile = can === true;
+        } catch (e) {
+            console.warn('[jots] can_post_jot:', e);
+            canJotThisProfile = false;
+        }
+    } else {
+        canJotThisProfile = false;
+    }
+
+    // Load all jots (max 25 returned by RPC)
+    const { data, error } = await sb.rpc('list_profile_jots', {
+        p_profile_id: profile.id,
+        p_limit: 25,
+        p_offset: 0
+    });
+    if (error) {
+        console.error('[jots] list_profile_jots:', error);
+        profileJots = [];
+        return;
+    }
+    profileJots = data || [];
+
+    // Clamp page
+    const totalPages = Math.max(1, Math.ceil(profileJots.length / JOT_PAGE_SIZE));
+    if (jotPage >= totalPages) jotPage = totalPages - 1;
+    if (jotPage < 0) jotPage = 0;
+}
+
+function renderJotCard(jot) {
+    const authorDeleted = !!jot.author_deleted;
+    const isDeleted = !!jot.is_deleted;
+    const isMine = !!jot.is_mine;
+    const canDelete = !!jot.can_delete;
+    const author = jot.author_username || 'unknown';
+    const authorId = jot.author_id;
+
+    const avatarHtml = authorDeleted
+        ? `<div class="jot-avatar jot-avatar-deleted">?</div>`
+        : `<a class="jot-avatar" href="profile.html?id=${esc(authorId)}">${esc(initials(author))}</a>`;
+
+    const authorHtml = authorDeleted
+        ? `<span class="jot-author jot-author-deleted">[deleted]</span>`
+        : `<a class="jot-author" href="profile.html?id=${esc(authorId)}">${esc(author)}</a>`;
+
+    const bodyHtml = isDeleted
+        ? `<div class="jot-body jot-body-deleted">[deleted]</div>`
+        : `<div class="jot-body">${esc(jot.body || '')}</div>`;
+
+    const editBtn = (isMine && !isDeleted)
+        ? `<button class="jot-action-btn" type="button" data-jot-action="edit" data-jot-id="${esc(jot.id)}">Edit</button>`
+        : '';
+
+    const deleteBtn = (canDelete && !isDeleted)
+        ? `<button class="jot-action-btn danger" type="button" data-jot-action="delete" data-jot-id="${esc(jot.id)}">Delete</button>`
+        : '';
+
+    const commentCount = jot.comment_count || 0;
+    const commentLink = isDeleted
+        ? `<span class="jot-comment-link jot-comment-link-disabled">💬 ${commentCount}</span>`
+        : `<a class="jot-comment-link" href="jot-thread.html?id=${esc(jot.id)}">💬 ${commentCount} comment${commentCount === 1 ? '' : 's'}</a>`;
+
+    return `
+      <div class="jot-card" data-jot-id="${esc(jot.id)}">
+        <div class="jot-head">
+          ${avatarHtml}
+          ${authorHtml}
+          <span class="jot-dot">·</span>
+          <span class="jot-time">${esc(timeAgo(jot.created_at))}</span>
+          ${jot.edited_at ? `<span class="jot-dot">·</span><span class="jot-edited">edited</span>` : ''}
+          <div class="jot-actions">
+            ${editBtn}
+            ${deleteBtn}
+          </div>
+        </div>
+        ${bodyHtml}
+        <div class="jot-foot">
+          ${commentLink}
+        </div>
+      </div>
+    `;
+}
+
+function renderJotWidget() {
+    const total = profileJots.length;
+    const totalPages = Math.max(1, Math.ceil(total / JOT_PAGE_SIZE));
+    const startIdx = jotPage * JOT_PAGE_SIZE;
+    const endIdx = Math.min(startIdx + JOT_PAGE_SIZE, total);
+    const visibleJots = profileJots.slice(startIdx, endIdx);
+
+    const createBtn = canJotThisProfile
+        ? `<button class="jot-new-btn" type="button" id="jot-new-btn">+ Jot it</button>`
+        : '';
+
+    const header = `
+      <div class="jot-header">
+        <h2 class="card-title">
+          Jot it!
+          <span class="count">${total} / 25</span>
+        </h2>
+        ${createBtn}
+      </div>
+    `;
+
+    if (total === 0) {
+        const emptyMsg = canJotThisProfile
+            ? (isOwnProfile
+                ? 'No jots yet. Post the first one to get things rolling.'
+                : `${esc(profile.username)} doesn't have any jots yet. Be the first to leave one.`)
+            : (isOwnProfile
+                ? 'No jots yet. Your mutual friends can leave notes here.'
+                : `${esc(profile.username)} doesn't have any jots yet.`);
+
+        return `
+          <div class="card" id="jot-card">
+            ${header}
+            <div class="jot-empty">${emptyMsg}</div>
+          </div>
+        `;
+    }
+
+    const navHtml = totalPages > 1
+        ? `<div class="jot-nav">
+             <button class="jot-nav-btn" type="button" data-jot-nav="prev" ${jotPage === 0 ? 'disabled' : ''}>← Newer</button>
+             <span class="jot-nav-counter">${startIdx + 1}–${endIdx} of ${total}</span>
+             <button class="jot-nav-btn" type="button" data-jot-nav="next" ${jotPage >= totalPages - 1 ? 'disabled' : ''}>Older →</button>
+           </div>`
+        : '';
+
+    return `
+      <div class="card" id="jot-card">
+        ${header}
+        <div class="jot-list">
+          ${visibleJots.map(renderJotCard).join('')}
+        </div>
+        ${navHtml}
+      </div>
+    `;
+}
+
+async function refreshJotWidget() {
+    await loadProfileJots();
+    const card = document.getElementById('jot-card');
+    if (card) {
+        card.outerHTML = renderJotWidget();
+    } else {
+        // Fallback (shouldn't happen if renderAll has run)
+        await renderAll();
+    }
+}
+
+function openJotModal(mode, jotId) {
+    const modal = document.getElementById('jot-modal');
+    if (!modal) return;
+
+    jotModalMode = mode || 'create';
+    jotModalEditId = jotId || null;
+
+    const titleEl = document.getElementById('jot-modal-title');
+    const subEl = document.getElementById('jot-modal-sub');
+    const bodyEl = document.getElementById('jot-modal-body');
+    const submitEl = document.getElementById('jot-modal-submit');
+    const statusEl = document.getElementById('jot-modal-status');
+
+    statusEl.className = 'jot-modal-status';
+    statusEl.textContent = '';
+
+    if (jotModalMode === 'edit' && jotModalEditId) {
+        const jot = profileJots.find(j => j.id === jotModalEditId);
+        if (!jot) return;
+        titleEl.textContent = 'Edit jot';
+        subEl.textContent = 'Update your note.';
+        bodyEl.value = jot.body || '';
+        submitEl.textContent = 'Save changes';
+    } else {
+        titleEl.textContent = 'Jot it!';
+        subEl.textContent = isOwnProfile
+            ? 'Leave a note on your own wall.'
+            : `Leave a note on ${profile.username}'s wall.`;
+        bodyEl.value = '';
+        submitEl.textContent = 'Jot it!';
+    }
+
+    document.getElementById('jot-char-count').textContent = String(bodyEl.value.length);
+    submitEl.disabled = bodyEl.value.trim().length === 0;
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => bodyEl.focus(), 100);
+}
+
+function closeJotModal() {
+    const modal = document.getElementById('jot-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    jotModalEditId = null;
+}
+
+async function submitJotModal() {
+    const bodyEl = document.getElementById('jot-modal-body');
+    const submitEl = document.getElementById('jot-modal-submit');
+    const statusEl = document.getElementById('jot-modal-status');
+
+    const body = bodyEl.value.trim();
+    if (body.length === 0 || body.length > 500) return;
+
+    submitEl.disabled = true;
+    submitEl.textContent = 'Saving…';
+    statusEl.className = 'jot-modal-status';
+
+    try {
+        if (jotModalMode === 'edit' && jotModalEditId) {
+            const { error } = await sb.rpc('update_profile_jot', {
+                p_jot_id: jotModalEditId,
+                p_body: body
+            });
+            if (error) throw error;
+            toast('Jot updated.', 'ok');
+        } else {
+            const { error } = await sb.rpc('create_profile_jot', {
+                p_profile_id: profile.id,
+                p_body: body
+            });
+            if (error) throw error;
+            toast('Jot posted.', 'ok');
+            jotPage = 0; // jump to newest
+        }
+        closeJotModal();
+        await refreshJotWidget();
+    } catch (err) {
+        console.error('[jots] save failed:', err);
+        statusEl.className = 'jot-modal-status show err';
+        statusEl.textContent = err.message || 'Could not save.';
+        submitEl.disabled = false;
+        submitEl.textContent = jotModalMode === 'edit' ? 'Save changes' : 'Jot it!';
+    }
+}
+
+async function handleJotDelete(jotId) {
+    if (!confirm('Delete this jot? If it has comments, it will show as [deleted].')) return;
+    try {
+        const { data, error } = await sb.rpc('delete_profile_jot', { p_jot_id: jotId });
+        if (error) throw error;
+        toast(data?.mode === 'soft' ? 'Jot marked as deleted.' : 'Jot deleted.', 'ok');
+        await refreshJotWidget();
+    } catch (err) {
+        console.error('[jots] delete failed:', err);
+        toast(err.message || 'Could not delete.', 'err');
+    }
+}
+
+async function handleJotDelegatedClick(e) {
+    if (!profile) return;
+
+    // + Jot it button
+    if (e.target.id === 'jot-new-btn') {
+        e.preventDefault();
+        openJotModal('create', null);
+        return;
+    }
+
+    // Edit / Delete
+    const jotAction = e.target.closest('[data-jot-action]');
+    if (jotAction) {
+        e.preventDefault();
+        const action = jotAction.dataset.jotAction;
+        const jotId = jotAction.dataset.jotId;
+        if (action === 'edit') {
+            openJotModal('edit', jotId);
+        } else if (action === 'delete') {
+            await handleJotDelete(jotId);
+        }
+        return;
+    }
+
+    // Pagination
+    const nav = e.target.closest('[data-jot-nav]');
+    if (nav) {
+        e.preventDefault();
+        const dir = nav.dataset.jotNav;
+        const totalPages = Math.max(1, Math.ceil(profileJots.length / JOT_PAGE_SIZE));
+        if (dir === 'prev' && jotPage > 0) {
+            jotPage--;
+        } else if (dir === 'next' && jotPage < totalPages - 1) {
+            jotPage++;
+        }
+        await refreshJotWidget();
+        return;
+    }
+}
+
+function initJotModal() {
+    const modal = document.getElementById('jot-modal');
+    if (!modal) return;
+
+    document.getElementById('jot-modal-close').addEventListener('click', closeJotModal);
+    document.getElementById('jot-modal-cancel').addEventListener('click', closeJotModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeJotModal(); });
+
+    const bodyEl = document.getElementById('jot-modal-body');
+    const submitEl = document.getElementById('jot-modal-submit');
+    bodyEl.addEventListener('input', () => {
+        document.getElementById('jot-char-count').textContent = String(bodyEl.value.length);
+        submitEl.disabled = bodyEl.value.trim().length === 0;
+    });
+
+    submitEl.addEventListener('click', submitJotModal);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeJotModal();
+    });
+}
+            
             if (document.readyState === "loading") {
                 document.addEventListener("DOMContentLoaded", init);
             } else {

@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pages — The Whacky Rack</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <style>
+        :root {
+            --bg: #f7f5ef;
+            --card: #ffffff;
+            --text: #202020;
+            --muted: #777;
+            --accent: #ff5a36;
+            --accent-dark: #e84625;
+            --border: #e8e4dc;
+            --pill: #fff0eb;
+            --shadow: 0 8px 25px rgba(0, 0, 0, .06);
+            --green: #16a34a;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        a { color: inherit; text-decoration: none; }
+
+        /* ---------------- HEADER ---------------- */
+        header {
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header-inner {
+            max-width: 1250px; margin: auto; padding: 16px 22px;
+            display: flex; align-items: center; justify-content: space-between; gap: 20px;
+        }
+        .logo { font-size: 25px; font-weight: 900; letter-spacing: -1px; white-space: nowrap; }
+        .logo span { color: var(--accent); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .nav-link {
+            font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px;
+            border: 1px solid var(--border); background: #fff; transition: .2s ease; white-space: nowrap;
+        }
+        .nav-link:hover { border-color: #bbb; }
+        .nav-link.active { background: #222; color: #fff; border-color: #222; }
+
+        /* ---------------- HERO ---------------- */
+        .hero {
+            max-width: 1050px; margin: auto; padding: 55px 22px 20px; text-align: center;
+        }
+        .hero-kicker {
+            display: inline-block; padding: 7px 13px; background: #222; color: #fff;
+            border-radius: 50px; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+            text-transform: uppercase; margin-bottom: 18px;
+        }
+        .hero h1 {
+            margin: 0; font-size: clamp(40px, 6vw, 68px); line-height: 1; letter-spacing: -3px;
+            font-weight: 950;
+        }
+        .hero h1 span { color: var(--accent); }
+        .hero p {
+            max-width: 720px; margin: 22px auto 0; color: #555; font-size: 16px; line-height: 1.75;
+        }
+
+        /* ---------------- CREATE CTA ---------------- */
+        .create-cta-wrap { max-width: 1250px; margin: 30px auto 12px; padding: 0 22px; }
+        .create-cta { border-radius: 20px; overflow: hidden; }
+        .create-cta-inner {
+            padding: 26px 30px; display: flex; align-items: center;
+            gap: 20px; flex-wrap: wrap;
+        }
+        .create-cta-icon { font-size: 40px; line-height: 1; flex-shrink: 0; }
+        .create-cta-text { flex: 1; min-width: 220px; }
+        .create-cta-text strong {
+            display: block; font-size: 18px; font-weight: 900;
+            color: var(--text); letter-spacing: -.3px; margin-bottom: 4px;
+        }
+        .create-cta-text span {
+            font-size: 13px; color: #6b4a2d; line-height: 1.6;
+        }
+        .create-cta-btn {
+            background: var(--accent); color: #fff; border: 1px solid var(--accent);
+            padding: 13px 24px; border-radius: 50px; font-family: inherit;
+            font-size: 13px; font-weight: 800; cursor: pointer;
+            white-space: nowrap; transition: .2s ease;
+            flex-shrink: 0;
+            text-decoration: none;
+            display: inline-flex; align-items: center;
+        }
+        .create-cta-btn:hover {
+            background: var(--accent-dark); border-color: var(--accent-dark);
+        }
+        .create-cta-btn.ghost {
+            background: #fff; color: #333; border-color: var(--border);
+        }
+        .create-cta-btn.ghost:hover { border-color: #bbb; }
+
+        #cta-eligible {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffe4d3 100%);
+            border: 1px solid #ffd0b8;
+        }
+        #cta-eligible .create-cta-icon { font-size: 40px; }
+
+        #cta-locked {
+            background: #fafafa;
+            border: 1px dashed var(--border);
+        }
+        #cta-locked .create-cta-icon { font-size: 34px; opacity: .55; }
+        #cta-locked .create-cta-text strong { color: #555; font-size: 15px; letter-spacing: -.2px; }
+        #cta-locked .create-cta-text span { color: #777; }
+
+        #cta-signin {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border: 1px solid var(--border);
+        }
+        #cta-signin .create-cta-icon { font-size: 34px; opacity: .7; }
+        #cta-signin .create-cta-text strong { color: #333; font-size: 16px; }
+        #cta-signin .create-cta-text span { color: #555; }
+
+        #cta-loading .create-cta-inner { padding: 20px 30px; min-height: 90px; }
+        #cta-loading {
+            background: #fafafa;
+            border: 1px dashed var(--border);
+        }
+        #cta-loading .cta-skeleton {
+            height: 14px; width: 40%; background: #eee; border-radius: 7px;
+            animation: ctaSkel 1.4s ease-in-out infinite;
+        }
+        @keyframes ctaSkel {
+            0%, 100% { opacity: .6; }
+            50%      { opacity: .3; }
+        }
+
+        /* ---------------- CONTROLS ---------------- */
+        .controls-wrapper { max-width: 1250px; margin: 24px auto 20px; padding: 0 22px; }
+        .controls {
+            background: #fff; border: 1px solid var(--border); border-radius: 18px;
+            padding: 14px 15px; display: flex; gap: 12px; align-items: center;
+            box-shadow: var(--shadow); flex-wrap: wrap;
+        }
+        .search-box { flex: 1; min-width: 220px; }
+        .search-box input {
+            width: 100%; height: 46px; border: 1px solid var(--border);
+            border-radius: 12px; padding: 0 15px; font-size: 14px;
+            font-family: inherit; outline: none; background: #fafafa;
+        }
+        .search-box input:focus { border-color: var(--accent); background: #fff; }
+        .controls select {
+            height: 46px; border: 1px solid var(--border); border-radius: 12px;
+            padding: 0 13px; font-size: 14px; font-family: inherit;
+            background: #fafafa; cursor: pointer; outline: none;
+        }
+
+        /* ---------------- CATEGORY BAR ---------------- */
+        .category-bar {
+            max-width: 1250px; margin: 0 auto 28px; padding: 0 22px;
+            display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+        }
+        .category-bar::-webkit-scrollbar { display: none; }
+        .category-btn {
+            border: 1px solid var(--border); background: #fff; padding: 9px 16px;
+            border-radius: 50px; font-size: 13px; font-weight: 700;
+            white-space: nowrap; cursor: pointer; font-family: inherit;
+            color: var(--text); transition: .2s ease;
+        }
+        .category-btn:hover { border-color: #bbb; }
+        .category-btn.active { background: #222; color: #fff; border-color: #222; }
+
+        /* ---------------- PAGES ---------------- */
+        .pages-wrap { max-width: 1250px; margin: auto; padding: 0 22px 70px; }
+        .results-info {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 18px; color: var(--muted); font-size: 13px;
+            gap: 12px; flex-wrap: wrap;
+        }
+
+        .page-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+        @media (max-width: 1000px) { .page-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px)  { .page-grid { grid-template-columns: 1fr; } }
+
+        .page-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform .2s ease, box-shadow .2s ease;
+            color: inherit;
+        }
+        .page-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, .09);
+        }
+
+        /* Cover — color class applied by JS */
+        .page-cover-link { display: block; }
+        .page-cover {
+            height: 92px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            overflow: hidden;
+        }
+        .page-cover::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,.35) 0%, transparent 25%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,.3) 0%, transparent 25%);
+            pointer-events: none;
+        }
+        .page-cover-emoji {
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,.15));
+            position: relative;
+            z-index: 1;
+        }
+        /* Color classes matching the DB enum */
+        .page-cover.color-peach    { background: linear-gradient(135deg, #f6d9b6, #f0b878); }
+        .page-cover.color-pink     { background: linear-gradient(135deg, #ffd6e0, #ffb4c6); }
+        .page-cover.color-blue     { background: linear-gradient(135deg, #c7e6f2, #a6d4e8); }
+        .page-cover.color-green    { background: linear-gradient(135deg, #cdebc1, #a7d490); }
+        .page-cover.color-lavender { background: linear-gradient(135deg, #e9dcf5, #d4c0e8); }
+        .page-cover.color-cream    { background: linear-gradient(135deg, #fff0d1, #f8dcb0); }
+        .page-cover.color-sky      { background: linear-gradient(135deg, #c8e1f6, #a6c4e6); }
+        .page-cover.color-mint     { background: linear-gradient(135deg, #c8ecdc, #9fd6bd); }
+        .page-cover.color-coral    { background: linear-gradient(135deg, #ffc7ba, #ff9d85); }
+        .page-cover.color-gold     { background: linear-gradient(135deg, #f6e1a8, #e6c569); }
+        .page-cover.color-default  { background: linear-gradient(135deg, #e8e4dc, #d4d0c8); }
+
+        .page-body {
+            padding: 16px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .page-name {
+            margin: 0 0 3px;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -.3px;
+            line-height: 1.3;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            color: var(--text);
+        }
+        .page-name:hover { color: var(--accent-dark); }
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: #1e40af;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .page-handle {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .page-handle a:hover { color: var(--accent-dark); }
+        .page-category-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            background: var(--pill);
+            color: var(--accent-dark);
+            border-radius: 50px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            align-self: flex-start;
+            margin-bottom: 10px;
+        }
+        .page-desc {
+            font-size: 13px;
+            line-height: 1.55;
+            color: #555;
+            margin: 0 0 14px;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .page-stats {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+        .page-stats strong { color: #333; font-weight: 800; }
+
+        .page-actions { display: flex; gap: 8px; }
+        .page-btn {
+            flex: 1;
+            padding: 9px 14px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s ease;
+            text-align: center;
+            text-decoration: none;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .page-btn.follow {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .page-btn.follow:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .page-btn.follow.done {
+            background: #fff;
+            color: var(--green);
+            border-color: var(--green);
+        }
+        .page-btn.follow:disabled { opacity: .6; cursor: not-allowed; }
+        .page-btn.visit {
+            background: #fff;
+            color: #444;
+            border-color: var(--border);
+        }
+        .page-btn.visit:hover { border-color: #bbb; }
+        .page-btn.owner-pill {
+            background: #f1eee8;
+            color: var(--muted);
+            border-color: #f1eee8;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--muted);
+            font-size: 14px;
+            grid-column: 1 / -1;
+        }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+        .empty-state .emoji { font-size: 42px; margin-bottom: 12px; }
+        .empty-state h2 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
+        .empty-state p { margin: 0; font-size: 13px; line-height: 1.6; }
+
+        /* ---------------- MODAL ---------------- */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .55);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal.open { display: flex; }
+
+        .modal-inner {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px 30px 24px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            position: relative;
+            animation: modalIn .18s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 12px; right: 12px;
+            width: 34px; height: 34px;
+            border: 0;
+            background: #f1eee8;
+            border-radius: 50%;
+            font-size: 20px; line-height: 1;
+            cursor: pointer; color: #555;
+            display: flex; align-items: center; justify-content: center;
+            font-family: inherit;
+            transition: .15s ease;
+        }
+        .modal-close:hover { background: #e8e4dc; color: #222; }
+        .modal h3 {
+            margin: 0 0 6px;
+            font-size: 22px; font-weight: 900; letter-spacing: -.3px;
+        }
+        .modal .modal-sub {
+            margin: 0 0 18px;
+            font-size: 13px; color: #666; line-height: 1.55;
+        }
+        .modal label {
+            display: block;
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: .4px; color: #555;
+            margin: 14px 0 6px;
+        }
+        .modal label .optional {
+            color: #aaa; font-weight: 600; text-transform: none;
+            letter-spacing: 0; font-size: 11px;
+        }
+        .modal input[type=text],
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 11px 13px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            color: var(--text);
+            transition: .2s ease;
+        }
+        .modal input:focus,
+        .modal select:focus,
+        .modal textarea:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .modal textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.5;
+        }
+        .modal .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 600px) { .modal .field-grid { grid-template-columns: 1fr; } }
+
+        .handle-input-wrap { display: flex; align-items: center; gap: 0; }
+        .handle-prefix {
+            padding: 11px 10px 11px 13px;
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-right: 0;
+            border-radius: 12px 0 0 12px;
+            font-family: ui-monospace, monospace;
+            font-size: 13px;
+            color: #777;
+            flex-shrink: 0;
+        }
+        .handle-input-wrap input {
+            border-radius: 0 12px 12px 0 !important;
+            font-family: ui-monospace, monospace !important;
+        }
+        .handle-hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            transition: .15s ease;
+            font-family: inherit;
+        }
+        .color-swatch:hover { transform: scale(1.05); }
+        .color-swatch.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 90, 54, .2);
+        }
+        .color-swatch::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: 4px;
+            left: 0; right: 0;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            color: rgba(0,0,0,.55);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .btn-ghost-sm {
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 12px;
+            background: transparent;
+            color: #444;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: .2s ease;
+        }
+        .btn-ghost-sm:hover { border-color: #bbb; }
+        .btn-primary-sm {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 12px;
+            background: var(--accent);
+            color: #fff;
+            border: 1px solid var(--accent);
+            cursor: pointer;
+            transition: .2s ease;
+        }
+        .btn-primary-sm:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+        .btn-primary-sm:disabled { opacity: .55; cursor: not-allowed; }
+
+        .modal-status {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.55;
+            display: none;
+        }
+        .modal-status.show { display: block; }
+        .modal-status.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* ---------------- TOAST ---------------- */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 12px 20px;
+            border-radius: 50px;
+            background: #222;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+            animation: toastIn .2s ease-out;
+        }
+        .toast.ok { background: var(--green); }
+        .toast.err { background: #dc2626; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------------- FOOTER ---------------- */
+        footer { background: #222; color: #fff; padding: 40px 22px; text-align: center; margin-top: 40px; }
+        .footer-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+        .footer-title span { color: var(--accent); }
+        footer p { max-width: 650px; margin: auto; color: #bbb; font-size: 12px; line-height: 1.7; }
+        .footer-links { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; }
+        .footer-links a { color: #bbb; font-weight: 700; transition: .2s ease; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-disclosure { margin-top: 18px; font-size: 11px; color: #888; }
+
+        /* ---------------- MOBILE ---------------- */
+        @media (max-width: 700px) {
+            .header-inner { padding: 13px 15px; flex-wrap: wrap; }
+            .logo { font-size: 21px; }
+            .nav-link { font-size: 11px; padding: 7px 11px; }
+            .hero { padding: 40px 18px 20px; }
+            .hero h1 { font-size: 44px; letter-spacing: -2px; }
+            .hero p { font-size: 14px; line-height: 1.65; }
+            .create-cta-wrap { padding: 0 15px; }
+            .create-cta-inner { padding: 20px; gap: 14px; }
+            .create-cta-icon { font-size: 32px; }
+            .create-cta-text strong { font-size: 16px; }
+            .create-cta-btn { width: 100%; justify-content: center; text-align: center; }
+            .controls-wrapper { padding: 0 15px; }
+            .controls { flex-direction: column; align-items: stretch; border-radius: 15px; }
+            .category-bar { padding: 0 15px; }
+            .pages-wrap { padding: 0 15px 55px; }
+            .page-cover { height: 78px; font-size: 38px; }
+            .page-body { padding: 14px 16px; }
+            .page-name { font-size: 15px; }
+            .modal-inner { padding: 22px 20px 18px; border-radius: 16px; }
+            .modal h3 { font-size: 19px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="logo">The <span>Whacky</span> Rack</a>
+            <div class="header-right">
+                <a href="index.html" class="nav-link">Shop</a>
+                <a href="yap.html" class="nav-link">Yap it!</a>
+                <a href="tape.html" class="nav-link">Tape it!</a>
+                <a href="pages.html" class="nav-link active">Pages</a>
+                <a href="search-users.html" class="nav-link">People</a>
+                <a href="about.html" class="nav-link">About</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-kicker">Pages</div>
+        <h1>Follow the <span>curators</span></h1>
+        <p>
+            Pages are channels started by members of the Rack — dedicated to a craft, a topic,
+            a niche. Follow one, and its posts land in your feed. Every page is a small magazine,
+            run by someone who cares about that one specific thing.
+        </p>
+    </section>
+
+    <section class="create-cta-wrap">
+        <div class="create-cta" id="create-cta"></div>
+    </section>
+
+    <div class="controls-wrapper">
+        <div class="controls">
+            <div class="search-box">
+                <input type="search" id="search" placeholder="Search pages by name or topic…" autocomplete="off">
+            </div>
+            <select id="sort" aria-label="Sort pages">
+                <option value="popular">Most followed</option>
+                <option value="active">Most active</option>
+                <option value="new">Newest</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="category-bar" id="category-bar"></div>
+
+    <main class="pages-wrap">
+        <div class="results-info">
+            <span id="result-count">Loading…</span>
+            <span>Every page is a small magazine.</span>
+        </div>
+        <div class="page-grid" id="page-grid">
+            <div class="loading">Loading pages…</div>
+        </div>
+    </main>
+
+    <!-- Create Page modal -->
+    <div class="modal" id="create-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-inner">
+            <button class="modal-close" id="create-modal-close" type="button" aria-label="Close">×</button>
+            <h3>Start a page</h3>
+            <p class="modal-sub">Pick a name, grab a handle, choose a category. You can change most of this later.</p>
+
+            <form id="create-form" novalidate>
+                <label for="cf-name">Page name</label>
+                <input id="cf-name" type="text" maxlength="60" placeholder="e.g. The Print Peddler" required>
+
+                <label for="cf-handle">Handle</label>
+                <div class="handle-input-wrap">
+                    <span class="handle-prefix">@</span>
+                    <input id="cf-handle" type="text" maxlength="30" placeholder="the_print_peddler" required>
+                </div>
+                <div class="handle-hint">3-30 chars · lowercase letters, numbers, underscores</div>
+
+                <label for="cf-category">Category</label>
+                <select id="cf-category" required></select>
+
+                <label for="cf-description">Description <span class="optional">(optional)</span></label>
+                <textarea id="cf-description" maxlength="500" placeholder="What is your page about?"></textarea>
+
+                <div class="field-grid">
+                    <div>
+                        <label for="cf-avatar-emoji">Avatar emoji <span class="optional">(optional)</span></label>
+                        <input id="cf-avatar-emoji" type="text" maxlength="8" placeholder="📓">
+                    </div>
+                    <div>
+                        <label for="cf-cover-emoji">Cover emoji <span class="optional">(optional)</span></label>
+                        <input id="cf-cover-emoji" type="text" maxlength="8" placeholder="📓">
+                    </div>
+                </div>
+
+                <label>Cover color</label>
+                <div class="color-picker" id="cf-colors"></div>
+
+                <div class="modal-status" id="cf-status"></div>
+
+                <div class="modal-actions">
+                    <button class="btn-ghost-sm" type="button" id="create-modal-cancel">Cancel</button>
+                    <button class="btn-primary-sm" type="submit" id="create-submit">Create page</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer>
+        <div class="footer-title">
+            The <span>Whacky</span> Rack
+        </div>
+        <p>
+            We collect weird, wonderful, funny and completely unnecessary products
+            from around the internet. Some links on this site are affiliate links,
+            which means we may earn a commission if you make a purchase through them,
+            at no additional cost to you.
+        </p>
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="cookies.html">Cookie Policy</a>
+            <a href="disclosure.html">Affiliate Disclosure</a>
+            <a href="grievance.html">Grievance Officer</a>
+        </div>
+        <div class="footer-disclosure">
+            Products and availability may change depending on Amazon.com policies.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="header.js"></script>
+    <script src="auth.js"></script>
+    <script src="consent.js"></script>
+
+    <script>
+        (function() {
+            const sb = window.wr ? window.wr.sb : null;
+            if (!sb) {
+                document.body.insertAdjacentHTML('beforeend',
+                    '<div style="padding:40px; text-align:center; color:#991b1b;">Auth library failed to load. Refresh to try again.</div>');
+                return;
+            }
+
+            /* ---------------- State ---------------- */
+            let session = null;
+            let me = null;          // my profile (rank, badge_level)
+            let categories = [];    // [{slug, label}]
+            let pages = [];         // list_pages rows
+            let currentCategory = "";
+            let currentSearch = "";
+            let currentSort = "popular";
+            let myEffectiveBadge = "citizen";
+
+            const els = {
+                cta: document.getElementById("create-cta"),
+                categoryBar: document.getElementById("category-bar"),
+                grid: document.getElementById("page-grid"),
+                resultCount: document.getElementById("result-count"),
+                search: document.getElementById("search"),
+                sort: document.getElementById("sort"),
+                toastBox: document.getElementById("toast-container"),
+                createModal: document.getElementById("create-modal"),
+                createForm: document.getElementById("create-form"),
+                createStatus: document.getElementById("cf-status"),
+                createSubmit: document.getElementById("create-submit"),
+                createClose: document.getElementById("create-modal-close"),
+                createCancel: document.getElementById("create-modal-cancel"),
+                cfName: document.getElementById("cf-name"),
+                cfHandle: document.getElementById("cf-handle"),
+                cfCategory: document.getElementById("cf-category"),
+                cfDescription: document.getElementById("cf-description"),
+                cfAvatarEmoji: document.getElementById("cf-avatar-emoji"),
+                cfCoverEmoji: document.getElementById("cf-cover-emoji"),
+                cfColors: document.getElementById("cf-colors")
+            };
+
+            /* ---------------- Utils ---------------- */
+            function esc(s) {
+                return String(s ?? "").replace(/[&<>"']/g, c => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                }[c]));
+            }
+            function toast(msg, kind = "ok") {
+                const el = document.createElement("div");
+                el.className = "toast " + kind;
+                el.textContent = msg;
+                els.toastBox.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+            function computeEffectiveBadge(profile) {
+                if (!profile) return "citizen";
+                if (profile.badge_level) return profile.badge_level;
+                const r = Number(profile.rank) || 9999;
+                if (r <= 4) return "founder";
+                if (r <= 100) return "royal";
+                return "citizen";
+            }
+            function suggestHandle(name) {
+                return String(name || "")
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "_")
+                    .replace(/^_+|_+$/g, "")
+                    .slice(0, 30) || "page";
+            }
+            function getCoverClass(color) {
+                const allowed = ["peach","pink","blue","green","lavender","cream","sky","mint","coral","gold"];
+                return allowed.includes(color) ? `color-${color}` : "color-default";
+            }
+            function initials(name) {
+                const p = String(name || "?").replace(/[^A-Za-z0-9]/g, " ").trim().split(/\s+/);
+                return (p[0]?.[0] || "?").toUpperCase();
+            }
+
+            /* ---------------- Loaders ---------------- */
+            async function loadSession() {
+                try {
+                    const { data: { session: s } } = await sb.auth.getSession();
+                    session = s;
+                } catch (e) {
+                    session = null;
+                }
+            }
+
+            async function loadProfile() {
+                if (!session) { me = null; return; }
+                // auth.js caches the profile — reuse if available, otherwise fetch fresh
+                const cached = window.wr && window.wr.getProfile && window.wr.getProfile();
+                if (cached && cached.id === session.user.id) {
+                    me = cached;
+                } else {
+                    const { data } = await sb.from("profiles")
+                        .select("id, username, rank, badge_level")
+                        .eq("id", session.user.id)
+                        .maybeSingle();
+                    me = data || null;
+                }
+                myEffectiveBadge = computeEffectiveBadge(me);
+            }
+
+            async function loadCategories() {
+                const { data, error } = await sb.from("page_categories")
+                    .select("slug, label")
+                    .eq("is_active", true)
+                    .order("sort_order", { ascending: true });
+                if (error) { console.error("categories:", error); categories = []; return; }
+                categories = data || [];
+            }
+
+            async function loadPages() {
+                const args = {
+                    p_category: currentCategory || null,
+                    p_search: currentSearch || null,
+                    p_sort: currentSort,
+                    p_limit: 60,
+                    p_offset: 0
+                };
+                const { data, error } = await sb.rpc("list_pages", args);
+                if (error) {
+                    console.error("list_pages:", error);
+                    els.grid.innerHTML = `<div class="empty-state">
+                        <div class="emoji">⚠️</div>
+                        <h2>Couldn't load pages</h2>
+                        <p>${esc(error.message || "Something went wrong.")}</p>
+                    </div>`;
+                    els.resultCount.textContent = "0 pages";
+                    return;
+                }
+                pages = data || [];
+            }
+
+            /* ---------------- Render: CTA ---------------- */
+            function renderCTA() {
+                const cta = els.cta;
+
+                if (!session) {
+                    cta.innerHTML = `
+                        <div class="create-cta-inner" id="cta-signin">
+                            <div class="create-cta-icon">✍️</div>
+                            <div class="create-cta-text">
+                                <strong>Sign in to start a page</strong>
+                                <span>Pages are created by members who've reached Royal rank. Sign in to see if you're eligible.</span>
+                            </div>
+                            <a class="create-cta-btn" href="login.html">Sign in →</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (myEffectiveBadge === "royal" || myEffectiveBadge === "founder") {
+                    cta.innerHTML = `
+                        <div class="create-cta-inner" id="cta-eligible">
+                            <div class="create-cta-icon">✨</div>
+                            <div class="create-cta-text">
+                                <strong>Start your own page</strong>
+                                <span>You're a ${myEffectiveBadge === "founder" ? "Founder" : "Royal"} — you can launch a page on any topic you love. Pick a category, write a one-line pitch, and start posting.</span>
+                            </div>
+                            <button class="create-cta-btn" type="button" id="cta-create-btn">Create a page →</button>
+                        </div>
+                    `;
+                    document.getElementById("cta-create-btn").addEventListener("click", openCreateModal);
+                    return;
+                }
+
+                cta.innerHTML = `
+                    <div class="create-cta-inner" id="cta-locked">
+                        <div class="create-cta-icon">🔒</div>
+                        <div class="create-cta-text">
+                            <strong>Page creation is a Royal+ feature</strong>
+                            <span>Reach the Royal rank (top 100) to unlock page creation. Keep contributing — you're on the way. In the meantime, you can follow any page below.</span>
+                        </div>
+                        <a class="create-cta-btn ghost" href="profile.html">View your rank →</a>
+                    </div>
+                `;
+            }
+
+            /* ---------------- Render: category bar ---------------- */
+            function renderCategoryBar() {
+                const allActive = currentCategory === "";
+                const html = `
+                    <button class="category-btn${allActive ? " active" : ""}" data-cat="">All</button>
+                    ${categories.map(c => `
+                        <button class="category-btn${currentCategory === c.slug ? " active" : ""}" data-cat="${esc(c.slug)}">${esc(c.label)}</button>
+                    `).join("")}
+                `;
+                els.categoryBar.innerHTML = html;
+
+                els.categoryBar.querySelectorAll("[data-cat]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        currentCategory = btn.dataset.cat;
+                        renderCategoryBar();
+                        reloadPages();
+                    });
+                });
+            }
+
+            /* ---------------- Render: grid ---------------- */
+            function renderGrid() {
+                if (!pages || pages.length === 0) {
+                    els.grid.innerHTML = `
+                        <div class="empty-state">
+                            <div class="emoji">${currentSearch ? "🔍" : "📄"}</div>
+                            <h2>${currentSearch ? `Nothing matches "${esc(currentSearch)}"` : "No pages yet"}</h2>
+                            <p>${currentSearch
+                                ? "Try a different word, or clear the search to see all pages."
+                                : "Be the first to start one — Royal members can create pages today."}</p>
+                        </div>
+                    `;
+                    els.resultCount.textContent = "0 pages";
+                    return;
+                }
+
+                els.resultCount.textContent = `${pages.length} page${pages.length === 1 ? "" : "s"}`;
+
+                els.grid.innerHTML = pages.map(p => {
+                    const coverEmoji = p.cover_emoji || p.avatar_emoji || "📄";
+                    const coverClass = getCoverClass(p.cover_color);
+                    const ownerInitials = initials(p.owner_username || "?");
+
+                    // Action button depends on ownership / follow state
+                    let actionHtml;
+                    if (p.is_owner) {
+                        actionHtml = `<span class="page-btn owner-pill">Your page</span>`;
+                    } else if (p.is_following) {
+                        actionHtml = `<button class="page-btn follow done" type="button"
+                            data-action="follow" data-page-id="${esc(p.id)}">Following ✓</button>`;
+                    } else {
+                        actionHtml = `<button class="page-btn follow" type="button"
+                            data-action="follow" data-page-id="${esc(p.id)}">+ Follow</button>`;
+                    }
+
+                    return `
+                        <article class="page-card">
+                            <a class="page-cover-link" href="page.html?id=${esc(p.id)}" aria-label="Open ${esc(p.name)}">
+                                <div class="page-cover ${coverClass}">
+                                    <span class="page-cover-emoji">${esc(coverEmoji)}</span>
+                                </div>
+                            </a>
+                            <div class="page-body">
+                                <a href="page.html?id=${esc(p.id)}">
+                                    <h3 class="page-name">
+                                        ${esc(p.name)}
+                                        ${p.is_verified ? `<span class="verify-badge" title="Verified page">✓</span>` : ""}
+                                    </h3>
+                                </a>
+                                <div class="page-handle">
+                                    @${esc(p.handle)} · <a href="profile.html?id=${esc(p.owner_id)}">${esc(p.owner_username || "unknown")}</a>
+                                </div>
+                                <span class="page-category-pill">${esc(p.category_label || p.category)}</span>
+                                <p class="page-desc">${esc(p.description || "No description yet.")}</p>
+                                <div class="page-stats">
+                                    <span>👥 <strong>${(p.follower_count || 0).toLocaleString()}</strong> followers</span>
+                                    <span>📝 <strong>${p.post_count || 0}</strong> posts</span>
+                                </div>
+                                <div class="page-actions">
+                                    ${actionHtml}
+                                    <a class="page-btn visit" href="page.html?id=${esc(p.id)}">Visit →</a>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+            }
+
+            /* ---------------- Reload loop ---------------- */
+            async function reloadPages() {
+                els.grid.innerHTML = `<div class="loading">Loading pages…</div>`;
+                await loadPages();
+                renderGrid();
+            }
+
+            /* ---------------- Follow toggle ---------------- */
+            async function handleFollow(pageId, btn) {
+                if (!session) {
+                    toast("Sign in to follow pages.", "err");
+                    setTimeout(() => { window.location.href = "login.html"; }, 900);
+                    return;
+                }
+
+                const p = pages.find(x => x.id === pageId);
+                if (!p || p.is_owner) return;
+
+                btn.disabled = true;
+                const wasFollowing = p.is_following;
+
+                try {
+                    const { data, error } = await sb.rpc("toggle_page_follow", { p_page_id: pageId });
+                    if (error) throw error;
+
+                    const nowFollowing = data === true;
+                    p.is_following = nowFollowing;
+                    p.follower_count = nowFollowing
+                        ? (p.follower_count || 0) + 1
+                        : Math.max(0, (p.follower_count || 0) - 1);
+
+                    toast(nowFollowing ? "Following." : "Unfollowed.", "ok");
+                    renderGrid();
+                } catch (err) {
+                    console.error("toggle_page_follow:", err);
+                    toast(err.message || "Couldn't update follow.", "err");
+                    btn.disabled = false;
+                }
+            }
+
+            /* ---------------- Create modal ---------------- */
+            let handleTouched = false;
+            let selectedColor = "";
+
+            function resetCreateForm() {
+                els.createForm.reset();
+                els.cfCategory.innerHTML = categories.map(c =>
+                    `<option value="${esc(c.slug)}">${esc(c.label)}</option>`
+                ).join("");
+                els.cfColors.innerHTML = "";
+                selectedColor = "";
+                handleTouched = false;
+                els.createStatus.className = "modal-status";
+                els.createStatus.textContent = "";
+                els.createSubmit.disabled = false;
+                els.createSubmit.textContent = "Create page";
+                renderColorSwatches();
+            }
+
+            function renderColorSwatches() {
+                const colors = [
+                    ["peach",    "#f6d9b6"],
+                    ["pink",     "#ffd6e0"],
+                    ["blue",     "#c7e6f2"],
+                    ["green",    "#cdebc1"],
+                    ["lavender", "#e9dcf5"],
+                    ["cream",    "#fff0d1"],
+                    ["sky",      "#c8e1f6"],
+                    ["mint",     "#c8ecdc"],
+                    ["coral",    "#ffc7ba"],
+                    ["gold",     "#f6e1a8"]
+                ];
+                els.cfColors.innerHTML = colors.map(([slug, hex]) => `
+                    <button type="button" class="color-swatch${selectedColor === slug ? " selected" : ""}"
+                            data-color="${esc(slug)}"
+                            style="background: linear-gradient(135deg, ${hex}, #ffffff)"
+                            data-label="${esc(slug)}"
+                            aria-label="${esc(slug)}"></button>
+                `).join("");
+                els.cfColors.querySelectorAll("[data-color]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        selectedColor = btn.dataset.color;
+                        renderColorSwatches();
+                    });
+                });
+            }
+
+            function openCreateModal() {
+                if (!session) { window.location.href = "login.html"; return; }
+                if (myEffectiveBadge !== "royal" && myEffectiveBadge !== "founder") {
+                    toast("Royal rank or above required.", "err");
+                    return;
+                }
+                if (categories.length === 0) {
+                    toast("Categories not loaded yet — try again in a moment.", "err");
+                    return;
+                }
+                resetCreateForm();
+                els.createModal.classList.add("open");
+                els.createModal.setAttribute("aria-hidden", "false");
+                setTimeout(() => els.cfName.focus(), 100);
+            }
+
+            function closeCreateModal() {
+                els.createModal.classList.remove("open");
+                els.createModal.setAttribute("aria-hidden", "true");
+            }
+
+            function wireCreateForm() {
+                els.cfName.addEventListener("input", () => {
+                    if (!handleTouched) {
+                        els.cfHandle.value = suggestHandle(els.cfName.value);
+                    }
+                });
+                els.cfHandle.addEventListener("input", () => {
+                    handleTouched = true;
+                    // sanitize: lowercase, only a-z 0-9 _
+                    els.cfHandle.value = els.cfHandle.value.toLowerCase().replace(/[^a-z0-9_]/g, "_");
+                });
+
+                els.createClose.addEventListener("click", closeCreateModal);
+                els.createCancel.addEventListener("click", closeCreateModal);
+                els.createModal.addEventListener("click", (e) => {
+                    if (e.target === els.createModal) closeCreateModal();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && els.createModal.classList.contains("open")) closeCreateModal();
+                });
+
+                els.createForm.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    els.createStatus.className = "modal-status";
+
+                    const name = els.cfName.value.trim();
+                    const handle = els.cfHandle.value.trim().toLowerCase();
+                    const category = els.cfCategory.value;
+                    const description = els.cfDescription.value.trim();
+                    const avatarEmoji = els.cfAvatarEmoji.value.trim();
+                    const coverEmoji = els.cfCoverEmoji.value.trim();
+                    const coverColor = selectedColor || null;
+
+                    if (name.length < 2 || name.length > 60) {
+                        showCreateErr("Name must be 2-60 characters.");
+                        return;
+                    }
+                    if (!/^[a-z0-9_]{3,30}$/.test(handle)) {
+                        showCreateErr("Handle must be 3-30 lowercase letters, numbers, or underscores.");
+                        return;
+                    }
+                    if (!category) {
+                        showCreateErr("Pick a category.");
+                        return;
+                    }
+                    if (description.length > 500) {
+                        showCreateErr("Description must be 500 characters or fewer.");
+                        return;
+                    }
+
+                    els.createSubmit.disabled = true;
+                    els.createSubmit.textContent = "Creating…";
+
+                    try {
+                        const { data, error } = await sb.rpc("create_page", {
+                            p_name: name,
+                            p_handle: handle,
+                            p_category: category,
+                            p_description: description || null,
+                            p_avatar_emoji: avatarEmoji || null,
+                            p_cover_emoji: coverEmoji || null,
+                            p_cover_color: coverColor
+                        });
+                        if (error) throw error;
+
+                        toast("Page created!", "ok");
+                        closeCreateModal();
+                        // After create — reload with 'new' sort so the fresh page shows at the top.
+                        // (When page.html ships in Phase 3, this becomes: window.location.href = `page.html?id=${data}`)
+                        currentSort = "new";
+                        els.sort.value = "new";
+                        await reloadPages();
+                    } catch (err) {
+                        console.error("create_page:", err);
+                        showCreateErr(err.message || "Could not create page.");
+                        els.createSubmit.disabled = false;
+                        els.createSubmit.textContent = "Create page";
+                    }
+                });
+            }
+
+            function showCreateErr(msg) {
+                els.createStatus.className = "modal-status show err";
+                els.createStatus.textContent = msg;
+            }
+
+            /* ---------------- Click delegation on grid ---------------- */
+            els.grid.addEventListener("click", (e) => {
+                const btn = e.target.closest('[data-action="follow"]');
+                if (!btn) return;
+                e.preventDefault();
+                handleFollow(btn.dataset.pageId, btn);
+            });
+
+            /* ---------------- Search & sort ---------------- */
+            let searchTimer = null;
+            els.search.addEventListener("input", () => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    currentSearch = els.search.value.trim();
+                    reloadPages();
+                }, 300);
+            });
+
+            els.sort.addEventListener("change", () => {
+                currentSort = els.sort.value;
+                reloadPages();
+            });
+
+            /* ---------------- Boot ---------------- */
+            async function boot() {
+                await loadSession();
+                await loadCategories();
+                await loadProfile();
+
+                renderCTA();
+                renderCategoryBar();
+                wireCreateForm();
+
+                await reloadPages();
+            }
+
+            boot();
+        })();
+    </script>
+
+</body>
+
+</html>

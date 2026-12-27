@@ -17,7 +17,8 @@
     { href: "letters-globe.html", label: "Globe", active: ["letters-globe.html", "letters.html", "letters-conversation.html"] },
     { href: "yap.html",           label: "Yap it!",    active: ["yap.html", "yap-thread.html"] },
     { href: "tape.html",          label: "Tape it!",   active: ["tape.html", "tape-thread.html"] },
-    { href: "search-users.html",  label: "People",     active: ["search-users.html"] },
+    { href: "pages.html",         label: "Pages",      active: ["pages.html", "page.html"] },
+      { href: "search-users.html",  label: "People",     active: ["search-users.html"] },
     { href: "about.html",         label: "About",      active: ["about.html"] }
   ];
 

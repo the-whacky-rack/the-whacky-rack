@@ -1121,19 +1121,20 @@
             }
 
             async function loadYap() {
-                const {
-                    data,
-                    error
-                } = await sb.from("yaps")
-                    .select(`
-                        id, product_id, target_type, target_id,
-                        title, body, upvotes, downvotes, net_votes,
-                        comment_count, is_deleted, edited_at, created_at,
-                        author:profiles!yaps_author_id_fkey(id, username),
-                        product:products!yaps_product_id_fkey(id, name, image, category, vendor_id)
-                    `)
-                    .eq("id", yapId)
-                    .maybeSingle();
+               const {
+    data,
+    error
+} = await sb.from("yaps")
+    .select(`
+        id, product_id, target_type, target_id, page_id,
+        title, body, upvotes, downvotes, net_votes,
+        comment_count, is_deleted, edited_at, created_at,
+        author:profiles!yaps_author_id_fkey(id, username),
+        product:products!yaps_product_id_fkey(id, name, image, category, vendor_id),
+        page:pages!yaps_page_id_fkey(id, name, handle, avatar_emoji, avatar_url, cover_color, is_verified)
+    `)
+    .eq("id", yapId)
+    .maybeSingle();
 
                 if (error || !data) {
                     root.innerHTML = `<div class="error-card">This Yap doesn't exist. <a href="yap.html">Back to the board →</a></div>`;
@@ -1280,7 +1281,21 @@
                     card.appendChild(deleted);
                     return card;
                 }
-
+function renderAuthorLink(yap) {
+    if (yap.page) {
+        const avatar = yap.page.avatar_emoji || yap.page.cover_color || "📄";
+        return `
+            <a class="yap-author" href="page.html?id=${esc(yap.page.id)}" style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:var(--pill); font-size:12px;">${esc(avatar)}</span>
+                <span>${esc(yap.page.name)}</span>
+                ${yap.page.is_verified ? `<span title="Verified page" style="color:#1e40af; font-weight:900;">✓</span>` : ""}
+            </a>
+        `;
+    }
+    const author = yap.author || {};
+    return `<a class="yap-author" href="profile.html?id=${esc(author.id || "")}">${esc(author.username || "unknown")}</a>`;
+}
+                
                 const author = yap.author || {};
                 const product = yap.product || {};
                 const net = yap.net_votes ?? (yap.upvotes - yap.downvotes);
@@ -1346,11 +1361,11 @@
                             </div>
                         </div>
 
-                        <div class="yap-meta">
-                                                        <a class="yap-author" href="profile.html?id=${esc(author.id)}">${esc(author.username || "unknown")}</a>
-                            ${(product && product.vendor_id && product.vendor_id === author.id) ? `<span class="vendor-pill">VENDOR</span>` : ""}
-                            <span class="yap-dot">·</span>
-                            <span>${esc(timeAgo(yap.created_at))}</span>
+                                            <div class="yap-meta">
+                        ${renderAuthorLink(yap)}
+            ${(product && product.vendor_id && author.id === product.vendor_id) ? `<span class="vendor-pill">VENDOR</span>` : ""}
+            <span class="yap-dot">·</span>
+            <span>${esc(timeAgo(yap.created_at))}</span>
                             ${yap.edited_at ? `<span class="yap-dot">·</span><span class="yap-edited">edited ${esc(timeAgo(yap.edited_at))}</span>` : ""}
 
                                                                                  <div class="yap-actions">

@@ -1218,6 +1218,9 @@
             // Gift Courier state
             let gifts = [];
             let giftsFilter = "all";
+                        // Pages state (Phase 5)
+            let pages = [];
+            let pageFilter = "all";
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -1441,6 +1444,12 @@
                 }
                 gifts = data || [];
             }
+                        async function loadPages() {
+                const args = { p_status: pageFilter, p_limit: 200 };
+                const { data, error } = await sb.rpc("admin_list_pages", args);
+                if (error) { console.error(error); pages = []; return; }
+                pages = data || [];
+            }
             /* ---------------- NPC loaders ---------------- */
             async function loadNpcs() {
                 const {
@@ -1510,7 +1519,7 @@
                 await Promise.all([loadNpcs(), loadNpcStats(), loadNpcQueue()]);
             }
 
-            async function loadAll() {
+                        async function loadAll() {
                 await Promise.all([
                     loadReports(),
                     loadVendors(),
@@ -1519,7 +1528,8 @@
                     loadCountries(),
                     loadLetterReports(),
                     loadLetters(),
-                    loadGifts()
+                    loadGifts(),
+                    loadPages()
                 ]);
             }
 
@@ -1556,6 +1566,9 @@
         <button class="tab-btn ${tab==="gifts"?"active":""}" data-tab="gifts">
           🎁 Gifts<span class="count">${gifts.length}</span>
         </button>
+                <button class="tab-btn ${tab==="pages"?"active":""}" data-tab="pages">
+          📄 Pages<span class="count">${pages.length}</span>
+        </button>
         <button class="tab-btn ${tab==="log"?"active":""}" data-tab="log">
           📜 Mod log
         </button>
@@ -1575,6 +1588,7 @@
                 else if (tab === "categories") content.innerHTML = renderCategories();
                 else if (tab === "letters") content.innerHTML = renderLetters();
                 else if (tab === "gifts") content.innerHTML = renderGifts();
+                     else if (tab === "pages") content.innerHTML = renderPages();
                 else if (tab === "npc") content.innerHTML = renderNpcTab();
                 else content.innerHTML = renderLogs();
                 if (tab === "npc") renderNpcSubContent();
@@ -2394,7 +2408,85 @@
         ${giftsFilter === "all" ? "Add the first gift with the button above." : "Adjust the filter or add a new gift."}
       </div></div>`;
                 }
+            /* ---------- Pages tab ---------- */
+            function renderPages() {
+                const filters = [
+                    ["all", "All"],
+                    ["active", "Active"],
+                    ["inactive", "Inactive"],
+                    ["verified", "Verified"],
+                    ["unverified", "Unverified"]
+                ];
+                const filterBar = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        ${filters.map(([val, label]) => `
+          <button class="tab-btn ${pageFilter === val ? "active" : ""}" style="padding:8px 14px; font-size:12px;"
+            data-page-filter="${val}">${label}</button>
+        `).join("")}
+      </div>
+    `;
 
+                if (pages.length === 0) {
+                    const label = pageFilter === "all" ? "" : esc(pageFilter) + " ";
+                    return filterBar + `<div class="card"><div class="empty">
+        <div class="emoji">📄</div>
+        <strong>No ${label}pages</strong>
+        Nothing to review right now.
+      </div></div>`;
+                }
+
+                const rowsHtml = pages.map(p => {
+                    const actions = [];
+
+                    if (!p.is_verified) {
+                        actions.push(`<button class="rep-btn approve" data-action="verify-page" data-page-id="${esc(p.id)}">✓ Verify</button>`);
+                    } else {
+                        actions.push(`<button class="rep-btn warn" data-action="unverify-page" data-page-id="${esc(p.id)}">Unverify</button>`);
+                    }
+
+                    if (p.is_active) {
+                        actions.push(`<button class="rep-btn remove" data-action="deactivate-page" data-page-id="${esc(p.id)}" data-page-name="${esc(p.name)}">Deactivate</button>`);
+                    } else {
+                        actions.push(`<button class="rep-btn approve" data-action="reactivate-page" data-page-id="${esc(p.id)}">Reactivate</button>`);
+                    }
+
+                    actions.push(`<a class="rep-btn" href="page.html?id=${esc(p.id)}" target="_blank" rel="noopener">View ↗</a>`);
+
+                    const statusPill = p.is_active ? "approved" : "rejected";
+                    const verifiedBadge = p.is_verified ? `<span class="verified-pill" style="margin-left:6px;">✓ Verified</span>` : "";
+                    const deactivationNote = !p.is_active && p.deactivation_reason
+                        ? `<div class="rep-reason" style="margin-top:8px;"><strong>Deactivation reason:</strong> ${esc(p.deactivation_reason)}</div>`
+                        : "";
+
+                    return `
+        <div class="product-row">
+          <div class="product-body" style="padding-left:0;">
+            <h3 class="product-name">
+              ${esc(p.name)}
+              ${verifiedBadge}
+            </h3>
+            <div class="product-meta">
+              @${esc(p.handle)}
+              · <strong>${esc(p.owner_username || "unknown")}</strong>
+              · <span class="country-pill">${esc(p.category_label || p.category)}</span>
+              · <span class="status-pill ${statusPill}">${p.is_active ? "active" : "inactive"}</span>
+            </div>
+            <div class="product-meta">
+              👥 <strong>${p.follower_count || 0}</strong> followers
+              · 📝 <strong>${p.post_count || 0}</strong> posts
+              · Created ${esc(timeAgo(p.created_at))}
+            </div>
+            ${deactivationNote}
+            <div class="vendor-actions" style="margin-top:8px;">
+              ${actions.join("")}
+            </div>
+          </div>
+        </div>
+      `;
+                }).join("");
+
+                return filterBar + `<div class="card">${rowsHtml}</div>`;
+            }
                 const gridHtml = `
       <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;">
         ${filtered.map(g => `
@@ -3156,6 +3248,7 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                     if (tab === "shop") await loadShopProducts();
                     if (tab === "letters") await Promise.all([loadLetterReports(), loadLetters()]);
                     if (tab === "gifts") await loadGifts();
+                    if (tab === "pages") await loadPages();
                     if (tab === "npc") await Promise.all([loadAllNpc(), loadNpcVsRealStats()]);
                     render();
                     return;
@@ -3470,7 +3563,14 @@ ${csvRows}`;
                     render();
                     return;
                 }
-
+                const pgf = e.target.closest("[data-page-filter]");
+                if (pgf) {
+                    pageFilter = pgf.dataset.pageFilter;
+                    await loadPages();
+                    render();
+                    return;
+                }
+                
                 if (e.target.id === "cat-add-btn") {
                     await addCategory();
                     return;
@@ -3852,6 +3952,88 @@ ${csvRows}`;
                     }
                     return;
                 }
+                                // Page actions (Phase 5)
+                if (action === "verify-page") {
+                    btn.disabled = true;
+                    try {
+                        const { error } = await sb.rpc("admin_verify_page", {
+                            p_page_id: btn.dataset.pageId,
+                            p_verified: true
+                        });
+                        if (error) throw error;
+                        toast("Page verified.", "ok");
+                        await loadPages();
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                    }
+                    return;
+                }
+
+                if (action === "unverify-page") {
+                    btn.disabled = true;
+                    try {
+                        const { error } = await sb.rpc("admin_verify_page", {
+                            p_page_id: btn.dataset.pageId,
+                            p_verified: false
+                        });
+                        if (error) throw error;
+                        toast("Page unverified.", "ok");
+                        await loadPages();
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                    }
+                    return;
+                }
+
+                if (action === "deactivate-page") {
+                    const reason = prompt(`Reason for deactivating "${btn.dataset.pageName}"? (min 3 chars)`, "");
+                    if (reason === null) return;
+                    if (reason.trim().length < 3) {
+                        toast("Reason too short.", "err");
+                        return;
+                    }
+                    btn.disabled = true;
+                    try {
+                        const { error } = await sb.rpc("admin_deactivate_page", {
+                            p_page_id: btn.dataset.pageId,
+                            p_reason: reason.trim()
+                        });
+                        if (error) throw error;
+                        toast("Page deactivated.", "ok");
+                        await loadPages();
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                    }
+                    return;
+                }
+
+                if (action === "reactivate-page") {
+                    btn.disabled = true;
+                    try {
+                        const { error } = await sb.rpc("admin_reactivate_page", {
+                            p_page_id: btn.dataset.pageId
+                        });
+                        if (error) throw error;
+                        toast("Page reactivated.", "ok");
+                        await loadPages();
+                        render();
+                    } catch (err) {
+                        console.error(err);
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                    }
+                    return;
+                }
+
 
                 if (["edit-cat", "activate-cat", "deactivate-cat", "delete-cat"].includes(action)) {
                     btn.disabled = true;

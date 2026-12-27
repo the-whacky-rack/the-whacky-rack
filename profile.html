@@ -1266,6 +1266,7 @@
             let savedYapsCount = 0;
             let savedTapesCount = 0;
             let profileTapes = [];
+                        let ownedPages = [];
             let isBlocking = false;
             let questStats = { yaps: 0, tapes: 0, letters: 0, likes: 0 };
             // Passport state
@@ -1468,6 +1469,12 @@
                     count: g.count,
                     last: g.last
                 }));
+            }
+                        async function fetchOwnedPages(profileId) {
+                if (!session || session.user.id !== profileId) return [];
+                const { data, error } = await sb.rpc("get_my_owned_pages");
+                if (error) { console.error("own pages:", error); return []; }
+                return data || [];
             }
                         function applyTheme(theme) {
                 let styleEl = document.getElementById("profile-theme-style");
@@ -2217,7 +2224,29 @@ ${extra}
         </h2>
         ${renderMiniTapeFeed()}
             </div>
-
+${ownedPages.length > 0 || isOwnProfile ? `
+           <div class="card">
+        <h2 class="card-title">
+          Your pages
+          <span class="count">${ownedPages.length}</span>
+        </h2>
+        ${ownedPages.length === 0
+            ? `<p style="font-size:13px; color:var(--muted); margin:0 0 12px; line-height:1.6;">You haven't started a page yet. Royal members can create one on the <a href="pages.html" style="color:var(--accent-dark); font-weight:800; text-decoration:underline;">Pages</a> screen.</p>`
+            : ownedPages.map(p => `
+                <a href="page.html?id=${esc(p.id)}"
+                   style="display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--border); text-decoration:none;">
+                    <div style="width:40px; height:40px; border-radius:10px; background:var(--pill); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">${esc(p.avatar_emoji || p.cover_emoji || "📄")}</div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-weight:800; font-size:14px; color:var(--text);">${esc(p.name)}</div>
+                        <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                            @${esc(p.handle)} · 👥 ${(p.follower_count || 0).toLocaleString()} followers
+                        </div>
+                    </div>
+                    <span style="font-size:18px; color:var(--muted);">→</span>
+                </a>
+            `).join("")}
+            </div>
+           ` : ""}
       <div class="card">
         <h2 class="card-title">🎵 Rack Radio</h2>
         <div id="JFWebsiteWidget-01a28677487070008377ae80fb6ae8cfc121" style="max-width: 100%; overflow-x: auto;"></div>
@@ -2609,7 +2638,8 @@ ${extra}
                         savedYapsCount = yapsRes.count || 0;
                         savedTapesCount = tapesRes.count || 0;
                     }
-
+// P6-2: load owned pages (own profile only)
+                    ownedPages = await fetchOwnedPages(profile.id);
                                         profileTapes = await fetchProfileTapes(profile.id);
 
                     // Apply the profile's theme (or reset if none)

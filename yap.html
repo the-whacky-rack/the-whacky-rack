@@ -1491,7 +1491,7 @@
                         author:profiles!yaps_author_id_fkey(id, username, avatar_url),
                                 product:products!yaps_product_id_fkey(id, name, image, category, link, vendor_id)
                     `)
-                    .eq("is_deleted", false);
+                    .eq("is_deleted", false)
                     .is("page_id", null);
 
                 if (filterTarget) {

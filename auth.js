@@ -404,6 +404,18 @@ window.toast = window.toast || showToast;
             (n.snippet ? `: <span class="snippet">${esc(n.snippet)}</span>` : "."),
             url: "vendor-portal.html"
             };
+                                case "page_verified":
+                return {
+                    icon: "✓",
+                    text: `Your page <strong>${esc(n.snippet || "your page")}</strong> has been verified!`,
+                    url: n.target_id ? `page.html?id=${n.target_id}` : "pages.html"
+                };
+            case "page_deactivated":
+                return {
+                    icon: "⚠️",
+                    text: `Your page was deactivated. ${n.snippet ? `<span class="snippet">"${esc(n.snippet)}"</span>` : ""}`,
+                    url: n.target_id ? `page.html?id=${n.target_id}` : "pages.html"
+                };
       /* ---------- Gift Courier ---------- */
       case "gift_awb_to_you":
         return {

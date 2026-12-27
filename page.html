@@ -661,7 +661,102 @@
             font-weight: 800;
         }
         .error-page a:hover { background: var(--accent-dark); }
+        /* ---------------- CREATE POST MODAL ---------------- */
+        .check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 14px 0 10px;
+        }
+        .check-row input[type=checkbox] {
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        .check-row label {
+            margin: 0;
+            text-transform: none;
+            letter-spacing: 0;
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+        }
 
+        .product-picker {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 10px;
+        }
+        .product-picker input[type=search] {
+            width: 100%;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            margin-bottom: 10px;
+        }
+        .product-picker input[type=search]:focus {
+            border-color: var(--accent);
+        }
+        .product-picker select {
+            width: 100%;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+        }
+        .product-picker select:focus {
+            border-color: var(--accent);
+        }
+        .product-picker .hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+        .product-picker-preview {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .product-picker-preview img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: var(--pill);
+            flex-shrink: 0;
+        }
+        .product-picker-preview .info { flex: 1; min-width: 0; }
+        .product-picker-preview .pcat {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: var(--accent-dark);
+            margin-bottom: 2px;
+        }
+        .product-picker-preview .pname {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.3;
+        }
+        
         /* ---------------- EDIT MODAL ---------------- */
         .modal {
             display: none;
@@ -926,7 +1021,46 @@
     <main class="page-wrap" id="page-root">
         <div class="loading-block">Loading page…</div>
     </main>
+    <!-- Create Post modal (owners only) -->
+    <div class="modal" id="create-post-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-inner">
+            <button class="modal-close" id="create-post-close" type="button" aria-label="Close">×</button>
+            <h3>Create a post</h3>
+            <p class="modal-sub" id="create-post-sub">Write something for your followers. Optionally attach a product.</p>
 
+            <form id="create-post-form" novalidate>
+                <label for="cp-title">Title</label>
+                <input id="cp-title" type="text" maxlength="120" placeholder="A short, punchy title" required>
+
+                <label for="cp-body">Body</label>
+                <textarea id="cp-body" maxlength="5000" placeholder="What's on your mind?"></textarea>
+
+                <div class="check-row">
+                    <input id="cp-attach-product" type="checkbox">
+                    <label for="cp-attach-product">This post is about a product</label>
+                </div>
+
+                <div id="cp-product-picker" hidden>
+                    <div class="product-picker">
+                        <input id="cp-product-search" type="search" placeholder="Search products by name…" autocomplete="off">
+                        <select id="cp-product-select">
+                            <option value="">— pick a product —</option>
+                        </select>
+                        <div class="hint">Products load when you first open this picker. Type to filter.</div>
+                        <div id="cp-product-preview"></div>
+                    </div>
+                </div>
+
+                <div class="modal-status" id="cp-status"></div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-ghost-sm" id="create-post-cancel">Cancel</button>
+                    <button type="submit" class="btn-primary-sm" id="create-post-submit">Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <!-- Edit modal (owners only) -->
     <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="modal-inner">
@@ -1156,9 +1290,10 @@
                     : esc(avatarEmoji);
 
                 // Action buttons
-                let ctaHtml;
+                              let ctaHtml;
                 if (page.is_owner) {
                     ctaHtml = `
+                        <button class="follow-btn" type="button" id="create-post-btn">+ New post</button>
                         <button class="edit-btn" type="button" id="edit-btn">✎ Edit page</button>
                     `;
                 } else if (page.is_following) {
@@ -1616,7 +1751,183 @@
                     }
                 });
             }
+            /* ---------------- Create post modal ---------------- */
+            let cpProductsLoaded = false;
+            let cpProducts = [];
 
+            async function loadProductsForPicker() {
+                if (cpProductsLoaded) return;
+                const { data, error } = await sb.from("products")
+                    .select("id, name, image, category")
+                    .order("name");
+                if (error) {
+                    console.error("products for picker:", error);
+                    return;
+                }
+                cpProducts = data || [];
+                cpProductsLoaded = true;
+            }
+
+            function renderProductPickerSelect(filter) {
+                const sel = document.getElementById("cp-product-select");
+                const q = (filter || "").toLowerCase().trim();
+                let list = cpProducts;
+                if (q) {
+                    list = list.filter(p =>
+                        (p.name || "").toLowerCase().includes(q) ||
+                        (p.category || "").toLowerCase().includes(q)
+                    );
+                }
+                if (list.length === 0) {
+                    sel.innerHTML = `<option value="">— no products match —</option>`;
+                    return;
+                }
+                sel.innerHTML = `<option value="">— pick a product —</option>` +
+                    list.slice(0, 200).map(p =>
+                        `<option value="${p.id}">${esc(p.name)}${p.category ? " — " + esc(p.category) : ""}</option>`
+                    ).join("");
+            }
+
+            function renderProductPickerPreview(productId) {
+                const el = document.getElementById("cp-product-preview");
+                if (!productId) { el.innerHTML = ""; return; }
+                const p = cpProducts.find(x => String(x.id) === String(productId));
+                if (!p) { el.innerHTML = ""; return; }
+                el.innerHTML = `
+                    <div class="product-picker-preview">
+                        <img src="${esc(p.image || "")}" alt="${esc(p.name)}" loading="lazy">
+                        <div class="info">
+                            <div class="pcat">${esc(p.category || "Product")}</div>
+                            <div class="pname">${esc(p.name)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function openCreatePostModal() {
+                if (!page || !page.is_owner) return;
+                const m = document.getElementById("create-post-modal");
+                document.getElementById("create-post-sub").textContent =
+                    `Write something for your followers as "${page.name}". Optionally attach a product.`;
+
+                document.getElementById("cp-title").value = "";
+                document.getElementById("cp-body").value = "";
+                document.getElementById("cp-attach-product").checked = false;
+                document.getElementById("cp-product-picker").hidden = true;
+                document.getElementById("cp-product-search").value = "";
+                document.getElementById("cp-product-select").innerHTML = `<option value="">— pick a product —</option>`;
+                document.getElementById("cp-product-preview").innerHTML = "";
+                const st = document.getElementById("cp-status");
+                st.className = "modal-status";
+                st.textContent = "";
+                document.getElementById("create-post-submit").disabled = false;
+                document.getElementById("create-post-submit").textContent = "Post";
+
+                m.classList.add("open");
+                m.setAttribute("aria-hidden", "false");
+                setTimeout(() => document.getElementById("cp-title").focus(), 100);
+            }
+            function closeCreatePostModal() {
+                const m = document.getElementById("create-post-modal");
+                m.classList.remove("open");
+                m.setAttribute("aria-hidden", "true");
+            }
+
+            function wireCreatePostModal() {
+                document.getElementById("create-post-close").addEventListener("click", closeCreatePostModal);
+                document.getElementById("create-post-cancel").addEventListener("click", closeCreatePostModal);
+                document.getElementById("create-post-modal").addEventListener("click", (e) => {
+                    if (e.target.id === "create-post-modal") closeCreatePostModal();
+                });
+                document.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && document.getElementById("create-post-modal").classList.contains("open")) {
+                        closeCreatePostModal();
+                    }
+                });
+
+                // Product toggle
+                document.getElementById("cp-attach-product").addEventListener("change", async (e) => {
+                    const picker = document.getElementById("cp-product-picker");
+                    picker.hidden = !e.target.checked;
+                    if (e.target.checked) {
+                        await loadProductsForPicker();
+                        renderProductPickerSelect(document.getElementById("cp-product-search").value || "");
+                    } else {
+                        document.getElementById("cp-product-search").value = "";
+                        document.getElementById("cp-product-select").innerHTML = `<option value="">— pick a product —</option>`;
+                        document.getElementById("cp-product-preview").innerHTML = "";
+                    }
+                });
+
+                // Product search
+                document.getElementById("cp-product-search").addEventListener("input", (e) => {
+                    renderProductPickerSelect(e.target.value);
+                });
+
+                // Product select
+                document.getElementById("cp-product-select").addEventListener("change", (e) => {
+                    renderProductPickerPreview(e.target.value);
+                });
+
+                // Submit
+                document.getElementById("create-post-form").addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const statusEl = document.getElementById("cp-status");
+                    statusEl.className = "modal-status";
+
+                    const title = document.getElementById("cp-title").value.trim();
+                    const body = document.getElementById("cp-body").value.trim();
+                    const attachProduct = document.getElementById("cp-attach-product").checked;
+                    const productIdRaw = attachProduct ? document.getElementById("cp-product-select").value : "";
+
+                    if (title.length < 3) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Title must be at least 3 characters.";
+                        return;
+                    }
+                    if (!body) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Body cannot be empty.";
+                        return;
+                    }
+                    if (attachProduct && !productIdRaw) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Pick a product, or uncheck the product option.";
+                        return;
+                    }
+
+                    const submitBtn = document.getElementById("create-post-submit");
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = "Posting…";
+
+                    try {
+                        const args = {
+                            p_page_id: page.id,
+                            p_title: title,
+                            p_body: body,
+                            p_product_id: attachProduct ? parseInt(productIdRaw, 10) : null
+                        };
+                        const { error } = await sb.rpc("create_page_post", args);
+                        if (error) throw error;
+
+                        toast("Posted!", "ok");
+                        closeCreatePostModal();
+
+                        // Reload page + posts
+                        page = await loadPage();
+                        posts = await loadPosts();
+                        postsLoaded = true;
+                        renderPage();
+                    } catch (err) {
+                        console.error("create_page_post:", err);
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = err.message || "Could not post.";
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = "Post";
+                    }
+                });
+            }
+            
             /* ---------------- Full render ---------------- */
             function renderPage() {
                 document.title = `${page.name} — The Whacky Rack`;
@@ -1642,6 +1953,9 @@
                 // Wire edit button (if owner)
                 const editBtn = document.getElementById("edit-btn");
                 if (editBtn) editBtn.addEventListener("click", openEditModal);
+                                // Wire create-post button (if owner)
+                const newPostBtn = document.getElementById("create-post-btn");
+                if (newPostBtn) newPostBtn.addEventListener("click", openCreatePostModal);
 
                 // Render initial tab contents
                 renderPostsTab();
@@ -1690,8 +2004,9 @@
 
                 page = p;
                 activeTab = "posts";
-                renderPage();
+                               renderPage();
                 wireEditModal();
+                wireCreatePostModal();
             }
 
             boot();

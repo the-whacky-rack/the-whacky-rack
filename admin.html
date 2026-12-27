@@ -2408,6 +2408,39 @@
         ${giftsFilter === "all" ? "Add the first gift with the button above." : "Adjust the filter or add a new gift."}
       </div></div>`;
                 }
+                         const gridHtml = `
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;">
+        ${filtered.map(g => `
+          <div class="card" style="margin:0; padding:0; overflow:hidden;">
+            <div style="padding:22px 16px; text-align:center; background:#fafafa; border-bottom:1px solid var(--border);">
+              <div style="font-size:56px; line-height:1; margin-bottom:6px;">${esc(g.emoji)}</div>
+              <div style="font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);">
+                ${esc(g.category || "—")}
+              </div>
+            </div>
+            <div style="padding:16px 18px;">
+              <h3 style="margin:0 0 4px; font-size:15px; font-weight:900; line-height:1.3;">${esc(g.name)}</h3>
+              <div style="font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.4;">
+                ${esc(g.vendor_name)}${g.value_note ? " · " + esc(g.value_note) : ""}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="status-pill ${g.is_active ? 'approved' : 'rejected'}">${g.is_active ? 'ACTIVE' : 'INACTIVE'}</span>
+                <span style="font-family:ui-monospace,monospace; font-size:10px; color:#888;">order ${g.sort_order}</span>
+              </div>
+              <div class="vendor-actions" style="margin-top:12px;">
+                <button class="rep-btn" data-action="edit-gift" data-gift-id="${g.id}">Edit</button>
+                <a class="rep-btn" href="${esc(g.vendor_url)}" target="_blank" rel="noopener sponsored">Vendor ↗</a>
+                <button class="rep-btn ${g.is_active ? 'warn' : 'approve'}" data-action="toggle-gift-active" data-gift-id="${g.id}" data-active="${g.is_active ? '1' : '0'}">${g.is_active ? 'Deactivate' : 'Activate'}</button>
+                <button class="rep-btn reject" data-action="delete-gift" data-gift-id="${g.id}" data-gift-name="${esc(g.name)}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+                return toolbar + gridHtml;
+            }
             /* ---------- Pages tab ---------- */
             function renderPages() {
                 const filters = [
@@ -2487,40 +2520,7 @@
 
                 return filterBar + `<div class="card">${rowsHtml}</div>`;
             }
-                const gridHtml = `
-      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px;">
-        ${filtered.map(g => `
-          <div class="card" style="margin:0; padding:0; overflow:hidden;">
-            <div style="padding:22px 16px; text-align:center; background:#fafafa; border-bottom:1px solid var(--border);">
-              <div style="font-size:56px; line-height:1; margin-bottom:6px;">${esc(g.emoji)}</div>
-              <div style="font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);">
-                ${esc(g.category || "—")}
-              </div>
-            </div>
-            <div style="padding:16px 18px;">
-              <h3 style="margin:0 0 4px; font-size:15px; font-weight:900; line-height:1.3;">${esc(g.name)}</h3>
-              <div style="font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.4;">
-                ${esc(g.vendor_name)}${g.value_note ? " · " + esc(g.value_note) : ""}
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <span class="status-pill ${g.is_active ? 'approved' : 'rejected'}">${g.is_active ? 'ACTIVE' : 'INACTIVE'}</span>
-                <span style="font-family:ui-monospace,monospace; font-size:10px; color:#888;">order ${g.sort_order}</span>
-              </div>
-              <div class="vendor-actions" style="margin-top:12px;">
-                <button class="rep-btn" data-action="edit-gift" data-gift-id="${g.id}">Edit</button>
-                <a class="rep-btn" href="${esc(g.vendor_url)}" target="_blank" rel="noopener sponsored">Vendor ↗</a>
-                <button class="rep-btn ${g.is_active ? 'warn' : 'approve'}" data-action="toggle-gift-active" data-gift-id="${g.id}" data-active="${g.is_active ? '1' : '0'}">${g.is_active ? 'Deactivate' : 'Activate'}</button>
-                <button class="rep-btn reject" data-action="delete-gift" data-gift-id="${g.id}" data-gift-name="${esc(g.name)}">Delete</button>
-              </div>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-
-                return toolbar + gridHtml;
-            }
-
+            
             /* ---------- Gift add/edit modal ---------- */
             function openGiftModal(gift) {
                 const isEdit = !!gift;

@@ -35,4 +35,1213 @@
         .nav-link { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px; border: 1px solid var(--border); background: #fff; transition: .2s ease; white-space: nowrap; }
         .nav-link:hover { border-color: #bbb; }
 
-        .breadcrumb { max-width: 
+        .breadcrumb { max-width: 900px; margin: auto; padding: 22px 22px 0; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .breadcrumb a { color: var(--accent-dark); font-weight: 700; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        .thread-wrap { max-width: 900px; margin: auto; padding: 18px 22px 70px; }
+
+        /* ═══ Jot main card ═══ */
+        .jot-main-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 18px; padding: 22px 24px;
+            box-shadow: var(--shadow); margin-bottom: 22px;
+        }
+        .jot-head {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 14px; flex-wrap: wrap;
+        }
+        .jot-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--pill); color: var(--accent-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 15px; flex-shrink: 0;
+            text-decoration: none;
+        }
+        .jot-avatar-deleted { background: #f1eee8; color: #aaa; }
+        .jot-author {
+            font-weight: 800; font-size: 14px;
+            color: var(--text); text-decoration: none;
+        }
+        .jot-author:hover { color: var(--accent-dark); }
+        .jot-author-deleted { color: var(--muted); font-style: italic; }
+        .jot-dot { color: #ccc; font-size: 12px; }
+        .jot-time { font-size: 12px; color: var(--muted); }
+        .jot-edited { font-style: italic; font-size: 11px; color: var(--muted); }
+        .jot-actions { margin-left: auto; display: flex; gap: 8px; }
+        .jot-action-btn {
+            font-size: 12px; font-weight: 700; color: var(--muted);
+            background: transparent; border: 1px solid var(--border);
+            padding: 6px 13px; border-radius: 50px; cursor: pointer;
+            font-family: inherit; transition: .15s ease;
+        }
+        .jot-action-btn:hover { border-color: #bbb; color: var(--text); }
+        .jot-action-btn.danger:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+        .jot-full-body {
+            font-size: 15px; line-height: 1.75; color: #333;
+            margin: 0 0 14px; white-space: pre-wrap; word-wrap: break-word;
+        }
+        .jot-full-body-deleted { color: #999; font-style: italic; }
+
+        .jot-context {
+            font-size: 12px; color: var(--muted);
+            padding-top: 12px; border-top: 1px solid var(--border);
+            margin-top: 14px;
+        }
+        .jot-context a { color: var(--accent-dark); font-weight: 700; }
+        .jot-context a:hover { text-decoration: underline; }
+
+        /* Inline edit panel */
+        .edit-panel {
+            display: none; margin-top: 14px; padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+        .edit-panel.open { display: block; }
+        .edit-panel label {
+            display: block; font-size: 11px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: .4px;
+            color: #555; margin: 10px 0 4px;
+        }
+        .edit-panel textarea {
+            width: 100%; padding: 10px 12px; font-family: inherit;
+            font-size: 14px; background: #fafafa;
+            border: 1px solid var(--border); border-radius: 10px;
+            outline: none; color: var(--text);
+            transition: .2s ease; min-height: 100px;
+            resize: vertical; line-height: 1.55;
+        }
+        .edit-panel textarea:focus { border-color: var(--accent); background: #fff; }
+        .edit-panel-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+        /* ═══ Comments ═══ */
+        .comments-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; margin: 8px 0 18px; flex-wrap: wrap;
+        }
+        .comments-header h2 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -.3px; }
+        .comments-sort { display: flex; gap: 6px; }
+        .sort-mini {
+            border: 1px solid var(--border); background: #fff;
+            padding: 6px 12px; border-radius: 50px;
+            font-size: 11px; font-weight: 800; cursor: pointer;
+            font-family: inherit; color: var(--muted);
+            transition: .15s ease;
+        }
+        .sort-mini:hover { border-color: #bbb; color: var(--text); }
+        .sort-mini.active { background: #222; color: #fff; border-color: #222; }
+
+        .comment-form {
+            background: #fff; border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px 18px;
+            margin-bottom: 22px; box-shadow: var(--shadow);
+        }
+        .comment-form.signed-out {
+            text-align: center; color: var(--muted); font-size: 13px;
+            padding: 22px 18px;
+        }
+        .comment-form textarea {
+            width: 100%; padding: 11px 13px; font-family: inherit;
+            font-size: 14px; background: #fafafa;
+            border: 1px solid var(--border); border-radius: 12px;
+            outline: none; resize: vertical; min-height: 80px;
+            color: var(--text); transition: .2s ease;
+        }
+        .comment-form textarea:focus { border-color: var(--accent); background: #fff; }
+        .comment-form-row {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 12px; margin-top: 10px;
+        }
+        .char-mini { font-size: 11px; color: var(--muted); }
+        .btn-primary-sm {
+            padding: 9px 18px; border-radius: 50px; font-family: inherit;
+            font-weight: 800; font-size: 12px; background: var(--accent);
+            color: #fff; border: 0; cursor: pointer; transition: .2s ease;
+        }
+        .btn-primary-sm:hover:not(:disabled) { background: var(--accent-dark); }
+        .btn-primary-sm:disabled { opacity: .5; cursor: not-allowed; }
+        .signin-prompt { color: var(--accent-dark); font-weight: 800; }
+        .signin-prompt:hover { text-decoration: underline; }
+        .btn-ghost-sm {
+            padding: 7px 14px; border-radius: 50px; font-family: inherit;
+            font-weight: 700; font-size: 12px; background: transparent;
+            color: var(--muted); border: 1px solid var(--border);
+            cursor: pointer; transition: .2s ease;
+        }
+        .btn-ghost-sm:hover { border-color: #bbb; color: var(--text); }
+
+        .comment-tree { display: flex; flex-direction: column; gap: 4px; }
+        .comment {
+            padding-left: 18px; border-left: 2px solid var(--border);
+            margin-top: 14px;
+        }
+        .comment.level-0 { padding-left: 0; border-left: 0; margin-top: 18px; }
+        .comment.level-1 { border-left-color: #ffd8cc; }
+        .comment.level-2 { border-left-color: #ffc0ac; }
+        .comment.level-3 { border-left-color: #ffa88d; }
+        .comment.level-4 { border-left-color: #ff8f6e; }
+        .comment.level-5 { border-left-color: #ff7750; }
+        .comment.level-6 { border-left-color: var(--accent); }
+
+        .comment-inner { display: flex; gap: 12px; align-items: flex-start; padding-top: 2px; }
+        .comment-votes { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 30px; flex-shrink: 0; }
+        .vote-btn {
+            width: 26px; height: 26px; border: 1px solid var(--border);
+            background: #fff; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; color: #999; transition: .15s ease;
+            font-family: inherit; padding: 0;
+        }
+        .vote-btn:hover:not(:disabled) { border-color: #bbb; color: #555; }
+        .vote-btn.up.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .vote-btn.down.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+        .vote-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .vote-count { font-size: 11px; font-weight: 900; color: #444; min-width: 22px; text-align: center; }
+        .vote-count.positive { color: var(--accent-dark); }
+        .vote-count.negative { color: #3b82f6; }
+
+        .comment-body-col { flex: 1; min-width: 0; }
+        .comment-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+        .comment-author { font-weight: 800; color: var(--accent-dark); font-size: 13px; }
+        .comment-author:hover { text-decoration: underline; }
+        .comment-author.deleted { color: var(--muted); font-weight: 700; font-style: italic; }
+        .comment-author.deleted:hover { text-decoration: none; }
+        .comment-edited { font-style: italic; }
+        .comment-text { font-size: 14px; line-height: 1.6; color: #333; word-wrap: break-word; white-space: pre-wrap; }
+        .comment-text.deleted { color: #999; font-style: italic; }
+        .comment-sticker { margin-top: 6px; }
+        .comment-sticker img { width: 80px; height: 80px; object-fit: contain; border-radius: 12px; display: block; }
+        .comment-foot { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 11px; }
+        .comment-foot-btn {
+            background: transparent; border: 0; color: var(--muted);
+            font-weight: 700; font-family: inherit; font-size: 11px;
+            cursor: pointer; padding: 0; transition: .15s ease;
+        }
+        .comment-foot-btn:hover { color: var(--accent-dark); text-decoration: underline; }
+        .comment-foot-btn.danger:hover { color: #c2410c; }
+
+        .reply-form { display: none; margin-top: 10px; }
+        .reply-form.open { display: block; }
+        .reply-form textarea {
+            width: 100%; padding: 9px 12px; font-family: inherit;
+            font-size: 13px; background: #fafafa;
+            border: 1px solid var(--border); border-radius: 10px;
+            outline: none; resize: vertical; min-height: 60px;
+            transition: .2s ease;
+        }
+        .reply-form textarea:focus { border-color: var(--accent); background: #fff; }
+        .reply-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+        .continue-thread {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12px; font-weight: 800; color: var(--accent-dark);
+            background: transparent; border: 0; cursor: pointer;
+            font-family: inherit; padding: 0; margin-top: 8px;
+            transition: .15s ease;
+        }
+        .continue-thread:hover { text-decoration: underline; }
+        .deeper-replies { display: none; margin-top: 4px; }
+        .deeper-replies.open { display: block; }
+
+        .empty-comments { text-align: center; padding: 30px 20px; color: var(--muted); font-size: 13px; }
+        .loading { text-align: center; padding: 50px 20px; color: var(--muted); font-size: 14px; }
+        .error-card {
+            background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+            padding: 18px 22px; border-radius: 14px;
+            font-size: 14px; line-height: 1.6;
+        }
+        .error-card a { color: #7f1d1d; font-weight: 800; text-decoration: underline; }
+
+        /* Sticker preview chip */
+        .comment-sticker-preview {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px 4px 4px; background: #fff;
+            border: 1px solid var(--border); border-radius: 50px;
+            font-size: 11px; color: var(--muted);
+            margin-top: 8px; font-family: inherit;
+        }
+        .comment-sticker-preview img {
+            width: 26px; height: 26px; border-radius: 50%;
+            object-fit: cover; background: var(--pill);
+        }
+        .comment-sticker-preview button {
+            background: transparent; border: 0; cursor: pointer;
+            color: var(--muted); font-size: 15px; padding: 0 4px;
+            line-height: 1; font-family: inherit;
+        }
+        .comment-sticker-preview button:hover { color: var(--accent-dark); }
+
+        /* Modal (sticker picker) */
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.5); z-index: 10000;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal.open { display: flex; }
+        .modal-inner {
+            background: #fff; border-radius: 20px;
+            padding: 26px 28px 22px; max-width: 560px; width: 100%;
+            max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+            position: relative;
+            animation: modalIn .18s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-close {
+            position: absolute; top: 12px; right: 12px;
+            width: 34px; height: 34px; border: 0;
+            background: #f1eee8; border-radius: 50%;
+            font-size: 20px; line-height: 1; cursor: pointer;
+            color: #555; display: flex; align-items: center; justify-content: center;
+            font-family: inherit; transition: .15s ease;
+        }
+        .modal-close:hover { background: #e8e4dc; color: #222; }
+        .modal h3 { margin: 0 0 6px; font-size: 22px; font-weight: 900; letter-spacing: -.3px; color: var(--text); }
+        .modal .modal-sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+        .sticker-pack-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .sticker-pack-tab {
+            border: 1px solid var(--border); background: #fafafa;
+            padding: 7px 14px; border-radius: 50px; font-family: inherit;
+            font-size: 12px; font-weight: 700; cursor: pointer;
+            color: #555; transition: .15s ease;
+        }
+        .sticker-pack-tab:hover { border-color: #bbb; color: var(--text); }
+        .sticker-pack-tab.active { background: #222; color: #fff; border-color: #222; }
+        .sticker-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            max-height: 340px; overflow-y: auto; padding: 4px 0;
+        }
+        .sticker-grid-item {
+            background: #fff; border: 1px solid var(--border);
+            border-radius: 12px; padding: 8px; cursor: pointer;
+            transition: .15s ease; aspect-ratio: 1;
+            display: flex; align-items: center; justify-content: center;
+            font-family: inherit;
+        }
+        .sticker-grid-item:hover {
+            border-color: var(--accent); background: var(--pill);
+            transform: scale(1.03);
+        }
+        .sticker-grid-item img {
+            max-width: 100%; max-height: 100%;
+            object-fit: contain; pointer-events: none;
+        }
+        .sticker-grid-empty {
+            grid-column: 1 / -1; text-align: center; padding: 30px 20px;
+            color: var(--muted); font-size: 13px; font-style: italic;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 99999; display: flex; flex-direction: column;
+            gap: 8px; align-items: center;
+        }
+        .toast {
+            padding: 12px 20px; border-radius: 50px;
+            background: #222; color: #fff; font-size: 13px; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,.25);
+            animation: toastIn .2s ease-out;
+        }
+        .toast.ok { background: #16a34a; }
+        .toast.err { background: #dc2626; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            background: #222; color: #fff; padding: 40px 22px;
+            text-align: center; margin-top: 40px;
+        }
+        .footer-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+        .footer-title span { color: var(--accent); }
+        footer p { max-width: 650px; margin: auto; color: #bbb; font-size: 12px; line-height: 1.7; }
+        .footer-links { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; }
+        .footer-links a { color: #bbb; font-weight: 700; transition: .2s ease; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-disclosure { margin-top: 18px; font-size: 11px; color: #888; }
+
+        @media (max-width: 700px) {
+            .header-inner { padding: 13px 15px; flex-wrap: wrap; }
+            .logo { font-size: 21px; }
+            .nav-link { font-size: 11px; padding: 7px 11px; }
+            .breadcrumb { padding: 16px 15px 0; font-size: 12px; }
+            .thread-wrap { padding: 14px 15px 50px; }
+            .jot-main-card { padding: 18px 16px; border-radius: 15px; }
+            .jot-full-body { font-size: 14px; }
+            .comment { padding-left: 12px; }
+            .comment-inner { gap: 8px; }
+            .comment-votes .vote-btn { width: 24px; height: 24px; font-size: 10px; }
+            .comment-text { font-size: 13px; }
+            .comment-form { padding: 14px; border-radius: 14px; }
+            .modal-inner { padding: 22px 20px 18px; border-radius: 16px; }
+            .modal h3 { font-size: 19px; }
+            .sticker-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="logo">The <span>Whacky</span> Rack</a>
+            <div class="header-right">
+                <a href="index.html" class="nav-link">Shop</a>
+                <a href="yap.html" class="nav-link">Yap it!</a>
+                <a href="tape.html" class="nav-link">Tape it!</a>
+                <a href="search-users.html" class="nav-link">People</a>
+                <a href="about.html" class="nav-link">About</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="breadcrumb">
+        <a href="profile.html" id="back-link">← Back to profile</a>
+    </div>
+
+    <main class="thread-wrap" id="thread-root">
+        <div class="loading">Loading Jot...</div>
+    </main>
+
+    <div class="modal" id="sticker-picker-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-inner" style="max-width: 520px;">
+            <button class="modal-close" id="sticker-picker-close" type="button" aria-label="Close">×</button>
+            <h3>Choose a sticker</h3>
+            <p class="modal-sub">Pick one. If you leave the comment text empty, only the sticker will be sent.</p>
+            <div class="sticker-pack-tabs" id="sticker-pack-tabs"></div>
+            <div class="sticker-grid" id="sticker-grid"></div>
+            <div class="modal-actions">
+                <button class="btn-ghost-sm" id="sticker-picker-cancel" type="button">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer>
+        <div class="footer-title">The <span>Whacky</span> Rack</div>
+        <p>
+            We collect weird, wonderful, funny and completely unnecessary products
+            from around the internet. Some links on this site are affiliate links,
+            which means we may earn a commission if you make a purchase through them,
+            at no additional cost to you.
+        </p>
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="cookies.html">Cookie Policy</a>
+            <a href="disclosure.html">Affiliate Disclosure</a>
+            <a href="grievance.html">Grievance Officer</a>
+        </div>
+        <div class="footer-disclosure">
+            Products and availability may change depending on Amazon.com policies.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="header.js"></script>
+    <script src="auth.js"></script>
+    <script src="report.js"></script>
+
+    <script>
+        (function() {
+            const sb = window.wr.sb;
+            const MAX_DEPTH = 6;
+
+            let session = null;
+            let me = null;
+            let jotId = null;
+            let jot = null;
+            let comments = [];
+            let commentTree = [];
+            let myCommentVotes = {};
+            let commentsSort = "new";
+
+            // Stickers
+            let stickerPacks = [];
+            let stickersByPack = {};
+            let selectedSticker = null;
+            let activePackId = null;
+
+            const root = document.getElementById("thread-root");
+            const toastBox = document.getElementById("toast-container");
+
+            function esc(s) {
+                return String(s ?? "").replace(/[&<>"']/g, c => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+                    '"': "&quot;", "'": "&#39;"
+                } [c]));
+            }
+            function initials(name) {
+                const p = String(name || "?").replace(/[^A-Za-z0-9]/g, " ").trim().split(/\s+/);
+                return (p[0]?.[0] || "?").toUpperCase();
+            }
+            function timeAgo(iso) {
+                const d = new Date(iso);
+                const s = Math.floor((Date.now() - d.getTime()) / 1000);
+                if (s < 60) return "just now";
+                if (s < 3600) return Math.floor(s / 60) + "m ago";
+                if (s < 86400) return Math.floor(s / 3600) + "h ago";
+                if (s < 604800) return Math.floor(s / 86400) + "d ago";
+                if (s < 2592000) return Math.floor(s / 604800) + "w ago";
+                return d.toLocaleDateString();
+            }
+            function toast(msg, kind = "ok") {
+                const el = document.createElement("div");
+                el.className = "toast " + kind;
+                el.textContent = msg;
+                toastBox.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+
+            /* ═══ Stickers ═══ */
+            async function loadStickers() {
+                const [packsRes, stickersRes] = await Promise.all([
+                    sb.from('sticker_packs').select('id, name, slug, sort_order')
+                        .eq('is_active', true).order('sort_order', { ascending: true }),
+                    sb.from('stickers').select('id, pack_id, name, image_url, sort_order')
+                        .eq('is_active', true).order('sort_order', { ascending: true })
+                ]);
+                if (packsRes.error || stickersRes.error) {
+                    console.warn('[stickers] fetch:', packsRes.error || stickersRes.error);
+                    stickerPacks = [];
+                    stickersByPack = {};
+                    return;
+                }
+                stickersByPack = {};
+                (stickersRes.data || []).forEach(s => {
+                    if (!stickersByPack[s.pack_id]) stickersByPack[s.pack_id] = [];
+                    stickersByPack[s.pack_id].push(s);
+                });
+                stickerPacks = (packsRes.data || []).filter(p => (stickersByPack[p.id] || []).length > 0);
+            }
+            function openStickerPicker() {
+                if (stickerPacks.length === 0) return;
+                activePackId = stickerPacks[0].id;
+                renderStickerPicker();
+                const m = document.getElementById('sticker-picker-modal');
+                m.classList.add('open');
+                m.setAttribute('aria-hidden', 'false');
+            }
+            function closeStickerPicker() {
+                const m = document.getElementById('sticker-picker-modal');
+                m.classList.remove('open');
+                m.setAttribute('aria-hidden', 'true');
+            }
+            function renderStickerPicker() {
+                const tabsEl = document.getElementById('sticker-pack-tabs');
+                const gridEl = document.getElementById('sticker-grid');
+                tabsEl.innerHTML = stickerPacks.map(p => `
+                    <button type="button" class="sticker-pack-tab${p.id === activePackId ? ' active' : ''}" data-pack-id="${p.id}">
+                        ${esc(p.name)}
+                    </button>
+                `).join('');
+                tabsEl.querySelectorAll('[data-pack-id]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activePackId = parseInt(btn.dataset.packId, 10);
+                        renderStickerPicker();
+                    });
+                });
+                const stickers = stickersByPack[activePackId] || [];
+                if (stickers.length === 0) {
+                    gridEl.innerHTML = `<div class="sticker-grid-empty">No stickers in this pack yet.</div>`;
+                    return;
+                }
+                gridEl.innerHTML = stickers.map(s => `
+                    <button type="button" class="sticker-grid-item" data-sticker-id="${s.id}" title="${esc(s.name)}">
+                        <img src="${esc(s.image_url)}" alt="${esc(s.name)}" loading="lazy">
+                    </button>
+                `).join('');
+                gridEl.querySelectorAll('[data-sticker-id]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = parseInt(btn.dataset.stickerId, 10);
+                        const sticker = stickers.find(s => s.id === id);
+                        if (sticker) selectSticker(sticker);
+                    });
+                });
+            }
+            function selectSticker(sticker) {
+                selectedSticker = sticker;
+                closeStickerPicker();
+                renderStickerPreview();
+                validateTopComment();
+            }
+            function renderStickerPreview() {
+                const el = document.getElementById('top-comment-sticker-preview');
+                if (!el) return;
+                if (!selectedSticker) { el.innerHTML = ''; return; }
+                el.innerHTML = `
+                    <span class="comment-sticker-preview">
+                        <img src="${esc(selectedSticker.image_url)}" alt="">
+                        <span>${esc(selectedSticker.name)}</span>
+                        <button type="button" id="top-comment-sticker-remove" aria-label="Remove sticker">×</button>
+                    </span>
+                `;
+                document.getElementById('top-comment-sticker-remove')?.addEventListener('click', () => {
+                    selectedSticker = null;
+                    renderStickerPreview();
+                    validateTopComment();
+                });
+            }
+            function validateTopComment() {
+                const input = document.getElementById('top-comment-input');
+                const submit = document.getElementById('top-comment-submit');
+                if (!input || !submit) return;
+                const hasText = input.value.trim().length > 0;
+                const hasSticker = !!selectedSticker;
+                submit.disabled = !(hasText || hasSticker);
+                submit.textContent = (hasSticker && !hasText) ? 'Send sticker' : 'Post comment';
+            }
+
+            document.getElementById('sticker-picker-close').addEventListener('click', closeStickerPicker);
+            document.getElementById('sticker-picker-cancel').addEventListener('click', closeStickerPicker);
+            document.getElementById('sticker-picker-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'sticker-picker-modal') closeStickerPicker();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('sticker-picker-modal').classList.contains('open')) {
+                    closeStickerPicker();
+                }
+            });
+
+            /* ═══ Boot ═══ */
+            async function boot() {
+                const params = new URLSearchParams(location.search);
+                jotId = params.get("id");
+                if (!jotId) {
+                    root.innerHTML = `<div class="error-card">No Jot specified. <a href="index.html">Back home →</a></div>`;
+                    return;
+                }
+
+                const { data: { session: s } } = await sb.auth.getSession();
+                session = s;
+                if (session) {
+                    me = window.wr.getProfile();
+                    if (!me) {
+                        const { data } = await sb.from("profiles")
+                            .select("id, username").eq("id", session.user.id).maybeSingle();
+                        me = data;
+                    }
+                }
+
+                await loadJot();
+                if (!jot) return;
+
+                await loadStickers();
+                await loadComments();
+                render();
+            }
+
+            async function loadJot() {
+                const { data, error } = await sb.from("profile_jots")
+                    .select(`
+                        id, profile_id, author_id, body, comment_count,
+                        is_deleted, edited_at, created_at,
+                        author:profiles!profile_jots_author_id_fkey(id, username, avatar_url, deleted_at),
+                        profile:profiles!profile_jots_profile_id_fkey(id, username)
+                    `)
+                    .eq("id", jotId)
+                    .maybeSingle();
+
+                if (error || !data) {
+                    root.innerHTML = `<div class="error-card">This Jot doesn't exist. <a href="index.html">Back home →</a></div>`;
+                    return;
+                }
+                jot = data;
+
+                // Update back link with owner profile id
+                const backLink = document.getElementById('back-link');
+                if (backLink && jot.profile_id) {
+                    backLink.href = `profile.html?id=${esc(jot.profile_id)}`;
+                }
+            }
+
+            async function loadComments() {
+                const { data, error } = await sb.from("profile_jot_comments")
+                    .select(`
+                        id, jot_id, parent_id, depth, body, sticker_id,
+                        upvotes, downvotes, net_votes,
+                        is_deleted, is_moderated, edited_at, created_at,
+                        author:profiles!profile_jot_comments_author_id_fkey(id, username),
+                        sticker:stickers!profile_jot_comments_sticker_id_fkey(id, name, image_url)
+                    `)
+                    .eq("jot_id", jotId);
+
+                if (error) {
+                    console.error(error);
+                    comments = [];
+                    commentTree = [];
+                    return;
+                }
+                comments = data || [];
+
+                const byId = {};
+                comments.forEach(c => { byId[c.id] = { ...c, children: [] }; });
+                const roots = [];
+                comments.forEach(c => {
+                    const node = byId[c.id];
+                    if (c.parent_id && byId[c.parent_id]) {
+                        byId[c.parent_id].children.push(node);
+                    } else {
+                        roots.push(node);
+                    }
+                });
+
+                const cmp = (a, b) => {
+                    if (commentsSort === "top") {
+                        const an = a.net_votes ?? (a.upvotes - a.downvotes);
+                        const bn = b.net_votes ?? (b.upvotes - b.downvotes);
+                        if (an !== bn) return bn - an;
+                    }
+                    return new Date(a.created_at) - new Date(b.created_at);
+                };
+                const sortTree = (nodes) => {
+                    nodes.sort(cmp);
+                    nodes.forEach(n => sortTree(n.children));
+                };
+                sortTree(roots);
+                commentTree = roots;
+
+                if (session && comments.length > 0) {
+                    const ids = comments.map(c => c.id);
+                    const { data: vRows } = await sb.from("profile_jot_comment_votes")
+                        .select("comment_id, vote")
+                        .eq("user_id", session.user.id)
+                        .in("comment_id", ids);
+                    myCommentVotes = {};
+                    (vRows || []).forEach(v => { myCommentVotes[v.comment_id] = v.vote; });
+                }
+            }
+
+            /* ═══ Render ═══ */
+            function render() {
+                if (!jot) return;
+                root.innerHTML = "";
+                root.appendChild(renderJotCard());
+                root.appendChild(renderCommentsHeader());
+                root.appendChild(renderTopCommentForm());
+
+                if (commentTree.length === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "empty-comments";
+                    empty.textContent = "No comments yet. Start the thread.";
+                    root.appendChild(empty);
+                } else {
+                    const tree = document.createElement("div");
+                    tree.className = "comment-tree";
+                    commentTree.forEach(node => tree.appendChild(renderComment(node)));
+                    root.appendChild(tree);
+                }
+            }
+
+            function renderJotCard() {
+                const card = document.createElement("article");
+                card.className = "jot-main-card";
+
+                if (jot.is_deleted) {
+                    card.innerHTML = `<div class="jot-full-body jot-full-body-deleted">[deleted] — this Jot was removed by its author.</div>`;
+                    return card;
+                }
+
+                const author = jot.author || {};
+                const profileOwner = jot.profile || {};
+                const authorDeleted = !!author.deleted_at;
+                const isAuthor = me && author.id === me.id;
+                const isProfileOwner = me && profileOwner.id === me.id;
+
+                const avatarHtml = authorDeleted
+                    ? `<div class="jot-avatar jot-avatar-deleted">?</div>`
+                    : `<a class="jot-avatar" href="profile.html?id=${esc(author.id || '')}">${esc(initials(author.username))}</a>`;
+
+                const authorHtml = authorDeleted
+                    ? `<span class="jot-author jot-author-deleted">[deleted]</span>`
+                    : `<a class="jot-author" href="profile.html?id=${esc(author.id || '')}">${esc(author.username || "unknown")}</a>`;
+
+                const actions = [];
+                if (isAuthor) {
+                    actions.push(`<button class="jot-action-btn" data-action="start-edit-jot" type="button">Edit</button>`);
+                }
+                if (isAuthor || isProfileOwner) {
+                    actions.push(`<button class="jot-action-btn danger" data-action="delete-jot" type="button">Delete</button>`);
+                }
+                if (!isAuthor && session) {
+                    actions.push(window.report.link("profile_jot", jot.id, (jot.body || "").slice(0, 60)));
+                }
+
+                card.innerHTML = `
+                    <div class="jot-head">
+                        ${avatarHtml}
+                        ${authorHtml}
+                        <span class="jot-dot">·</span>
+                        <span class="jot-time">${esc(timeAgo(jot.created_at))}</span>
+                        ${jot.edited_at ? `<span class="jot-dot">·</span><span class="jot-edited">edited</span>` : ''}
+                        <div class="jot-actions">${actions.join("")}</div>
+                    </div>
+                    <div class="jot-full-body" id="jot-full-body">${esc(jot.body || "")}</div>
+
+                    <div class="edit-panel" id="edit-panel">
+                        <label for="edit-body">Body</label>
+                        <textarea id="edit-body" maxlength="500">${esc(jot.body || "")}</textarea>
+                        <div class="edit-panel-actions">
+                            <button class="btn-ghost-sm" data-action="cancel-edit-jot" type="button">Cancel</button>
+                            <button class="btn-primary-sm" data-action="save-edit-jot" type="button">Save changes</button>
+                        </div>
+                    </div>
+
+                    <div class="jot-context">
+                        on <a href="profile.html?id=${esc(jot.profile_id)}">${esc(profileOwner.username || "a profile")}</a>'s wall
+                    </div>
+                `;
+                return card;
+            }
+
+            function renderCommentsHeader() {
+                const wrap = document.createElement("div");
+                wrap.className = "comments-header";
+                const count = comments.length;
+                wrap.innerHTML = `
+                    <h2>${count} comment${count === 1 ? "" : "s"}</h2>
+                    <div class="comments-sort">
+                        <button class="sort-mini${commentsSort === "new" ? " active" : ""}"
+                                data-action="sort-new" type="button">✨ Newest</button>
+                        <button class="sort-mini${commentsSort === "top" ? " active" : ""}"
+                                data-action="sort-top" type="button">🔥 Top</button>
+                    </div>
+                `;
+                return wrap;
+            }
+
+            function renderTopCommentForm() {
+                const form = document.createElement("div");
+                form.className = "comment-form";
+                if (!session) {
+                    form.classList.add("signed-out");
+                    form.innerHTML = `
+                        <a class="signin-prompt" href="login.html">Sign in</a>
+                        to join the conversation.
+                    `;
+                    return form;
+                }
+                const stickerBtn = stickerPacks.length > 0
+                    ? `<button class="btn-ghost-sm" id="top-comment-sticker-btn" type="button">🩷 Sticker</button>`
+                    : '';
+                form.innerHTML = `
+                    <textarea id="top-comment-input" maxlength="2000" placeholder="Add a comment..."></textarea>
+                    <div id="top-comment-sticker-preview"></div>
+                    <div class="comment-form-row">
+                        <span class="char-mini"><span id="top-comment-count">0</span> / 2000</span>
+                        <div style="display:flex; gap:8px;">
+                            ${stickerBtn}
+                            <button class="btn-primary-sm" id="top-comment-submit" type="button" disabled>Post comment</button>
+                        </div>
+                    </div>
+                `;
+                return form;
+            }
+
+            function renderComment(node, depth = 0) {
+                const el = document.createElement("div");
+                el.className = "comment level-" + Math.min(depth, MAX_DEPTH);
+                el.dataset.commentId = node.id;
+
+                const visibleDepth = Math.min(node.depth, MAX_DEPTH);
+                const hasReplies = node.children && node.children.length > 0;
+                const atCap = visibleDepth >= MAX_DEPTH;
+                const isAuthor = me && node.author && node.author.id === me.id && !node.is_moderated;
+
+                const net = node.net_votes ?? (node.upvotes - node.downvotes);
+                const netClass = net > 0 ? "positive" : net < 0 ? "negative" : "";
+                const myVote = myCommentVotes[node.id] || 0;
+
+                const authorHtml = node.is_deleted
+                    ? `<span class="comment-author deleted">[deleted]</span>`
+                    : `<a class="comment-author" href="profile.html?id=${esc(node.author?.id || "")}">${esc(node.author?.username || "unknown")}</a>`;
+
+                let textHtml;
+                if (node.is_deleted || node.is_moderated) {
+                    textHtml = `<div class="comment-text deleted">${node.is_moderated ? '[Removed by moderator]' : '[deleted]'}</div>`;
+                } else {
+                    textHtml = '';
+                    if (node.body && node.body.trim()) {
+                        textHtml += `<div class="comment-text">${esc(node.body)}</div>`;
+                    }
+                    if (node.sticker) {
+                        textHtml += `<div class="comment-sticker"><img src="${esc(node.sticker.image_url)}" alt="${esc(node.sticker.name || 'sticker')}" loading="lazy"></div>`;
+                    }
+                }
+
+                const canReply = !node.is_deleted && !node.is_moderated && session && !atCap;
+
+                el.innerHTML = `
+                    <div class="comment-inner">
+                        <div class="comment-votes">
+                            <button class="vote-btn up${myVote === 1 ? " active" : ""}"
+                                    data-action="vote-cmt-up" data-comment-id="${esc(node.id)}"
+                                    aria-label="Upvote comment">▲</button>
+                            <div class="vote-count ${netClass}">${net}</div>
+                            <button class="vote-btn down${myVote === -1 ? " active" : ""}"
+                                    data-action="vote-cmt-down" data-comment-id="${esc(node.id)}"
+                                    aria-label="Downvote comment">▼</button>
+                        </div>
+                        <div class="comment-body-col">
+                            <div class="comment-head">
+                                ${authorHtml}
+                                <span>·</span>
+                                <span>${esc(timeAgo(node.created_at))}</span>
+                                ${node.edited_at ? `<span>·</span><span class="comment-edited">edited</span>` : ""}
+                            </div>
+                            ${textHtml}
+                            <div class="comment-foot">
+                                ${canReply ? `<button class="comment-foot-btn" data-action="reply-open" data-comment-id="${esc(node.id)}">Reply</button>` : ""}
+                                ${isAuthor && !node.is_deleted ? `
+                                    <button class="comment-foot-btn" data-action="edit-comment" data-comment-id="${esc(node.id)}">Edit</button>
+                                    <button class="comment-foot-btn danger" data-action="delete-comment" data-comment-id="${esc(node.id)}">Delete</button>
+                                ` : ""}
+                                ${session && !isAuthor && !node.is_deleted && !node.is_moderated ? window.report.link("profile_jot_comment", node.id, node.body) : ""}
+                            </div>
+                            <div class="reply-form" id="reply-form-${esc(node.id)}">
+                                <textarea maxlength="2000" placeholder="Write a reply..."></textarea>
+                                <div class="reply-form-actions">
+                                    <button class="btn-ghost-sm" data-action="reply-cancel" data-comment-id="${esc(node.id)}" type="button">Cancel</button>
+                                    <button class="btn-primary-sm" data-action="reply-submit" data-comment-id="${esc(node.id)}" type="button" disabled>Reply</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (hasReplies) {
+                    const childWrap = document.createElement("div");
+                    if (atCap) {
+                        childWrap.className = "deeper-replies";
+                        childWrap.id = "deeper-" + node.id;
+                        node.children.forEach(child => childWrap.appendChild(renderComment(child, MAX_DEPTH)));
+                        const toggle = document.createElement("button");
+                        toggle.className = "continue-thread";
+                        toggle.type = "button";
+                        toggle.dataset.action = "toggle-deeper";
+                        toggle.dataset.target = "deeper-" + node.id;
+                        toggle.textContent = `Continue thread → (${node.children.length} ${node.children.length === 1 ? "reply" : "replies"})`;
+                        el.appendChild(toggle);
+                        el.appendChild(childWrap);
+                    } else {
+                        node.children.forEach(child => el.appendChild(renderComment(child, depth + 1)));
+                    }
+                }
+                return el;
+            }
+
+            /* ═══ Click handling ═══ */
+            document.addEventListener("click", async (e) => {
+                const btn = e.target.closest("[data-action]");
+                if (!btn) return;
+                const action = btn.dataset.action;
+
+                if (action === "start-edit-jot") {
+                    e.preventDefault();
+                    document.getElementById("edit-panel").classList.add("open");
+                    document.getElementById("jot-full-body").style.display = "none";
+                    return;
+                }
+                if (action === "cancel-edit-jot") {
+                    e.preventDefault();
+                    document.getElementById("edit-panel").classList.remove("open");
+                    document.getElementById("jot-full-body").style.display = "";
+                    return;
+                }
+                if (action === "save-edit-jot") {
+                    e.preventDefault();
+                    await saveEditJot();
+                    return;
+                }
+                if (action === "delete-jot") {
+                    e.preventDefault();
+                    await deleteJot();
+                    return;
+                }
+                if (action === "sort-new") {
+                    commentsSort = "new";
+                    await reloadComments();
+                    return;
+                }
+                if (action === "sort-top") {
+                    commentsSort = "top";
+                    await reloadComments();
+                    return;
+                }
+                if (action === "vote-cmt-up") {
+                    e.preventDefault();
+                    await voteComment(btn.dataset.commentId, 1);
+                    return;
+                }
+                if (action === "vote-cmt-down") {
+                    e.preventDefault();
+                    await voteComment(btn.dataset.commentId, -1);
+                    return;
+                }
+                if (action === "reply-open") {
+                    e.preventDefault();
+                    openReplyForm(btn.dataset.commentId);
+                    return;
+                }
+                if (action === "reply-cancel") {
+                    e.preventDefault();
+                    closeReplyForm(btn.dataset.commentId);
+                    return;
+                }
+                if (action === "reply-submit") {
+                    e.preventDefault();
+                    await submitReply(btn.dataset.commentId);
+                    return;
+                }
+                if (action === "edit-comment") {
+                    e.preventDefault();
+                    await editComment(btn.dataset.commentId);
+                    return;
+                }
+                if (action === "delete-comment") {
+                    e.preventDefault();
+                    await deleteComment(btn.dataset.commentId);
+                    return;
+                }
+                if (action === "toggle-deeper") {
+                    e.preventDefault();
+                    const target = document.getElementById(btn.dataset.target);
+                    if (!target) return;
+                    const open = target.classList.toggle("open");
+                    btn.textContent = open
+                        ? "← Collapse thread"
+                        : `Continue thread → (${target.children.length} ${target.children.length === 1 ? "reply" : "replies"})`;
+                    return;
+                }
+            });
+
+            root.addEventListener("input", (e) => {
+                if (e.target.id === "top-comment-input") {
+                    document.getElementById("top-comment-count").textContent = String(e.target.value.length);
+                    validateTopComment();
+                }
+                const replyForm = e.target.closest(".reply-form");
+                if (replyForm) {
+                    const commentId = replyForm.id.replace("reply-form-", "");
+                    const submit = replyForm.querySelector(`[data-action="reply-submit"][data-comment-id="${commentId}"]`);
+                    if (submit) submit.disabled = e.target.value.trim().length === 0;
+                }
+            });
+
+            root.addEventListener("click", async (e) => {
+                if (e.target.id === "top-comment-submit") {
+                    e.preventDefault();
+                    await submitTopComment();
+                }
+                if (e.target.id === "top-comment-sticker-btn") {
+                    e.preventDefault();
+                    openStickerPicker();
+                }
+            });
+
+            /* ═══ Actions ═══ */
+            async function saveEditJot() {
+                const title = null; // jots don't have titles
+                const body = document.getElementById("edit-body").value.trim();
+                if (!body) { toast("Body cannot be empty.", "err"); return; }
+                if (body.length > 500) { toast("Body must be 500 chars or fewer.", "err"); return; }
+                try {
+                    const { error } = await sb.rpc("update_profile_jot", {
+                        p_jot_id: jotId,
+                        p_body: body
+                    });
+                    if (error) throw error;
+                    toast("Jot updated.", "ok");
+                    await loadJot();
+                    render();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not save.", "err");
+                }
+            }
+
+            async function deleteJot() {
+                if (!confirm("Delete this Jot? If it has comments, it will show as [deleted] instead.")) return;
+                try {
+                    const { data, error } = await sb.rpc("delete_profile_jot", { p_jot_id: jotId });
+                    if (error) throw error;
+                    toast(data?.mode === "soft" ? "Jot marked as deleted." : "Jot deleted.", "ok");
+                    if (data?.mode === "hard") {
+                        setTimeout(() => {
+                            location.href = jot.profile_id ? `profile.html?id=${esc(jot.profile_id)}` : "index.html";
+                        }, 700);
+                    } else {
+                        await loadJot();
+                        render();
+                    }
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not delete.", "err");
+                }
+            }
+
+            async function voteComment(commentId, direction) {
+                if (!session) { toast("Sign in to vote.", "err"); return; }
+                try {
+                    const { error } = await sb.rpc("vote_profile_jot_comment", {
+                        p_comment_id: commentId,
+                        p_vote: direction
+                    });
+                    if (error) throw error;
+                    const { data } = await sb.from("profile_jot_comments")
+                        .select("upvotes, downvotes, net_votes").eq("id", commentId).maybeSingle();
+                    if (data) {
+                        const c = comments.find(x => x.id === commentId);
+                        if (c) { c.upvotes = data.upvotes; c.downvotes = data.downvotes; c.net_votes = data.net_votes; }
+                    }
+                    const { data: v } = await sb.from("profile_jot_comment_votes")
+                        .select("vote").eq("user_id", session.user.id).eq("comment_id", commentId).maybeSingle();
+                    myCommentVotes[commentId] = v ? v.vote : 0;
+                    await reloadComments();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Vote failed.", "err");
+                }
+            }
+
+            async function submitTopComment() {
+                const input = document.getElementById("top-comment-input");
+                if (!input) return;
+                const body = input.value.trim();
+                if (!body && !selectedSticker) return;
+                if (!session) { toast("Sign in to comment.", "err"); return; }
+
+                const btn = document.getElementById("top-comment-submit");
+                btn.disabled = true;
+                btn.textContent = "Posting…";
+
+                try {
+                    let error;
+                    if (selectedSticker) {
+                        ({ error } = await sb.rpc("create_profile_jot_comment", {
+                            p_jot_id: jotId,
+                            p_parent_id: null,
+                            p_body: body || '',
+                            p_sticker_id: selectedSticker.id
+                        }));
+                    } else {
+                        ({ error } = await sb.rpc("create_profile_jot_comment", {
+                            p_jot_id: jotId,
+                            p_parent_id: null,
+                            p_body: body
+                        }));
+                    }
+                    if (error) throw error;
+                    toast(selectedSticker && !body ? "Sticker sent." : "Comment posted.", "ok");
+                    selectedSticker = null;
+                    input.value = '';
+                    document.getElementById("top-comment-count").textContent = "0";
+                    renderStickerPreview();
+                    validateTopComment();
+                    await reloadComments();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not post comment.", "err");
+                    btn.disabled = false;
+                    btn.textContent = "Post comment";
+                }
+            }
+
+            function openReplyForm(commentId) {
+                const f = document.getElementById("reply-form-" + commentId);
+                if (f) { f.classList.add("open"); f.querySelector("textarea").focus(); }
+            }
+            function closeReplyForm(commentId) {
+                const f = document.getElementById("reply-form-" + commentId);
+                if (f) {
+                    f.classList.remove("open");
+                    f.querySelector("textarea").value = "";
+                    const submit = f.querySelector(`[data-action="reply-submit"]`);
+                    if (submit) submit.disabled = true;
+                }
+            }
+            async function submitReply(commentId) {
+                const f = document.getElementById("reply-form-" + commentId);
+                if (!f) return;
+                const ta = f.querySelector("textarea");
+                const body = ta.value.trim();
+                if (!body) return;
+                if (!session) { toast("Sign in to reply.", "err"); return; }
+                const btn = f.querySelector(`[data-action="reply-submit"]`);
+                btn.disabled = true;
+                btn.textContent = "Replying…";
+                try {
+                    const { error } = await sb.rpc("create_profile_jot_comment", {
+                        p_jot_id: jotId,
+                        p_parent_id: commentId,
+                        p_body: body
+                    });
+                    if (error) throw error;
+                    toast("Reply posted.", "ok");
+                    await reloadComments();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not post reply.", "err");
+                    btn.disabled = false;
+                    btn.textContent = "Reply";
+                }
+            }
+
+            async function editComment(commentId) {
+                const c = comments.find(x => x.id === commentId);
+                if (!c) return;
+                const newBody = prompt("Edit your comment:", c.body);
+                if (newBody === null) return;
+                const trimmed = newBody.trim();
+                if (!trimmed || trimmed === c.body) return;
+                try {
+                    const { error } = await sb.rpc("update_profile_jot_comment", {
+                        p_comment_id: commentId,
+                        p_body: trimmed
+                    });
+                    if (error) throw error;
+                    toast("Comment updated.", "ok");
+                    await reloadComments();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not save.", "err");
+                }
+            }
+
+            async function deleteComment(commentId) {
+                if (!confirm("Delete this comment? If it has replies, it will show as [deleted] instead.")) return;
+                try {
+                    const { data, error } = await sb.rpc("delete_profile_jot_comment", {
+                        p_comment_id: commentId
+                    });
+                    if (error) throw error;
+                    toast(data?.mode === "soft" ? "Comment marked as deleted." : "Comment deleted.", "ok");
+                    await reloadComments();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Could not delete.", "err");
+                }
+            }
+
+            async function reloadComments() {
+                await loadComments();
+                render();
+                renderStickerPreview();
+                validateTopComment();
+            }
+
+            boot();
+        })();
+    </script>
+
+</body>
+
+</html>

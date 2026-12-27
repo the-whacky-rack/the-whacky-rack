@@ -1214,13 +1214,10 @@
                         });
                         if (error) throw error;
 
-                        toast("Page created!", "ok");
+                                                toast("Page created!", "ok");
                         closeCreateModal();
-                        // After create — reload with 'new' sort so the fresh page shows at the top.
-                        // (When page.html ships in Phase 3, this becomes: window.location.href = `page.html?id=${data}`)
-                        currentSort = "new";
-                        els.sort.value = "new";
-                        await reloadPages();
+                        // Land on the newly created page
+                        window.location.href = `page.html?id=${data}`;
                     } catch (err) {
                         console.error("create_page:", err);
                         showCreateErr(err.message || "Could not create page.");

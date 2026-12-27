@@ -1492,6 +1492,7 @@
                                 product:products!yaps_product_id_fkey(id, name, image, category, link, vendor_id)
                     `)
                     .eq("is_deleted", false);
+                    .is("page_id", null);
 
                 if (filterTarget) {
                     query = query.eq("target_type", filterTarget.type).eq("target_id", filterTarget.id);

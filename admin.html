@@ -1221,6 +1221,11 @@
                         // Pages state (Phase 5)
             let pages = [];
             let pageFilter = "all";
+                        // Charity + Feature Requests (Admin)
+            let adminCharities = [];
+            let adminCurrencyRates = [];
+            let adminFeatureRequests = [];
+            let frFilter = "pending";
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -1450,6 +1455,23 @@
                 if (error) { console.error(error); pages = []; return; }
                 pages = data || [];
             }
+                        async function loadAdminCharities() {
+                const { data, error } = await sb.from("charities")
+                    .select("*").order("sort_order", { ascending: true }).order("id");
+                if (error) { console.error(error); adminCharities = []; return; }
+                adminCharities = data || [];
+            }
+            async function loadAdminCurrencyRates() {
+                const { data, error } = await sb.rpc("admin_list_currency_rates");
+                if (error) { console.error(error); adminCurrencyRates = []; return; }
+                adminCurrencyRates = data || [];
+            }
+            async function loadAdminFeatureRequests() {
+                const { data, error } = await sb.rpc("admin_list_feature_requests",
+                    { p_status: frFilter === "all" ? null : frFilter });
+                if (error) { console.error(error); adminFeatureRequests = []; return; }
+                adminFeatureRequests = data || [];
+            }
             /* ---------------- NPC loaders ---------------- */
             async function loadNpcs() {
                 const {
@@ -1575,6 +1597,12 @@
                 <button class="tab-btn ${tab==="npc"?"active":""}" data-tab="npc">
           🤖 NPC
         </button>
+                        <button class="tab-btn ${tab==="charity-admin"?"active":""}" data-tab="charity-admin">
+          💝 Charities
+        </button>
+                <button class="tab-btn ${tab==="feature-requests"?"active":""}" data-tab="feature-requests">
+          🎁 Feature Requests
+        </button>
       </div>
 
       <div id="tab-content"></div>
@@ -1589,7 +1617,9 @@
                 else if (tab === "letters") content.innerHTML = renderLetters();
                 else if (tab === "gifts") content.innerHTML = renderGifts();
                      else if (tab === "pages") content.innerHTML = renderPages();
-                else if (tab === "npc") content.innerHTML = renderNpcTab();
+                                else if (tab === "npc") content.innerHTML = renderNpcTab();
+                else if (tab === "charity-admin") content.innerHTML = renderCharitiesAdmin();
+                else if (tab === "feature-requests") content.innerHTML = renderFeatureRequests();
                 else content.innerHTML = renderLogs();
                 if (tab === "npc") renderNpcSubContent();
             }
@@ -2253,7 +2283,120 @@
 
                 return addForm + `<div class="card">${rowsHtml}</div>`;
             }
+            function renderCharitiesAdmin() {
+                const charitiesHtml = adminCharities.length === 0
+                    ? `<div class="empty"><div class="emoji">🎗️</div>No charities yet. Add the first one above.</div>`
+                    : adminCharities.map(c => `
+                        <div class="product-row">
+                            <div class="product-body" style="padding-left:0;">
+                                <h3 class="product-name">
+                                    ${esc(c.name)}
+                                    ${!c.is_active ? `<span class="status-pill rejected" style="margin-left:8px;">INACTIVE</span>` : ""}
+                                </h3>
+                                <div class="product-meta">${esc(c.description || "(no description)")}</div>
+                                <div class="product-meta" style="font-family: ui-monospace, monospace; font-size: 11px; color: #666;">
+                                    ID ${c.id} · order ${c.sort_order}${c.url ? ` · ${esc(c.url)}` : ""}
+                                </div>
+                                <div class="vendor-actions" style="margin-top:8px;">
+                                    <button class="rep-btn" data-action="edit-charity" data-charity-id="${c.id}">Edit</button>
+                                    ${c.is_active
+                                        ? `<button class="rep-btn warn" data-action="deactivate-charity" data-charity-id="${c.id}">Deactivate</button>`
+                                        : `<button class="rep-btn approve" data-action="activate-charity" data-charity-id="${c.id}">Activate</button>`}
+                                </div>
+                            </div>
+                        </div>
+                    `).join("");
 
+                const ratesHtml = adminCurrencyRates.length === 0
+                    ? `<div class="empty">No currency rates.</div>`
+                    : `<table class="data">
+                        <thead><tr>
+                            <th>Code</th>
+                            <th style="text-align:right;">Rate → USD</th>
+                            <th>Active</th>
+                            <th></th>
+                        </tr></thead>
+                        <tbody>
+                            ${adminCurrencyRates.map(r => `
+                                <tr>
+                                    <td><strong>${esc(r.code)}</strong></td>
+                                    <td class="num">${Number(r.rate_to_usd).toFixed(4)}</td>
+                                    <td>${r.is_active ? "✓" : "—"}</td>
+                                    <td><button class="rep-btn" data-action="edit-currency-rate" data-code="${esc(r.code)}" data-rate="${r.rate_to_usd}" data-active="${r.is_active}">Edit</button></td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>`;
+
+                return `
+                    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+                        <button class="rep-btn approve" data-action="add-charity" type="button">+ Add charity</button>
+                        <button class="rep-btn" data-action="reset-charity-votes" type="button">↻ Reset all votes</button>
+                    </div>
+                    <div class="panel">
+                        <h2>Charities <span class="count">${adminCharities.length}</span></h2>
+                        ${charitiesHtml}
+                    </div>
+                    <div class="panel">
+                        <h2>Currency Rates <span class="count">${adminCurrencyRates.length}</span></h2>
+                        <p style="font-size:12px; color:var(--muted); margin:0 0 12px; line-height:1.6;">Rate = value of 1 unit of the currency in USD. Update periodically.</p>
+                        ${ratesHtml}
+                    </div>
+                `;
+            }
+
+            function renderFeatureRequests() {
+                const filters = [["pending","Pending"],["approved","Approved"],["rejected","Rejected"],["all","All"]];
+                const filterBar = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                    ${filters.map(([v,l]) => `<button class="tab-btn ${frFilter===v?"active":""}" style="padding:8px 14px; font-size:12px;" data-fr-filter="${v}">${l}</button>`).join("")}
+                </div>`;
+
+                if (adminFeatureRequests.length === 0) {
+                    return filterBar + `<div class="panel"><div class="empty">
+                        <div class="emoji">📭</div>
+                        <strong>No ${frFilter === "all" ? "" : esc(frFilter) + " "}requests</strong>
+                        Nothing here right now.
+                    </div></div>`;
+                }
+
+                const rows = adminFeatureRequests.map(r => {
+                    const statusPill = r.status === "approved" ? "approved" : r.status === "rejected" ? "rejected" : "pending";
+                    const proofHtml = r.proof_deleted_at
+                        ? `<span style="color:#999; font-style:italic;">Proof deleted</span>`
+                        : `<button class="rep-btn" data-action="view-proof" data-request-id="${r.id}" data-proof-path="${esc(r.proof_path)}">View proof</button>`;
+                    const features = [r.feature_vendor ? "Vendor ✓" : null, r.feature_products ? "Products ✓" : null].filter(Boolean).join(" · ");
+
+                    return `
+                        <div class="rep-row">
+                            <div class="rep-head">
+                                <span class="rep-type">${esc(statusPill.toUpperCase())}</span>
+                                <strong style="font-size:14px;">${esc(r.vendor_name)}</strong>
+                                <span class="country-pill">${esc(r.vendor_country || "")}</span>
+                                <span class="rep-time">${new Date(r.created_at).toLocaleString()}</span>
+                            </div>
+                            <div class="rep-meta">
+                                <strong>Charity:</strong> ${esc(r.charity_name)} ·
+                                <strong>Amount:</strong> $${Number(r.amount_usd).toFixed(2)} (${esc(r.amount_local + " " + r.currency)}) ·
+                                <strong>Duration:</strong> ${r.duration_days} days ·
+                                <strong>Features:</strong> ${esc(features)}
+                            </div>
+                            ${r.product_ids && r.product_ids.length > 0 ? `<div class="rep-meta"><strong>Products:</strong> IDs ${r.product_ids.join(", ")}</div>` : ""}
+                            ${r.rejection_reason ? `<div class="rep-reason"><strong>Reason:</strong> ${esc(r.rejection_reason)}</div>` : ""}
+                            <div class="rep-actions">
+                                ${proofHtml}
+                                ${r.status === "pending" ? `
+                                    <button class="rep-btn approve" data-action="approve-fr" data-request-id="${r.id}">Approve</button>
+                                    <button class="rep-btn reject" data-action="reject-fr" data-request-id="${r.id}">Reject</button>
+                                ` : ""}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return filterBar + `<div class="panel" style="padding:0;">${rows}</div>`;
+            }
+
+            
             function renderLogs() {
                 if (logs.length === 0) {
                     return `<div class="card"><div class="empty">
@@ -3249,7 +3392,9 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                     if (tab === "letters") await Promise.all([loadLetterReports(), loadLetters()]);
                     if (tab === "gifts") await loadGifts();
                     if (tab === "pages") await loadPages();
-                    if (tab === "npc") await Promise.all([loadAllNpc(), loadNpcVsRealStats()]);
+                                        if (tab === "npc") await Promise.all([loadAllNpc(), loadNpcVsRealStats()]);
+                    if (tab === "charity-admin") await Promise.all([loadAdminCharities(), loadAdminCurrencyRates()]);
+                    if (tab === "feature-requests") await loadAdminFeatureRequests();
                     render();
                     return;
                 }
@@ -3570,6 +3715,13 @@ ${csvRows}`;
                     render();
                     return;
                 }
+                                const frf = e.target.closest("[data-fr-filter]");
+                if (frf) {
+                    frFilter = frf.dataset.frFilter;
+                    await loadAdminFeatureRequests();
+                    render();
+                    return;
+                }
                 
                 if (e.target.id === "cat-add-btn") {
                     await addCategory();
@@ -3614,7 +3766,202 @@ ${csvRows}`;
                 const btn = e.target.closest("[data-action]");
                 if (!btn) return;
                 const action = btn.dataset.action;
+                // ── Charity admin ──
+                if (action === "add-charity") {
+                    const name = prompt("Charity name:");
+                    if (!name || name.trim().length < 2) return;
+                    const description = prompt("Description (optional):", "") || "";
+                    const url = prompt("URL (optional):", "") || "";
+                    const imageUrl = prompt("Image URL (optional):", "") || "";
+                    const sortOrder = parseInt(prompt("Sort order (lower = earlier):", "100"), 10) || 100;
+                    try {
+                        const { error } = await sb.rpc("admin_add_charity", {
+                            p_name: name.trim(),
+                            p_description: description.trim() || null,
+                            p_url: url.trim() || null,
+                            p_image_url: imageUrl.trim() || null,
+                            p_sort_order: sortOrder
+                        });
+                        if (error) throw error;
+                        toast("Charity added.", "ok");
+                        await loadAdminCharities();
+                        render();
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                    }
+                    return;
+                }
+                if (action === "edit-charity") {
+                    const id = parseInt(btn.dataset.charityId, 10);
+                    const c = adminCharities.find(x => x.id === id);
+                    if (!c) return;
+                    const name = prompt("Charity name:", c.name);
+                    if (name === null) return;
+                    const description = prompt("Description:", c.description || "");
+                    if (description === null) return;
+                    const url = prompt("URL:", c.url || "");
+                    if (url === null) return;
+                    const imageUrl = prompt("Image URL:", c.image_url || "");
+                    if (imageUrl === null) return;
+                    const sortOrder = parseInt(prompt("Sort order:", String(c.sort_order)), 10) || c.sort_order;
+                    try {
+                        const { error } = await sb.rpc("admin_update_charity", {
+                            p_id: id,
+                            p_name: name.trim(),
+                            p_description: description.trim(),
+                            p_url: url.trim() || null,
+                            p_image_url: imageUrl.trim() || null,
+                            p_sort_order: sortOrder,
+                            p_is_active: c.is_active
+                        });
+                        if (error) throw error;
+                        toast("Charity updated.", "ok");
+                        await loadAdminCharities();
+                        render();
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                    }
+                    return;
+                }
+                if (action === "deactivate-charity" || action === "activate-charity") {
+                    const id = parseInt(btn.dataset.charityId, 10);
+                    const activate = action === "activate-charity";
+                    try {
+                        if (!activate) {
+                            const { error } = await sb.rpc("admin_delete_charity", { p_id: id });
+                            if (error) throw error;
+                        } else {
+                            const c = adminCharities.find(x => x.id === id);
+                            if (!c) return;
+                            const { error } = await sb.rpc("admin_update_charity", {
+                                p_id: id,
+                                p_name: c.name,
+                                p_description: c.description,
+                                p_url: c.url,
+                                p_image_url: c.image_url,
+                                p_sort_order: c.sort_order,
+                                p_is_active: true
+                            });
+                            if (error) throw error;
+                        }
+                        toast("Charity updated.", "ok");
+                        await loadAdminCharities();
+                        render();
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                    }
+                    return;
+                }
+                if (action === "reset-charity-votes") {
+                    if (!confirm("Delete ALL charity votes? This cannot be undone.")) return;
+                    try {
+                        const { data, error } = await sb.rpc("admin_reset_charity_votes");
+                        if (error) throw error;
+                        toast(`Deleted ${data} votes.`, "ok");
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                    }
+                    return;
+                }
+                if (action === "edit-currency-rate") {
+                    const code = btn.dataset.code;
+                    const current = btn.dataset.rate;
+                    const isActive = btn.dataset.active === "true";
+                    const rateStr = prompt(`Rate for ${code} (1 ${code} = ? USD):`, current);
+                    if (rateStr === null) return;
+                    const rate = parseFloat(rateStr);
+                    if (!Number.isFinite(rate) || rate <= 0) { toast("Invalid rate.", "err"); return; }
+                    const activeStr = prompt(`Active? (y/n)`, isActive ? "y" : "n");
+                    if (activeStr === null) return;
+                    try {
+                        const { error } = await sb.rpc("admin_upsert_currency_rate", {
+                            p_code: code,
+                            p_rate_to_usd: rate,
+                            p_is_active: activeStr.toLowerCase().startsWith("y")
+                        });
+                        if (error) throw error;
+                        toast("Rate updated.", "ok");
+                        await loadAdminCurrencyRates();
+                        render();
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                    }
+                    return;
+                }
 
+                // ── Feature requests ──
+                if (action === "view-proof") {
+                    const proofPath = btn.dataset.proofPath;
+                    try {
+                        const { data, error } = await sb.storage.from("vendor_proofs").createSignedUrl(proofPath, 300);
+                        if (error) throw error;
+                        window.open(data.signedUrl, "_blank", "noopener");
+                    } catch (err) {
+                        toast(err.message || "Could not open proof.", "err");
+                    }
+                    return;
+                }
+                if (action === "approve-fr") {
+                    const requestId = btn.dataset.requestId;
+                    const note = prompt("Optional note:", "");
+                    if (note === null) return;
+                    const req = adminFeatureRequests.find(r => r.id === requestId);
+                    btn.disabled = true;
+                    btn.textContent = "Approving…";
+                    try {
+                        const { error } = await sb.rpc("admin_approve_feature_request", {
+                            p_request_id: requestId,
+                            p_note: note.trim() || null
+                        });
+                        if (error) throw error;
+                        if (req && req.proof_path && !req.proof_deleted_at) {
+                            const { error: delErr } = await sb.storage.from("vendor_proofs").remove([req.proof_path]);
+                            if (!delErr) {
+                                await sb.rpc("mark_proof_deleted", { p_request_id: requestId }).catch(() => {});
+                            }
+                        }
+                        toast("Request approved.", "ok");
+                        await loadAdminFeatureRequests();
+                        render();
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                        btn.textContent = "Approve";
+                    }
+                    return;
+                }
+                if (action === "reject-fr") {
+                    const requestId = btn.dataset.requestId;
+                    const reason = prompt("Reason for rejection (min 3 chars):", "");
+                    if (reason === null) return;
+                    if (reason.trim().length < 3) { toast("Reason too short.", "err"); return; }
+                    const req = adminFeatureRequests.find(r => r.id === requestId);
+                    btn.disabled = true;
+                    btn.textContent = "Rejecting…";
+                    try {
+                        const { error } = await sb.rpc("admin_reject_feature_request", {
+                            p_request_id: requestId,
+                            p_reason: reason.trim()
+                        });
+                        if (error) throw error;
+                        if (req && req.proof_path && !req.proof_deleted_at) {
+                            const { error: delErr } = await sb.storage.from("vendor_proofs").remove([req.proof_path]);
+                            if (!delErr) {
+                                await sb.rpc("mark_proof_deleted", { p_request_id: requestId }).catch(() => {});
+                            }
+                        }
+                        toast("Request rejected.", "ok");
+                        await loadAdminFeatureRequests();
+                        render();
+                    } catch (err) {
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                        btn.textContent = "Reject";
+                    }
+                    return;
+                }
+
+                
                 if (action === "dismiss" || action === "resolve") {
                     const note = prompt(action === "dismiss" ? "Optional note:" : "Optional note:", "");
                     if (note === null) return;

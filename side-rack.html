@@ -1419,6 +1419,37 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        /* ═══ Charity banner ═══ */
+.charity-banner {
+  max-width: 1050px;
+  margin: 20px auto 0;
+  padding: 0 22px;
+}
+.charity-banner[hidden] { display: none; }
+.charity-banner-inner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #fff 0%, #fff5f0 100%);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  text-decoration: none; color: inherit;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.charity-banner-inner:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.08); }
+.charity-banner-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.charity-banner-body { flex: 1; min-width: 0; }
+.charity-banner-kicker { font-size: 10px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 3px; }
+.charity-banner-title { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.3; }
+.charity-banner-cta { font-size: 12px; font-weight: 800; color: var(--accent-dark); white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 700px) {
+  .charity-banner { padding: 0 15px; }
+  .charity-banner-inner { padding: 12px 14px; gap: 10px; }
+  .charity-banner-icon { font-size: 24px; }
+  .charity-banner-title { font-size: 13px; }
+  .charity-banner-cta { font-size: 11px; }
+}
     </style>
 
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -1453,6 +1484,17 @@
             <a class="ghost" href="vendor-apply.html">Become a vendor</a>
         </div>
     </section>
+    <!-- Charity banner -->
+<section class="charity-banner" id="charity-banner" hidden>
+  <a class="charity-banner-inner" href="charity.html">
+    <div class="charity-banner-icon">🎗️</div>
+    <div class="charity-banner-body">
+      <div class="charity-banner-kicker">Need of the Hour</div>
+      <div class="charity-banner-title" id="charity-banner-title">—</div>
+    </div>
+    <div class="charity-banner-cta">Vote now →</div>
+  </a>
+</section>
 
     <!-- CONTROLS -->
     <div class="controls-wrapper">
@@ -2315,6 +2357,7 @@
             /* Boot */
             async function boot() {
                 await loadSession();
+                loadCharityBanner();
                 await Promise.all([
                     loadCategories(),
                     loadLikes(),
@@ -2323,7 +2366,21 @@
                 ]);
                 await loadProducts(true);
             }
-
+async function loadCharityBanner() {
+    try {
+        const { data, error } = await sb.rpc("list_charities_status");
+        if (error || !data || data.length === 0) return;
+        const featured = data.find(c => c.is_featured);
+        const banner = document.getElementById("charity-banner");
+        const title = document.getElementById("charity-banner-title");
+        if (!banner || !title) return;
+        if (!featured) return;
+        title.textContent = featured.name;
+        banner.hidden = false;
+    } catch (e) {
+        // silent — banner is optional
+    }
+}
             boot();
         })();
     </script>

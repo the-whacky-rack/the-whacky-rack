@@ -12,6 +12,7 @@
     var links = [
     { href: "index.html",         label: "Shop",       active: ["index.html", ""] },
     { href: "side-rack.html",     label: "Side Rack",  active: ["side-rack.html", "vendors.html", "vendor-profile.html"] },
+      { href: "charity.html",       label: "Charity",    active: ["charity.html"] },
     { href: "world.html",         label: "World",      active: ["world.html"] },
     { href: "history.html",       label: "History",    active: ["history.html"] },
     { href: "letters-globe.html", label: "Globe", active: ["letters-globe.html", "letters.html", "letters-conversation.html"] },

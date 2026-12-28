@@ -305,17 +305,19 @@
             }
 
             async function handleVote(charityId) {
-                if (!session) { toast("Sign in to vote.", "err"); return; }
-                try {
-                    const { error } = await sb.rpc("vote_charity", { p_charity_id: charityId });
-                    if (error) throw error;
-                    toast("Vote recorded.", "ok");
-                    await loadCharities();
-                } catch (err) {
-                    console.error(err);
-                    toast(err.message || "Vote failed.", "err");
-                }
-            }
+    if (!session) { toast("Sign in to vote.", "err"); return; }
+    try {
+        const { error } = await sb.rpc("vote_charity", { p_charity_id: charityId });
+        if (error) throw error;
+        toast("Vote recorded.", "ok");
+        // Give the transaction a beat, then re-fetch
+        await new Promise(r => setTimeout(r, 150));
+        await loadCharities();
+    } catch (err) {
+        console.error(err);
+        toast(err.message || "Vote failed.", "err");
+    }
+}
 
             grid.addEventListener("click", (e) => {
                 const btn = e.target.closest('[data-action="vote"]');

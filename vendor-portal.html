@@ -1246,6 +1246,11 @@ me = p;
       </div>`;
       return;
     }
+    
+    // Approved
+    await Promise.all([loadProducts(), loadCategories()]);
+    await loadAllForTab();
+    render();
      }
 
   boot();

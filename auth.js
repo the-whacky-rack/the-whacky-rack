@@ -483,6 +483,33 @@ window.toast = window.toast || showToast;
           text: `<strong>${esc(actor)}</strong> upvoted your Jot comment`,
           url: n.context_id ? `jot-thread.html?id=${n.context_id}` : "#"
         };
+      case "feature_request_pending":
+        return {
+          icon: "📥",
+          text: `<strong>${esc(actor)}</strong> submitted a feature request` +
+                (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
+          url: "admin.html"
+        };
+      case "feature_request_approved":
+        return {
+          icon: "🎉",
+          text: `Your feature request was <strong>approved</strong>` +
+                (n.snippet ? ` — ${esc(n.snippet)}` : ""),
+          url: "vendor-portal.html"
+        };
+      case "feature_request_rejected":
+        return {
+          icon: "❌",
+          text: `Your feature request was rejected` +
+                (n.snippet ? `: <span class="snippet">${esc(n.snippet)}</span>` : ""),
+          url: "vendor-portal.html"
+        };
+      case "featured_expired":
+        return {
+          icon: "⏳",
+          text: `Your featured status has <strong>expired</strong>. Re-apply to feature again.`,
+          url: "vendor-portal.html"
+        };
                     
             default:
             return { icon: "🔔", text: "New activity", url: "#" };

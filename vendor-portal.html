@@ -204,11 +204,13 @@
   const productModalBody = document.getElementById("product-modal-body");
 
   let me = null;            // profiles row
+  let session = null;
   let vendor = null;        // vendors row
   let days = 30;
   let tab = "overview";     // overview | products | analytics | settings
 
   let summary = null;
+  let charityStatus = null;  // { vendor, gate, pending_request, history, my_products, charities, currencies }
   let products = [];
   let categories = [];
   let countryStats = [];
@@ -302,9 +304,20 @@
       await loadProducts();
     } else if (tab === "analytics") {
       await Promise.all([loadSummary(), loadCountries(), loadTrend(), loadProducts()]);
-    }
+    } else if (tab === "charity") {
+    await loadCharityStatus();
+}
   }
-
+async function loadCharityStatus() {
+    const { data, error } = await sb.rpc("vendor_feature_status");
+    if (error) {
+        console.error("charity status:", error);
+        charityStatus = null;
+        return;
+    }
+    charityStatus = data || null;
+}
+  
   /* ---------- Renderers ---------- */
   function render() {
     if (!vendor) return;
@@ -323,6 +336,7 @@
         <button class="tab-btn ${tab==="products"?"active":""}" data-tab="products">
           📦 Products<span class="count">${products.length} / ${vendor.product_limit}</span>
         </button>
+        <button class="tab-btn ${tab==="charity"?"active":""}" data-tab="charity">💝 Charity & Featured</button>
         <button class="tab-btn ${tab==="analytics"?"active":""}" data-tab="analytics">📈 Analytics</button>
         <button class="tab-btn ${tab==="settings"?"active":""}" data-tab="settings">⚙️ Settings</button>
       </div>
@@ -334,6 +348,7 @@
     if (tab === "overview") content.innerHTML = renderOverview();
     else if (tab === "products") content.innerHTML = renderProducts();
     else if (tab === "analytics") content.innerHTML = renderAnalytics();
+      else if (tab === "charity") content.innerHTML = renderCharityTab();
     else content.innerHTML = renderSettings();
 
     if (tab === "analytics") {
@@ -481,7 +496,193 @@
       </div>
     `;
   }
+function renderCharityTab() {
+    if (!charityStatus) {
+        return `<div class="panel"><div class="empty"><div class="emoji">💝</div>Could not load charity data.</div></div>`;
+    }
+    const s = charityStatus;
+    const v = s.vendor || {};
+    const gate = s.gate || {};
+    const pending = s.pending_request;
+    const history = s.history || [];
+    const products = s.my_products || [];
+    const charities = s.charities || [];
+    const currencies = s.currencies || [];
 
+    // Status card
+    const isFeatured = v.is_featured && v.featured_until && new Date(v.featured_until) > new Date();
+    const featuredUntil = v.featured_until ? new Date(v.featured_until).toLocaleDateString(undefined, {
+        year: "numeric", month: "short", day: "numeric"
+    }) : null;
+    const cooldownEnds = v.cooldown_ends_at ? new Date(v.cooldown_ends_at) : null;
+    const inCooldown = cooldownEnds && cooldownEnds > new Date();
+
+    let statusBlock;
+    if (isFeatured) {
+        statusBlock = `
+            <div class="card-stat" style="margin-bottom:14px; border-left: 5px solid var(--green);">
+                <div class="label">Featured Vendor</div>
+                <div class="value" style="color: var(--green);">ACTIVE ✓</div>
+                <div class="sub">Until ${esc(featuredUntil)}${inCooldown ? ` · cooldown ends ${esc(cooldownEnds.toLocaleDateString())}` : ""}</div>
+            </div>
+        `;
+    } else if (inCooldown) {
+        statusBlock = `
+            <div class="card-stat" style="margin-bottom:14px; border-left: 5px solid var(--amber);">
+                <div class="label">24h Cooldown</div>
+                <div class="value" style="color: var(--amber);">WAIT</div>
+                <div class="sub">You can re-submit after ${esc(cooldownEnds.toLocaleString())}</div>
+            </div>
+        `;
+    } else {
+        statusBlock = `
+            <div class="card-stat" style="margin-bottom:14px;">
+                <div class="label">Featured Status</div>
+                <div class="value">Not Featured</div>
+                <div class="sub">${gate.can_submit ? "You can submit a new request." : (gate.reason || "")}</div>
+            </div>
+        `;
+    }
+
+    // Pending request
+    const pendingBlock = pending ? `
+        <div class="panel" style="border-left: 5px solid var(--amber);">
+            <h2>Pending Request <span class="count">under review</span></h2>
+            <p style="margin:0 0 8px; font-size:14px;">
+                <strong>$${pending.amount_usd}</strong> (${esc(pending.amount_local + " " + pending.currency)})
+                · ${pending.duration_days} days
+                · ${pending.feature_vendor ? "Vendor ✓" : ""}${pending.feature_products ? " · Products ✓" : ""}
+            </p>
+            <p style="margin:0; color:var(--muted); font-size:12px;">
+                Submitted ${new Date(pending.created_at).toLocaleString()}. Admin will review shortly.
+            </p>
+        </div>
+    ` : "";
+
+    // History table
+    const historyBlock = history.length === 0
+        ? `<div class="empty"><div class="emoji">📋</div>No past requests yet.</div>`
+        : `
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Charity</th>
+                        <th style="text-align:right;">USD</th>
+                        <th style="text-align:right;">Days</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${history.map(h => `
+                        <tr>
+                            <td>${new Date(h.created_at).toLocaleDateString()}</td>
+                            <td>${esc(h.charity_name || "")}</td>
+                            <td class="num">$${Number(h.amount_usd).toFixed(2)}</td>
+                            <td class="num">${h.duration_days}</td>
+                            <td><span class="status-pill ${h.status === "approved" ? "approved" : "rejected"}">${esc(h.status)}</span></td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        `;
+
+    // Form — visible only if can_submit
+    let formBlock = "";
+    if (gate.can_submit) {
+        const charityOpts = charities.map(c =>
+            `<option value="${c.id}"${c.is_featured ? " selected" : ""}>${esc(c.name)}${c.is_featured ? " (Need of the Hour)" : ""}</option>`
+        ).join("");
+        const currencyOpts = currencies.map(c =>
+            `<option value="${esc(c.code)}"${c.code === "USD" ? " selected" : ""}>${esc(c.code)}</option>`
+        ).join("");
+        const productOpts = products.length === 0
+            ? `<option value="">— no approved products yet —</option>`
+            : products.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+
+        formBlock = `
+            <div class="panel">
+                <h2>Apply to Feature</h2>
+                <p style="font-size:13px; color:var(--muted); margin:0 0 16px; line-height:1.6;">
+                    Donate to a charity and submit proof. Admin reviews and approves. Minimum $10 for one benefit, $20 for both.
+                    Duration: $10 = 30 days, each further $10 adds 30 more (for both: $20 = 30 days, each further $20 adds 30).
+                </p>
+                <form id="charity-form" novalidate>
+                    <label for="cf-charity">Charity</label>
+                    <select id="cf-charity" required>
+                        <option value="">— Select charity —</option>
+                        ${charityOpts}
+                    </select>
+
+                    <div class="settings-grid">
+                        <div>
+                            <label for="cf-amount">Amount donated</label>
+                            <input id="cf-amount" type="number" min="1" step="0.01" placeholder="e.g. 15" required>
+                        </div>
+                        <div>
+                            <label for="cf-currency">Currency</label>
+                            <select id="cf-currency" required>
+                                ${currencyOpts}
+                            </select>
+                        </div>
+                    </div>
+                    <div id="cf-preview" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
+
+                    <label style="margin-top:16px;">What to feature</label>
+                    <div class="check-row" style="margin-top:6px;">
+                        <input id="cf-feature-vendor" type="checkbox">
+                        <label for="cf-feature-vendor" style="margin:0;">Feature my vendor profile</label>
+                    </div>
+                    <div class="check-row" style="margin-top:6px;">
+                        <input id="cf-feature-products" type="checkbox">
+                        <label for="cf-feature-products" style="margin:0;">Feature my products (up to 2)</label>
+                    </div>
+
+                    <div id="cf-products-wrap" hidden style="margin-top:12px;">
+                        <label for="cf-product-1">Product 1</label>
+                        <select id="cf-product-1">
+                            <option value="">— Pick —</option>
+                            ${productOpts}
+                        </select>
+                        <label for="cf-product-2" style="margin-top:8px;">Product 2 <span style="color:#aaa; font-weight:600; font-size:11px; text-transform:none;">(optional)</span></label>
+                        <select id="cf-product-2">
+                            <option value="">— Pick —</option>
+                            ${productOpts}
+                        </select>
+                    </div>
+
+                    <label for="cf-proof" style="margin-top:16px;">Proof of donation (PDF / JPG / PNG, max 5 MB)</label>
+                    <input id="cf-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+                    <div id="cf-proof-status" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+
+                    <div id="cf-status" class="status" style="margin-top:14px;"></div>
+
+                    <button type="submit" class="btn btn-primary" id="cf-submit-btn" style="margin-top:16px;">Submit request</button>
+                </form>
+            </div>
+        `;
+    } else if (!pending) {
+        formBlock = `
+            <div class="panel" style="text-align:center; padding:40px 20px;">
+                <div style="font-size:36px; margin-bottom:10px;">🔒</div>
+                <p style="margin:0; color:var(--muted); font-size:13px; line-height:1.6; max-width:420px; margin:0 auto;">
+                    ${esc(gate.reason || "Cannot submit right now.")}
+                </p>
+            </div>
+        `;
+    }
+
+    return `
+        ${statusBlock}
+        ${pendingBlock}
+        ${formBlock}
+        <div class="panel">
+            <h2>Request History <span class="count">${history.length}</span></h2>
+            ${historyBlock}
+        </div>
+    `;
+}
+  
   function renderAnalytics() {
     const s = summary || {};
     return `
@@ -789,7 +990,144 @@
       });
     });
   }
+/* ═══ Charity form ═══ */
+function updateCharityPreview() {
+    const amountEl = document.getElementById("cf-amount");
+    const currencyEl = document.getElementById("cf-currency");
+    const vendorEl = document.getElementById("cf-feature-vendor");
+    const productsEl = document.getElementById("cf-feature-products");
+    const preview = document.getElementById("cf-preview");
+    if (!amountEl || !preview || !charityStatus) return;
 
+    const amount = parseFloat(amountEl.value) || 0;
+    const cur = (charityStatus.currencies || []).find(c => c.code === currencyEl.value);
+    const rate = cur ? Number(cur.rate_to_usd) : 0;
+    const usd = amount * rate;
+    const both = vendorEl.checked && productsEl.checked;
+    const single = vendorEl.checked !== productsEl.checked;
+
+    let days = 0;
+    if (both) days = Math.floor(usd / 20) * 30;
+    else if (single) days = Math.floor(usd / 10) * 30;
+
+    const min = both ? 20 : 10;
+    const tooLow = usd > 0 && usd < min;
+
+    preview.innerHTML = `
+        ≈ <strong>$${usd.toFixed(2)} USD</strong>
+        ${days > 0 ? `· <strong>${days} days</strong> of featured status` : `· min $${min} for ${both ? "both" : "single"}`}
+        ${tooLow ? `<span style="color:#dc2626; font-weight:700;"> · too low</span>` : ""}
+    `;
+    preview.style.color = tooLow ? "#dc2626" : "var(--muted)";
+}
+
+document.addEventListener("input", (e) => {
+    if (["cf-amount", "cf-currency"].includes(e.target.id)) updateCharityPreview();
+});
+
+document.addEventListener("change", (e) => {
+    if (e.target.id === "cf-feature-vendor" || e.target.id === "cf-feature-products") {
+        const wrap = document.getElementById("cf-products-wrap");
+        const pChk = document.getElementById("cf-feature-products");
+        if (wrap && pChk) wrap.hidden = !pChk.checked;
+        updateCharityPreview();
+    }
+});
+
+document.addEventListener("submit", async (e) => {
+    if (e.target.id !== "charity-form") return;
+    e.preventDefault();
+
+    const statusEl = document.getElementById("cf-status");
+    const submitBtn = document.getElementById("cf-submit-btn");
+    const proofStatus = document.getElementById("cf-proof-status");
+
+    statusEl.className = "status";
+    statusEl.textContent = "";
+
+    const charityId = parseInt(document.getElementById("cf-charity").value, 10);
+    const amount = parseFloat(document.getElementById("cf-amount").value);
+    const currency = document.getElementById("cf-currency").value;
+    const fVendor = document.getElementById("cf-feature-vendor").checked;
+    const fProducts = document.getElementById("cf-feature-products").checked;
+    const p1 = document.getElementById("cf-product-1").value;
+    const p2 = document.getElementById("cf-product-2").value;
+    const proofFile = document.getElementById("cf-proof").files[0];
+
+    if (!charityId) { statusEl.className = "status show err"; statusEl.textContent = "Pick a charity."; return; }
+    if (!amount || amount <= 0) { statusEl.className = "status show err"; statusEl.textContent = "Enter a valid amount."; return; }
+    if (!fVendor && !fProducts) { statusEl.className = "status show err"; statusEl.textContent = "Pick at least one of: vendor / products."; return; }
+    if (!proofFile) { statusEl.className = "status show err"; statusEl.textContent = "Attach proof of donation."; return; }
+    if (proofFile.size > 5 * 1024 * 1024) { statusEl.className = "status show err"; statusEl.textContent = "File too large (max 5 MB)."; return; }
+
+    const allowed = ["application/pdf", "image/jpeg", "image/png"];
+    if (!allowed.includes(proofFile.type)) {
+        statusEl.className = "status show err";
+        statusEl.textContent = "Proof must be PDF, JPG, or PNG.";
+        return;
+    }
+
+    const productIds = [];
+    if (fProducts) {
+        if (p1) productIds.push(parseInt(p1, 10));
+        if (p2 && p2 !== p1) productIds.push(parseInt(p2, 10));
+        if (productIds.length === 0) {
+            statusEl.className = "status show err";
+            statusEl.textContent = "Pick at least one product.";
+            return;
+        }
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Uploading proof…";
+    proofStatus.textContent = "Uploading…";
+
+    try {
+        // Upload proof to storage
+        const ext = proofFile.name.split(".").pop().toLowerCase();
+        const safeExt = ["pdf","jpg","jpeg","png"].includes(ext) ? ext : "pdf";
+        const proofPath = `${session.user.id}/${crypto.randomUUID()}.${safeExt}`;
+
+        const { error: upErr } = await sb.storage
+            .from("vendor_proofs")
+            .upload(proofPath, proofFile, {
+                contentType: proofFile.type,
+                upsert: false
+            });
+
+        if (upErr) throw upErr;
+        proofStatus.textContent = "Uploaded ✓";
+
+        submitBtn.textContent = "Submitting…";
+
+        const { error: rpcErr } = await sb.rpc("vendor_submit_feature_request", {
+            p_charity_id: charityId,
+            p_amount_local: amount,
+            p_currency: currency,
+            p_feature_vendor: fVendor,
+            p_feature_products: fProducts,
+            p_product_ids: productIds,
+            p_proof_path: proofPath
+        });
+
+        if (rpcErr) {
+            // cleanup uploaded file
+            await sb.storage.from("vendor_proofs").remove([proofPath]).catch(() => {});
+            throw rpcErr;
+        }
+
+        toast("Feature request submitted!", "ok");
+        await loadCharityStatus();
+        render();
+    } catch (err) {
+        console.error(err);
+        statusEl.className = "status show err";
+        statusEl.textContent = err.message || "Could not submit.";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit request";
+    }
+});
+  
   document.addEventListener("click", async (e) => {
     /* Add product button */
     if (e.target.id === "add-product-btn") {
@@ -845,8 +1183,9 @@
 
   /* ---------- Boot ---------- */
   async function boot() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) {
+    const { data: { session: s } } = await sb.auth.getSession();
+session = s;
+if (!session) {
       root.innerHTML = `<div class="err-card">
         <h2>Sign in required</h2>
         <p>You must be signed in to access the vendor portal.</p>
@@ -897,6 +1236,12 @@ me = p;
       </div>`;
       return;
     }
+    if (tab === "charity") {
+    updateCharityPreview();
+    const pChk = document.getElementById("cf-feature-products");
+    const wrap = document.getElementById("cf-products-wrap");
+    if (pChk && wrap) wrap.hidden = !pChk.checked;
+}
 
     // Approved
     await Promise.all([loadProducts(), loadCategories()]);

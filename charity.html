@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Need of the Hour — The Whacky Rack</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="description" content="Vote for the charity that goes on top — the Need of the Hour.">
+
+    <style>
+        :root {
+            --bg: #f7f5ef; --card: #fff; --text: #202020; --muted: #777;
+            --accent: #ff5a36; --accent-dark: #e84625;
+            --border: #e8e4dc; --pill: #fff0eb;
+            --shadow: 0 8px 25px rgba(0,0,0,.06);
+            --green: #16a34a; --gold: #c9a227;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--text); }
+        a { color: inherit; text-decoration: none; }
+
+        header { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+        .header-inner { max-width: 1250px; margin: auto; padding: 16px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .logo { font-size: 25px; font-weight: 900; letter-spacing: -1px; white-space: nowrap; }
+        .logo span { color: var(--accent); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .nav-link { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 50px; border: 1px solid var(--border); background: #fff; transition: .2s ease; white-space: nowrap; }
+        .nav-link:hover { border-color: #bbb; }
+        .nav-link.active { background: #222; color: #fff; border-color: #222; }
+
+        .hero { max-width: 1050px; margin: auto; padding: 60px 22px 30px; text-align: center; }
+        .hero-kicker { display: inline-block; padding: 7px 13px; background: #222; color: #fff; border-radius: 50px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; }
+        .hero h1 { margin: 0; font-size: clamp(38px, 6vw, 62px); line-height: 1; letter-spacing: -3px; font-weight: 950; }
+        .hero h1 span { color: var(--accent); }
+        .hero-description { max-width: 720px; margin: 22px auto 0; color: #555; font-size: 16px; line-height: 1.75; }
+
+        .wrap { max-width: 1100px; margin: auto; padding: 20px 22px 70px; }
+
+        .aggregate {
+            max-width: 700px; margin: 0 auto 26px;
+            background: linear-gradient(135deg, #fff 0%, #fff5f0 100%);
+            border: 1px solid var(--border); border-left: 5px solid var(--accent);
+            border-radius: 14px; padding: 16px 22px;
+            box-shadow: var(--shadow);
+            text-align: center; font-size: 14px; color: #555; line-height: 1.6;
+        }
+        .aggregate strong { color: var(--text); font-size: 18px; font-weight: 900; }
+
+        .charity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+        @media (max-width: 900px) { .charity-grid { grid-template-columns: 1fr; } }
+
+        .charity-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 18px; padding: 22px;
+            display: flex; flex-direction: column;
+            transition: transform .2s ease, box-shadow .2s ease;
+            position: relative; overflow: hidden;
+        }
+        .charity-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(0,0,0,.09); }
+        .charity-card.featured {
+            border-color: var(--gold);
+            box-shadow: 0 12px 30px rgba(201,162,39,.22);
+        }
+        .featured-badge {
+            position: absolute; top: 0; right: 0;
+            background: linear-gradient(135deg, var(--gold), #e8c85c);
+            color: #2a1e10; font-size: 10px; font-weight: 900;
+            letter-spacing: .4px; text-transform: uppercase;
+            padding: 6px 14px; border-bottom-left-radius: 12px;
+        }
+
+        .charity-img {
+            width: 100%; height: 160px; object-fit: cover;
+            border-radius: 12px; background: #f1eee8; margin-bottom: 14px;
+        }
+        .charity-img-placeholder {
+            width: 100%; height: 160px; background: linear-gradient(135deg, var(--pill), #ffe2d8);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 56px; margin-bottom: 14px; color: var(--accent-dark);
+        }
+        .charity-name { margin: 0 0 8px; font-size: 18px; font-weight: 900; letter-spacing: -.3px; line-height: 1.3; }
+        .charity-desc { font-size: 13px; line-height: 1.65; color: #555; margin: 0 0 14px; flex: 1; }
+        .charity-link { font-size: 12px; font-weight: 700; color: var(--accent-dark); margin-bottom: 14px; }
+        .charity-link:hover { text-decoration: underline; }
+
+        .charity-vote-row {
+            display: flex; align-items: center; gap: 10px;
+            padding-top: 14px; border-top: 1px dashed var(--border);
+        }
+        .vote-count { font-size: 22px; font-weight: 950; color: var(--text); letter-spacing: -.5px; }
+        .vote-count small { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0; margin-left: 3px; text-transform: uppercase; }
+        .vote-btn {
+            margin-left: auto;
+            padding: 10px 18px; border-radius: 50px; background: var(--accent);
+            color: #fff; border: 0; font-family: inherit; font-weight: 800;
+            font-size: 13px; cursor: pointer; transition: .2s ease;
+            white-space: nowrap;
+        }
+        .vote-btn:hover:not(:disabled) { background: var(--accent-dark); }
+        .vote-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .vote-btn.voted { background: #fff; color: var(--green); border: 1px solid var(--green); cursor: default; }
+        .vote-btn.signin { background: #fff; color: var(--accent-dark); border: 1px solid var(--accent); }
+
+        .empty-state {
+            grid-column: 1 / -1; text-align: center; padding: 60px 20px;
+            color: var(--muted); font-size: 14px; line-height: 1.7;
+            background: #fff; border: 1px dashed var(--border); border-radius: 18px;
+        }
+        .empty-state .emoji { font-size: 42px; margin-bottom: 10px; }
+
+        .loading { text-align: center; padding: 50px 20px; color: var(--muted); font-size: 14px; }
+
+        .toast-container {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 99999; display: flex; flex-direction: column; gap: 8px; align-items: center;
+        }
+        .toast {
+            padding: 12px 20px; border-radius: 50px; background: #222;
+            color: #fff; font-size: 13px; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0,0,0,.25);
+            animation: toastIn .2s ease-out;
+        }
+        .toast.ok { background: var(--green); }
+        .toast.err { background: #dc2626; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { background: #222; color: #fff; padding: 40px 22px; text-align: center; margin-top: 40px; }
+        .footer-title { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
+        .footer-title span { color: var(--accent); }
+        footer p { max-width: 650px; margin: auto; color: #bbb; font-size: 12px; line-height: 1.7; }
+        .footer-links { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 12px; }
+        .footer-links a { color: #bbb; font-weight: 700; transition: .2s ease; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-disclosure { margin-top: 18px; font-size: 11px; color: #888; }
+
+        @media (max-width: 700px) {
+            .header-inner { padding: 13px 15px; flex-wrap: wrap; }
+            .logo { font-size: 21px; }
+            .nav-link { font-size: 11px; padding: 7px 11px; }
+            .hero { padding: 45px 18px 20px; }
+            .hero h1 { font-size: 42px; letter-spacing: -2px; }
+            .wrap { padding: 16px 15px 55px; }
+            .charity-card { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-inner">
+            <a href="index.html" class="logo">The <span>Whacky</span> Rack</a>
+            <div class="header-right">
+                <a href="index.html" class="nav-link">Shop</a>
+                <a href="side-rack.html" class="nav-link">Side Rack</a>
+                <a href="charity.html" class="nav-link active">Charity</a>
+                <a href="world.html" class="nav-link">World</a>
+                <a href="about.html" class="nav-link">About</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-kicker">Charity · Vote Weekly</div>
+        <h1>Need of the <span>Hour</span></h1>
+        <p class="hero-description">
+            Three charities, one vote. The one that gets the most votes over the last 7 days
+            sits on top as our featured "Need of the Hour." Votes roll — the leader can change
+            any time. Vote for the one you think deserves the spotlight.
+        </p>
+    </section>
+
+    <main class="wrap">
+        <div class="aggregate" id="aggregate" hidden></div>
+        <div class="charity-grid" id="charity-grid">
+            <div class="loading" style="grid-column: 1 / -1;">Loading charities…</div>
+        </div>
+    </main>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer>
+        <div class="footer-title">The <span>Whacky</span> Rack</div>
+        <p>
+            We collect weird, wonderful, funny and completely unnecessary products
+            from around the internet. Some links on this site are affiliate links,
+            which means we may earn a commission if you make a purchase through them,
+            at no additional cost to you.
+        </p>
+        <div class="footer-links">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="cookies.html">Cookie Policy</a>
+            <a href="disclosure.html">Affiliate Disclosure</a>
+            <a href="grievance.html">Grievance Officer</a>
+        </div>
+        <div class="footer-disclosure">
+            Products and availability may change depending on Amazon.com policies.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="header.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        (function () {
+            const sb = window.wr.sb;
+            const grid = document.getElementById("charity-grid");
+            const aggregateEl = document.getElementById("aggregate");
+            const toastBox = document.getElementById("toast-container");
+
+            let session = null;
+            let charities = [];
+
+            function esc(s) {
+                return String(s ?? "").replace(/[&<>"']/g, c => ({
+                    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+                } [c]));
+            }
+            function toast(msg, kind = "ok") {
+                const el = document.createElement("div");
+                el.className = "toast " + kind;
+                el.textContent = msg;
+                toastBox.appendChild(el);
+                setTimeout(() => el.remove(), 2800);
+            }
+
+            async function loadSession() {
+                const { data: { session: s } } = await sb.auth.getSession();
+                session = s;
+            }
+
+            async function loadCharities() {
+                const { data, error } = await sb.rpc("list_charities_status");
+                if (error) {
+                    console.error(error);
+                    grid.innerHTML = `<div class="empty-state"><div class="emoji">⚠️</div>Couldn't load charities. Please try again.</div>`;
+                    return;
+                }
+                charities = data || [];
+                renderCharities();
+            }
+
+            async function loadAggregate() {
+                const { data, error } = await sb.rpc("get_charity_aggregate");
+                if (error || !data || !data[0]) {
+                    aggregateEl.hidden = true;
+                    return;
+                }
+                const { month_requests, month_usd } = data[0];
+                if (!month_requests) {
+                    aggregateEl.hidden = true;
+                    return;
+                }
+                aggregateEl.hidden = false;
+                aggregateEl.innerHTML = `
+                    <strong>$${Number(month_usd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                    declared by vendors to charities this month
+                    · <strong>${month_requests}</strong> donation${month_requests === 1 ? "" : "s"}
+                `;
+            }
+
+            function renderCharities() {
+                if (charities.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <div class="emoji">🎗️</div>
+                            <strong style="display:block; font-size:16px; color:var(--text); margin-bottom:6px;">No charities configured yet.</strong>
+                            Check back soon.
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = charities.map(c => {
+                    const imgHtml = c.image_url
+                        ? `<img class="charity-img" src="${esc(c.image_url)}" alt="${esc(c.name)}" loading="lazy">`
+                        : `<div class="charity-img-placeholder">🎗️</div>`;
+
+                    let voteHtml;
+                    if (!session) {
+                        voteHtml = `<a class="vote-btn signin" href="login.html">Sign in to vote</a>`;
+                    } else if (c.is_my_vote) {
+                        voteHtml = `<button class="vote-btn voted" type="button" disabled>✓ Voted</button>`;
+                    } else {
+                        voteHtml = `<button class="vote-btn" type="button" data-action="vote" data-charity-id="${c.id}">Vote</button>`;
+                    }
+
+                    return `
+                        <article class="charity-card${c.is_featured ? " featured" : ""}" data-charity-id="${c.id}">
+                            ${c.is_featured ? `<span class="featured-badge">⭐ Need of the Hour</span>` : ""}
+                            ${imgHtml}
+                            <h2 class="charity-name">${esc(c.name)}</h2>
+                            <p class="charity-desc">${esc(c.description || "")}</p>
+                            ${c.url ? `<a class="charity-link" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Learn more ↗</a>` : ""}
+                            <div class="charity-vote-row">
+                                <span class="vote-count">${c.vote_count_7d}<small>vote${c.vote_count_7d === 1 ? "" : "s"} · 7d</small></span>
+                                ${voteHtml}
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+            }
+
+            async function handleVote(charityId) {
+                if (!session) { toast("Sign in to vote.", "err"); return; }
+                try {
+                    const { error } = await sb.rpc("vote_charity", { p_charity_id: charityId });
+                    if (error) throw error;
+                    toast("Vote recorded.", "ok");
+                    await loadCharities();
+                } catch (err) {
+                    console.error(err);
+                    toast(err.message || "Vote failed.", "err");
+                }
+            }
+
+            grid.addEventListener("click", (e) => {
+                const btn = e.target.closest('[data-action="vote"]');
+                if (!btn) return;
+                e.preventDefault();
+                btn.disabled = true;
+                handleVote(parseInt(btn.dataset.charityId, 10));
+            });
+
+            (async () => {
+                await loadSession();
+                await Promise.all([loadCharities(), loadAggregate()]);
+            })();
+        })();
+    </script>
+
+</body>
+</html>

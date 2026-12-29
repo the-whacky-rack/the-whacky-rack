@@ -3901,36 +3901,56 @@ ${csvRows}`;
                     }
                     return;
                 }
-                if (action === "approve-fr") {
+                                if (action === "approve-fr") {
                     const requestId = btn.dataset.requestId;
                     const note = prompt("Optional note:", "");
                     if (note === null) return;
                     const req = adminFeatureRequests.find(r => r.id === requestId);
                     btn.disabled = true;
                     btn.textContent = "Approving…";
+
+                    // Step 1: RPC (this must succeed to count as approved)
                     try {
                         const { error } = await sb.rpc("admin_approve_feature_request", {
                             p_request_id: requestId,
                             p_note: note.trim() || null
                         });
                         if (error) throw error;
-                        if (req && req.proof_path && !req.proof_deleted_at) {
-                            const { error: delErr } = await sb.storage.from("vendor_proofs").remove([req.proof_path]);
-                            if (!delErr) {
-                                await sb.rpc("mark_proof_deleted", { p_request_id: requestId }).catch(() => {});
-                            }
-                        }
-                        toast("Request approved.", "ok");
-                        await loadAdminFeatureRequests();
-                        render();
                     } catch (err) {
+                        console.error("[approve] RPC failed:", err);
                         toast(err.message || "Failed.", "err");
                         btn.disabled = false;
                         btn.textContent = "Approve";
+                        return;
                     }
+
+                    // Step 2: Proof cleanup — non-fatal, fully isolated
+                    if (req && req.proof_path && !req.proof_deleted_at) {
+                        try {
+                            const removeResult = await sb.storage
+                                .from("vendor_proofs")
+                                .remove([req.proof_path]);
+                            if (removeResult && removeResult.error) {
+                                console.warn("[approve] proof file removal failed:", removeResult.error);
+                            } else {
+                                try {
+                                    await sb.rpc("mark_proof_deleted", { p_request_id: requestId });
+                                } catch (markErr) {
+                                    console.warn("[approve] mark_proof_deleted failed:", markErr);
+                                }
+                            }
+                        } catch (storageErr) {
+                            console.error("[approve] storage exception:", storageErr);
+                        }
+                    }
+
+                    // Step 3: Report success — RPC committed, cleanup is best-effort
+                    toast("Request approved.", "ok");
+                    await loadAdminFeatureRequests();
+                    render();
                     return;
                 }
-                if (action === "reject-fr") {
+                              if (action === "reject-fr") {
                     const requestId = btn.dataset.requestId;
                     const reason = prompt("Reason for rejection (min 3 chars):", "");
                     if (reason === null) return;
@@ -3938,28 +3958,49 @@ ${csvRows}`;
                     const req = adminFeatureRequests.find(r => r.id === requestId);
                     btn.disabled = true;
                     btn.textContent = "Rejecting…";
+
+                    // Step 1: RPC (rejection must commit)
                     try {
                         const { error } = await sb.rpc("admin_reject_feature_request", {
                             p_request_id: requestId,
                             p_reason: reason.trim()
                         });
                         if (error) throw error;
-                        if (req && req.proof_path && !req.proof_deleted_at) {
-                            const { error: delErr } = await sb.storage.from("vendor_proofs").remove([req.proof_path]);
-                            if (!delErr) {
-                                await sb.rpc("mark_proof_deleted", { p_request_id: requestId }).catch(() => {});
-                            }
-                        }
-                        toast("Request rejected.", "ok");
-                        await loadAdminFeatureRequests();
-                        render();
                     } catch (err) {
+                        console.error("[reject] RPC failed:", err);
                         toast(err.message || "Failed.", "err");
                         btn.disabled = false;
                         btn.textContent = "Reject";
+                        return;
                     }
+
+                    // Step 2: Proof cleanup — non-fatal, fully isolated
+                    if (req && req.proof_path && !req.proof_deleted_at) {
+                        try {
+                            const removeResult = await sb.storage
+                                .from("vendor_proofs")
+                                .remove([req.proof_path]);
+                            if (removeResult && removeResult.error) {
+                                console.warn("[reject] proof file removal failed:", removeResult.error);
+                            } else {
+                                try {
+                                    await sb.rpc("mark_proof_deleted", { p_request_id: requestId });
+                                } catch (markErr) {
+                                    console.warn("[reject] mark_proof_deleted failed:", markErr);
+                                }
+                            }
+                        } catch (storageErr) {
+                            console.error("[reject] storage exception:", storageErr);
+                        }
+                    }
+
+                    // Step 3: Report success
+                    toast("Request rejected.", "ok");
+                    await loadAdminFeatureRequests();
+                    render();
                     return;
-                }
+                }          
+
 
                 
                 if (action === "dismiss" || action === "resolve") {

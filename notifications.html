@@ -593,6 +593,25 @@ case "vendor_flagged_for_review":
           text: `Your featured status has <strong>expired</strong>. Re-apply to feature again.`,
           url: "vendor-portal.html"
         };
+                              case "patron_request_pending":
+        return { icon: "⭐",
+          text: `<strong>${esc(actor)}</strong> submitted a Patron request` +
+                (n.snippet ? ` <span class="snippet">"${esc(n.snippet)}"</span>` : ""),
+          url: "admin.html" };
+      case "patron_request_approved":
+        return { icon: "🌟",
+          text: `Your Patron request was <strong>approved</strong>` +
+                (n.snippet ? ` — ${esc(n.snippet)}` : ""),
+          url: "settings.html" };
+      case "patron_request_rejected":
+        return { icon: "❌",
+          text: `Your Patron request was rejected` +
+                (n.snippet ? `: <span class="snippet">${esc(n.snippet)}</span>` : ""),
+          url: "settings.html" };
+      case "patron_expired":
+        return { icon: "⏳",
+          text: `Your <strong>Patron</strong> status has expired. Donate again to reactivate.`,
+          url: "settings.html" };
                     default:
                         return { icon: "🔔", text: "New activity", url: "#" };
                 }

@@ -1226,6 +1226,8 @@
             let adminCurrencyRates = [];
             let adminFeatureRequests = [];
             let frFilter = "pending";
+                        let adminPatronRequests = [];
+            let prFilter = "pending";
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -1472,6 +1474,12 @@
                 if (error) { console.error(error); adminFeatureRequests = []; return; }
                 adminFeatureRequests = data || [];
             }
+                        async function loadAdminPatronRequests() {
+                const { data, error } = await sb.rpc("admin_list_patron_requests",
+                    { p_status: prFilter === "all" ? null : prFilter });
+                if (error) { console.error(error); adminPatronRequests = []; return; }
+                adminPatronRequests = data || [];
+            }
             /* ---------------- NPC loaders ---------------- */
             async function loadNpcs() {
                 const {
@@ -1603,6 +1611,9 @@
                 <button class="tab-btn ${tab==="feature-requests"?"active":""}" data-tab="feature-requests">
           🎁 Feature Requests
         </button>
+                        <button class="tab-btn ${tab==="patron-requests"?"active":""}" data-tab="patron-requests">
+          ⭐ Patron Requests
+        </button>
       </div>
 
       <div id="tab-content"></div>
@@ -1620,6 +1631,7 @@
                                 else if (tab === "npc") content.innerHTML = renderNpcTab();
                 else if (tab === "charity-admin") content.innerHTML = renderCharitiesAdmin();
                 else if (tab === "feature-requests") content.innerHTML = renderFeatureRequests();
+                                    else if (tab === "patron-requests") content.innerHTML = renderPatronRequests();
                 else content.innerHTML = renderLogs();
                 if (tab === "npc") renderNpcSubContent();
             }
@@ -2395,7 +2407,53 @@
 
                 return filterBar + `<div class="panel" style="padding:0;">${rows}</div>`;
             }
+            function renderPatronRequests() {
+                const filters = [["pending","Pending"],["approved","Approved"],["rejected","Rejected"],["all","All"]];
+                const filterBar = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                    ${filters.map(([v,l]) => `<button class="tab-btn ${prFilter===v?"active":""}" style="padding:8px 14px; font-size:12px;" data-pr-filter="${v}">${l}</button>`).join("")}
+                </div>`;
 
+                if (adminPatronRequests.length === 0) {
+                    return filterBar + `<div class="panel"><div class="empty">
+                        <div class="emoji">⭐</div>
+                        <strong>No ${prFilter === "all" ? "" : esc(prFilter) + " "}Patron requests</strong>
+                        Nothing here right now.
+                    </div></div>`;
+                }
+
+                const rows = adminPatronRequests.map(r => {
+                    const statusPill = r.status === "approved" ? "approved" : r.status === "rejected" ? "rejected" : "pending";
+                    const proofHtml = r.proof_deleted_at
+                        ? `<span style="color:#999; font-style:italic;">Proof deleted</span>`
+                        : `<button class="rep-btn" data-action="view-proof" data-request-id="${r.id}" data-proof-path="${esc(r.proof_path)}">View proof</button>`;
+
+                    return `
+                        <div class="rep-row">
+                            <div class="rep-head">
+                                <span class="rep-type">${esc(statusPill.toUpperCase())}</span>
+                                <strong style="font-size:14px;">@${esc(r.username)}</strong>
+                                <span class="country-pill">${esc(r.user_country || "")}</span>
+                                <span class="rep-time">${new Date(r.created_at).toLocaleString()}</span>
+                            </div>
+                            <div class="rep-meta">
+                                <strong>Charity:</strong> ${esc(r.charity_name)} ·
+                                <strong>Amount:</strong> $${Number(r.amount_usd).toFixed(2)} (${esc(r.amount_local + " " + r.currency)}) ·
+                                <strong>Duration:</strong> ${r.duration_days} days
+                            </div>
+                            ${r.rejection_reason ? `<div class="rep-reason"><strong>Reason:</strong> ${esc(r.rejection_reason)}</div>` : ""}
+                            <div class="rep-actions">
+                                ${proofHtml}
+                                ${r.status === "pending" ? `
+                                    <button class="rep-btn approve" data-action="approve-pr" data-request-id="${r.id}">Approve</button>
+                                    <button class="rep-btn reject" data-action="reject-pr" data-request-id="${r.id}">Reject</button>
+                                ` : ""}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                return filterBar + `<div class="panel" style="padding:0;">${rows}</div>`;
+            }
             
             function renderLogs() {
                 if (logs.length === 0) {
@@ -3395,6 +3453,7 @@ Weird Lamp,https://...,https://amazon...,Lamps,US,,</div>
                                         if (tab === "npc") await Promise.all([loadAllNpc(), loadNpcVsRealStats()]);
                     if (tab === "charity-admin") await Promise.all([loadAdminCharities(), loadAdminCurrencyRates()]);
                     if (tab === "feature-requests") await loadAdminFeatureRequests();
+                                        if (tab === "patron-requests") await loadAdminPatronRequests();
                     render();
                     return;
                 }
@@ -3722,6 +3781,13 @@ ${csvRows}`;
                     render();
                     return;
                 }
+                const prf = e.target.closest("[data-pr-filter]");
+                if (prf) {
+                    prFilter = prf.dataset.prFilter;
+                    await loadAdminPatronRequests();
+                    render();
+                    return;
+                }
                 
                 if (e.target.id === "cat-add-btn") {
                     await addCategory();
@@ -4000,7 +4066,82 @@ ${csvRows}`;
                     render();
                     return;
                 }          
+                if (action === "approve-pr") {
+                    const requestId = btn.dataset.requestId;
+                    const note = prompt("Optional note:", "");
+                    if (note === null) return;
+                    const req = adminPatronRequests.find(r => r.id === requestId);
+                    btn.disabled = true;
+                    btn.textContent = "Approving…";
 
+                    try {
+                        const { error } = await sb.rpc("admin_approve_patron_request", {
+                            p_request_id: requestId,
+                            p_note: note.trim() || null
+                        });
+                        if (error) throw error;
+                    } catch (err) {
+                        console.error("[approve-pr] RPC failed:", err);
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                        btn.textContent = "Approve";
+                        return;
+                    }
+
+                    if (req && req.proof_path && !req.proof_deleted_at) {
+                        try {
+                            const removeResult = await sb.storage.from("vendor_proofs").remove([req.proof_path]);
+                            if (removeResult && !removeResult.error) {
+                                try { await sb.rpc("mark_patron_proof_deleted", { p_request_id: requestId }); }
+                                catch (markErr) { console.warn("[approve-pr] mark_proof_deleted:", markErr); }
+                            }
+                        } catch (storageErr) { console.error("[approve-pr] storage:", storageErr); }
+                    }
+
+                    toast("Patron request approved.", "ok");
+                    await loadAdminPatronRequests();
+                    render();
+                    return;
+                }
+
+                if (action === "reject-pr") {
+                    const requestId = btn.dataset.requestId;
+                    const reason = prompt("Reason for rejection (min 3 chars):", "");
+                    if (reason === null) return;
+                    if (reason.trim().length < 3) { toast("Reason too short.", "err"); return; }
+                    const req = adminPatronRequests.find(r => r.id === requestId);
+                    btn.disabled = true;
+                    btn.textContent = "Rejecting…";
+
+                    try {
+                        const { error } = await sb.rpc("admin_reject_patron_request", {
+                            p_request_id: requestId,
+                            p_reason: reason.trim()
+                        });
+                        if (error) throw error;
+                    } catch (err) {
+                        console.error("[reject-pr] RPC failed:", err);
+                        toast(err.message || "Failed.", "err");
+                        btn.disabled = false;
+                        btn.textContent = "Reject";
+                        return;
+                    }
+
+                    if (req && req.proof_path && !req.proof_deleted_at) {
+                        try {
+                            const removeResult = await sb.storage.from("vendor_proofs").remove([req.proof_path]);
+                            if (removeResult && !removeResult.error) {
+                                try { await sb.rpc("mark_patron_proof_deleted", { p_request_id: requestId }); }
+                                catch (markErr) { console.warn("[reject-pr] mark_proof_deleted:", markErr); }
+                            }
+                        } catch (storageErr) { console.error("[reject-pr] storage:", storageErr); }
+                    }
+
+                    toast("Patron request rejected.", "ok");
+                    await loadAdminPatronRequests();
+                    render();
+                    return;
+                }
 
                 
                 if (action === "dismiss" || action === "resolve") {

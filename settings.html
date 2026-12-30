@@ -361,6 +361,57 @@
             justify-content: flex-end;
             margin-top: 16px;
         }
+                .patron-card {
+            background: linear-gradient(135deg, #fff 0%, #fffbe6 100%);
+            border: 1px solid #e6d9b3; border-left: 5px solid var(--accent);
+            border-radius: 18px; padding: 24px 26px;
+            box-shadow: var(--shadow); margin-bottom: 18px;
+        }
+        .patron-active {
+            background: linear-gradient(135deg, #fffbe6 0%, #fff4d6 100%);
+            border-color: #c9a227;
+        }
+        .patron-active h2 { color: #8a6b12; }
+        .patron-status {
+            display: inline-block; font-size: 12px; font-weight: 800;
+            padding: 4px 12px; border-radius: 50px;
+            background: #dcfce7; color: #166534;
+            margin-left: 10px; letter-spacing: .3px;
+        }
+        .patron-status.inactive { background: #f1eee8; color: #777; }
+        .patron-status.pending { background: #fef3c7; color: #92400e; }
+        .patron-form label {
+            display: block; font-size: 11px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: .4px;
+            color: #555; margin: 12px 0 6px;
+        }
+        .patron-form input, .patron-form select {
+            width: 100%; padding: 11px 13px; font-family: inherit;
+            font-size: 14px; background: #fafafa;
+            border: 1px solid var(--border); border-radius: 12px;
+            outline: none; color: var(--text); transition: .2s ease;
+        }
+        .patron-form input:focus, .patron-form select:focus {
+            border-color: var(--accent); background: #fff;
+        }
+        .patron-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 600px) { .patron-form .row { grid-template-columns: 1fr; } }
+        .patron-form .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+        .patron-form .submit-btn {
+            padding: 10px 22px; border-radius: 50px; background: var(--accent);
+            color: #fff; border: 0; font-family: inherit; font-weight: 800;
+            font-size: 13px; cursor: pointer; transition: .2s ease; margin-top: 12px;
+        }
+        .patron-form .submit-btn:hover:not(:disabled) { background: var(--accent-dark); }
+        .patron-form .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .patron-history { margin-top: 18px; }
+        .patron-history table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .patron-history th { text-align: left; padding: 8px 6px; color: var(--muted);
+            font-size: 10px; font-weight: 800; text-transform: uppercase;
+            border-bottom: 1px solid var(--border); }
+        .patron-history td { padding: 8px 6px; border-bottom: 1px solid #f5f2ea; }
+        .patron-history .ok { color: #166534; font-weight: 800; }
+        .patron-history .no { color: #991b1b; font-weight: 800; }
                 /* Avatar picker */
         #avatar-picker {
             display: grid;
@@ -594,6 +645,7 @@
             const toastBox = document.getElementById("toast-container");
 
             let me = null;
+                        let patronData = null;
 
             function esc(s) {
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -676,8 +728,14 @@
                 const picker = document.getElementById("avatar-picker");
                 if (!picker || !me) return;
 
-                const userTier = computeEffectiveBadge(me.rank, me.badge_level);
+                                const userTier = computeEffectiveBadge(me.rank, me.badge_level);
                 const tierVal = { founder: 2, royal: 1, citizen: 0 }[userTier] || 0;
+                // Patron tier check — separate axis
+                let isPatronActive = false;
+                try {
+                    const { data: pFlag } = await sb.rpc("is_patron");
+                    isPatronActive = pFlag === true;
+                } catch (e) { /* ignore */ }
 
                 const { data: avatars, error } = await sb.from("avatar_catalog")
                     .select("id, name, category, tier_required, avatar_url, gif_url, sort_order")
@@ -697,8 +755,13 @@
                 }
 
                 picker.innerHTML = avatars.map(a => {
-                    const requiredVal = { founder: 2, royal: 1, citizen: 0 }[a.tier_required] || 0;
-                    const locked = requiredVal > tierVal;
+                                        let locked;
+                    if (a.tier_required === "patron") {
+                        locked = !isPatronActive;
+                    } else {
+                        const requiredVal = { founder: 2, royal: 1, citizen: 0 }[a.tier_required] || 0;
+                        locked = requiredVal > tierVal;
+                    }
                     const url = a.gif_url || a.avatar_url;
                     const hasImage = !!url;
                     const selected = hasImage && currentUrl === url;
@@ -778,9 +841,13 @@
                     root.innerHTML = `<div class="err-card">Could not load your profile. <a href="index.html">Home →</a></div>`;
                     return;
                 }
-                                render();
+                                                                render();
                 loadBlockedUsers();
                 loadAvatarPicker();
+                await loadPatronStatus();
+                const patronMount = document.getElementById("patron-mount");
+                if (patronMount) patronMount.innerHTML = renderPatronCard();
+                wirePatronForm();
             }
 
             function render() {
@@ -789,6 +856,7 @@
         <h1>Account <span>settings</span></h1>
         <p>Signed in as <strong>${esc(me.username)}</strong>.</p>
       </div>
+                        <div id="patron-mount"></div>
             <section class="card">
         <h2>Profile details</h2>
         <p>Edit the info that shows up on your public profile.</p>
@@ -1010,7 +1078,222 @@
                     btn.textContent = "Save changes";
                 }
             }
+            async function loadPatronStatus() {
+                const { data, error } = await sb.rpc("patron_status");
+                if (error) { console.error("patron status:", error); patronData = null; return; }
+                patronData = data || null;
+            }
+                        function renderPatronCard() {
+                if (!patronData) return "";
+                const p = patronData.patron || {};
+                const gate = patronData.gate || {};
+                const pending = patronData.pending_request;
+                const history = patronData.history || [];
+                const charities = patronData.charities || [];
+                const currencies = patronData.currencies || [];
 
+                // Status block
+                let statusHtml;
+                if (p.is_patron) {
+                    statusHtml = `
+                        <span class="patron-status">🌟 Active · ${p.days_remaining} day${p.days_remaining === 1 ? "" : "s"} left</span>
+                        <p style="margin:8px 0 0; font-size:13px; color:#666;">
+                            Patron since ${new Date(p.patron_until).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })} — donate again any time to extend.
+                        </p>
+                    `;
+                } else if (pending) {
+                    statusHtml = `<span class="patron-status pending">Pending review</span>`;
+                } else {
+                    statusHtml = `<span class="patron-status inactive">Not a Patron</span>`;
+                }
+
+                // Pending block
+                const pendingBlock = pending ? `
+                    <div style="margin-top:16px; padding:14px; background:#fffbe6; border-radius:12px; border:1px solid #fde68a;">
+                        <strong style="font-size:13px;">Pending request</strong>
+                        <p style="margin:6px 0 0; font-size:12px; color:#666;">
+                            $${Number(pending.amount_usd).toFixed(2)} (${esc(pending.amount_local + " " + pending.currency)}) ·
+                            ${pending.duration_days} days · Submitted ${new Date(pending.created_at).toLocaleDateString()}
+                        </p>
+                    </div>
+                ` : "";
+
+                // Form — only if gate allows
+                const canSubmit = gate.can_submit && !pending;
+                let formBlock = "";
+                if (canSubmit) {
+                    const charityOpts = charities.map(c =>
+                        `<option value="${c.id}"${c.is_featured ? " selected" : ""}>${esc(c.name)}${c.is_featured ? " (Featured)" : ""}</option>`
+                    ).join("");
+                    const currencyOpts = currencies.map(c =>
+                        `<option value="${esc(c.code)}"${c.code === "USD" ? " selected" : ""}>${esc(c.code)}</option>`
+                    ).join("");
+
+                    formBlock = `
+                        <form class="patron-form" id="patron-form" novalidate style="margin-top:18px;">
+                            <label for="patron-charity">Charity</label>
+                            <select id="patron-charity" required>
+                                <option value="">— Select —</option>
+                                ${charityOpts}
+                            </select>
+
+                            <div class="row">
+                                <div>
+                                    <label for="patron-amount">Amount donated</label>
+                                    <input id="patron-amount" type="number" min="10" step="0.01" placeholder="e.g. 20" required>
+                                </div>
+                                <div>
+                                    <label for="patron-currency">Currency</label>
+                                    <select id="patron-currency" required>${currencyOpts}</select>
+                                </div>
+                            </div>
+                            <div id="patron-preview" class="hint"></div>
+
+                            <label for="patron-proof">Proof of donation (PDF / JPG / PNG, max 5 MB)</label>
+                            <input id="patron-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+                            <div id="patron-proof-status" class="hint"></div>
+
+                            <div id="patron-form-status" style="margin-top:12px; padding:10px 14px; border-radius:10px; font-size:13px; display:none;"></div>
+
+                            <button type="submit" class="submit-btn" id="patron-submit-btn">Submit Patron request</button>
+                        </form>
+                    `;
+                } else if (!pending && gate.reason) {
+                    formBlock = `
+                        <p style="margin:14px 0 0; padding:12px 14px; background:#fafafa; border-radius:10px; font-size:12px; color:#666; line-height:1.6;">
+                            ${esc(gate.reason)}
+                        </p>
+                    `;
+                }
+
+                // History
+                const historyBlock = history.length === 0 ? "" : `
+                    <div class="patron-history">
+                        <strong style="font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:#555;">Past requests</strong>
+                        <table>
+                            <thead><tr><th>Date</th><th>Charity</th><th>USD</th><th>Days</th><th>Status</th></tr></thead>
+                            <tbody>
+                                ${history.map(h => `
+                                    <tr>
+                                        <td>${new Date(h.created_at).toLocaleDateString()}</td>
+                                        <td>${esc(h.charity_name)}</td>
+                                        <td>$${Number(h.amount_usd).toFixed(2)}</td>
+                                        <td>${h.duration_days}</td>
+                                        <td class="${h.status === "approved" ? "ok" : "no"}">${esc(h.status)}</td>
+                                    </tr>
+                                `).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                return `
+                    <section class="patron-card${p.is_patron ? " patron-active" : ""}">
+                        <h2 style="margin:0 0 6px; font-size:18px; font-weight:900; letter-spacing:-.3px;">🌟 Become a Patron ${statusHtml}</h2>
+                        <p style="margin:0; font-size:13px; color:#666; line-height:1.6;">
+                            Support a charity and unlock Patron-only avatars, themes, and a 🌟 badge on your profile.
+                            $10 = 90 days · $20 = 180 days · $80 = 720 days. Stackable any time.
+                        </p>
+                        ${pendingBlock}
+                        ${formBlock}
+                        ${historyBlock}
+                    </section>
+                `;
+            }
+
+            function wirePatronForm() {
+                const form = document.getElementById("patron-form");
+                if (!form) return;
+
+                const amountEl = document.getElementById("patron-amount");
+                const currencyEl = document.getElementById("patron-currency");
+                const previewEl = document.getElementById("patron-preview");
+
+                function updatePreview() {
+                    if (!previewEl || !patronData) return;
+                    const amount = parseFloat(amountEl.value) || 0;
+                    const cur = (patronData.currencies || []).find(c => c.code === currencyEl.value);
+                    const rate = cur ? Number(cur.rate_to_usd) : 0;
+                    const usd = amount * rate;
+                    const days = Math.floor(usd / 10) * 90;
+                    const tooLow = usd > 0 && usd < 10;
+                    const tooHigh = days > 730;
+                    previewEl.innerHTML = usd > 0
+                        ? `≈ <strong>$${usd.toFixed(2)} USD</strong> · <strong>${days} days</strong> of Patron status` +
+                          (tooLow ? ` <span style="color:#dc2626; font-weight:700;">· min $10</span>` : "") +
+                          (tooHigh ? ` <span style="color:#dc2626; font-weight:700;">· max 730 days per request</span>` : "")
+                        : "";
+                }
+                amountEl.addEventListener("input", updatePreview);
+                currencyEl.addEventListener("change", updatePreview);
+                updatePreview();
+
+                form.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const statusEl = document.getElementById("patron-form-status");
+                    const btn = document.getElementById("patron-submit-btn");
+                    const proofStatus = document.getElementById("patron-proof-status");
+
+                    const charityId = parseInt(document.getElementById("patron-charity").value, 10);
+                    const amount = parseFloat(amountEl.value);
+                    const currency = currencyEl.value;
+                    const proofFile = document.getElementById("patron-proof").files[0];
+
+                    const err = (msg) => {
+                        statusEl.style.display = "block";
+                        statusEl.style.background = "#fef2f2";
+                        statusEl.style.color = "#991b1b";
+                        statusEl.style.border = "1px solid #fecaca";
+                        statusEl.textContent = msg;
+                    };
+
+                    if (!charityId) return err("Pick a charity.");
+                    if (!amount || amount <= 0) return err("Enter a valid amount.");
+                    if (!proofFile) return err("Attach proof of donation.");
+                    if (proofFile.size > 5 * 1024 * 1024) return err("File too large (max 5 MB).");
+                    const allowed = ["application/pdf", "image/jpeg", "image/png"];
+                    if (!allowed.includes(proofFile.type)) return err("Proof must be PDF, JPG, or PNG.");
+
+                    btn.disabled = true;
+                    btn.textContent = "Uploading…";
+                    statusEl.style.display = "none";
+
+                    try {
+                        const ext = proofFile.name.split(".").pop().toLowerCase();
+                        const safeExt = ["pdf","jpg","jpeg","png"].includes(ext) ? ext : "pdf";
+                        const proofPath = `${me.id}/${crypto.randomUUID()}.${safeExt}`;
+
+                        const { error: upErr } = await sb.storage
+                            .from("vendor_proofs")
+                            .upload(proofPath, proofFile, { contentType: proofFile.type, upsert: false });
+                        if (upErr) throw upErr;
+                        proofStatus.textContent = "Uploaded ✓";
+
+                        btn.textContent = "Submitting…";
+                        const { error: rpcErr } = await sb.rpc("submit_patron_request", {
+                            p_charity_id: charityId,
+                            p_amount_local: amount,
+                            p_currency: currency,
+                            p_proof_path: proofPath
+                        });
+                        if (rpcErr) {
+                            await sb.storage.from("vendor_proofs").remove([proofPath]).catch(() => {});
+                            throw rpcErr;
+                        }
+
+                        toast("Patron request submitted!", "ok");
+                        await loadPatronStatus();
+                        const patronMount = document.getElementById("patron-mount");
+                        if (patronMount) patronMount.innerHTML = renderPatronCard();
+                        wirePatronForm();
+                    } catch (err2) {
+                        console.error(err2);
+                        err(err2.message || "Could not submit.");
+                        btn.disabled = false;
+                        btn.textContent = "Submit Patron request";
+                    }
+                });
+            }
             boot();
         })();
     </script>

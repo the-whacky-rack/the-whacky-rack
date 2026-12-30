@@ -1538,7 +1538,7 @@ let jotModalEditId = null;
                     data,
                     error
                 } = await sb.from("profiles")
-                                                           .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number,badge_level,theme_id")
+                                      .select("id, username, first_name, last_name, rank, bio, country, gender, age, avatar_url, created_at, passport_number,badge_level,theme_id,patron_until")                                         
                     .eq("id", id)
                     .maybeSingle();
                 if (error) throw error;
@@ -1781,6 +1781,10 @@ ${extra}
                 if (rank <= 100) return 'royal';
                 return 'citizen';
             }
+                        function isPatronActive(p) {
+                if (!p || !p.patron_until) return false;
+                return new Date(p.patron_until) > new Date();
+            }
 
             function renderBadge(p) {
                 const badge = computeEffectiveBadge(p);
@@ -1809,10 +1813,11 @@ ${extra}
                 <div class="hero-avatar">${renderAvatar(profile.avatar_url, "🧙")}</div>
         <div class="hero-info">
                        <h1 class="hero-name" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-     <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
        ${profile.first_name ? `<strong>${esc(profile.first_name)} ${esc(profile.last_name || "")}</strong>` : esc(profile.username)}
              <span class="rank-badge">#${profile.rank}</span>
        ${renderBadge(profile)}
+       ${isPatronActive(profile) ? `<span title="Patron supporter" style="font-size: 18px; line-height: 1;">🌟</span>` : ""}
        ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
      </div>
           ${profile.first_name ? `<span style="font-size: 14px; color: var(--muted); font-family: inherit;">@${esc(profile.username)}</span>` : ""}
@@ -2549,13 +2554,25 @@ ${ownedPages.length > 0 || isOwnProfile ? `
                     return;
                 }
 
-                const userTier = computeEffectiveBadge(profile);
+                      const userTier = computeEffectiveBadge(profile);
                 const tierVal = { founder: 2, royal: 1, citizen: 0 }[userTier] || 0;
                 const currentThemeId = profile.theme_id || "default";
 
+                // Patron tier check — separate axis
+                let isPatronActive = false;
+                try {
+                    const { data: pFlag } = await sb.rpc("is_patron");
+                    isPatronActive = pFlag === true;
+                } catch (e) { /* ignore */ }
+
                 const cards = themes.map(t => {
-                    const requiredVal = { founder: 2, royal: 1, citizen: 0 }[t.tier_required] || 0;
-                    const locked = requiredVal > tierVal;
+                                        let locked;
+                    if (t.tier_required === "patron") {
+                        locked = !isPatronActive;
+                    } else {
+                        const requiredVal = { founder: 2, royal: 1, citizen: 0 }[t.tier_required] || 0;
+                        locked = requiredVal > tierVal;
+                    }
                     const selected = t.id === currentThemeId;
                     const v = t.vars || {};
                     const bg = v["--bg"] || "#f7f5ef";

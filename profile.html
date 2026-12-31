@@ -1817,7 +1817,7 @@ ${extra}
        ${profile.first_name ? `<strong>${esc(profile.first_name)} ${esc(profile.last_name || "")}</strong>` : esc(profile.username)}
              <span class="rank-badge">#${profile.rank}</span>
        ${renderBadge(profile)}
-       ${isPatronActive(profile) ? `<span title="Patron supporter" style="font-size: 18px; line-height: 1;">🌟</span>` : ""}
+              ${isPatronActive(profile) ? `<img src="https://res.cloudinary.com/bdlql1e3/image/upload/v1798674870/shield.png" alt="Patron" title="Patron supporter" class="hero-badge">` : ""}
        ${profileFollowsMe ? `<span class="follows-you-badge">Follows you</span>` : ""}
      </div>
           ${profile.first_name ? `<span style="font-size: 14px; color: var(--muted); font-family: inherit;">@${esc(profile.username)}</span>` : ""}

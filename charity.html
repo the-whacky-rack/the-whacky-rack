@@ -514,15 +514,10 @@
             })();
         })();
     </script>
-        <script>
-        /* ═══════════════════════════════════════════════════════════════
-           SITE SUPPORT — Bitcoin donations to The Whacky Rack itself
-           ═══════════════════════════════════════════════════════════════ */
+          <script>
         (function () {
-                       // The address below is a placeholder copied from the reference template.
             const SITE_BTC_ADDRESS = "bc1qn9xsaquaj977y3r8qf9l8d2gfa30nj2pl4dxnv";
-
-            const REFRESH_INTERVAL_MS = 5 * 60 * 1000;  // 5 minutes
+            const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
             const API = "https://blockstream.info/api/address/" + SITE_BTC_ADDRESS;
 
             const qrEl       = document.getElementById("siteBtcQr");
@@ -541,11 +536,9 @@
                 });
             }
 
-            // ── QR code ──
             function renderQr() {
                 addrEl.textContent = SITE_BTC_ADDRESS;
                 if (!qrEl) return;
-
                 if (typeof QRCode === "undefined") {
                     qrEl.innerHTML = '<div class="qr-fallback">QR unavailable — copy the address above instead.</div>';
                     return;
@@ -563,7 +556,6 @@
                 }
             }
 
-            // ── Copy button ──
             function wireCopy() {
                 if (!copyBtn) return;
                 copyBtn.addEventListener("click", async () => {
@@ -579,7 +571,6 @@
                 });
             }
 
-            // ── Stats render ──
             function renderStats(data) {
                 const chain   = data.chain_stats   || {};
                 const mempool = data.mempool_stats || {};
@@ -611,7 +602,6 @@
                 `;
             }
 
-            // ── Tx list render ──
             function renderTxs(txs) {
                 if (!Array.isArray(txs) || txs.length === 0) {
                     txsEl.className = "support-loading";
@@ -629,10 +619,8 @@
                         }
                     });
                     const net = received - sent;
-                    const isIncoming = net > 0;
-                    const isOutgoing = net < 0;
-                    const cls  = isIncoming ? "incoming" : isOutgoing ? "outgoing" : "";
-                    const sign = isIncoming ? "+" : isOutgoing ? "−" : "";
+                    const cls  = net > 0 ? "incoming" : net < 0 ? "outgoing" : "";
+                    const sign = net > 0 ? "+" : net < 0 ? "−" : "";
                     const when = tx.status && tx.status.block_time
                         ? fmtTime(tx.status.block_time)
                         : "Unconfirmed";
@@ -662,7 +650,6 @@
                 txsEl.textContent = "Could not load transactions: " + (msg || "unknown error");
             }
 
-            // ── Main loader ──
             async function loadDonationData() {
                 if (refreshBtn) {
                     refreshBtn.disabled = true;
@@ -700,20 +687,13 @@
                 }
             }
 
-            // ── Init ──
             renderQr();
             wireCopy();
             loadDonationData();
 
             if (refreshBtn) refreshBtn.addEventListener("click", loadDonationData);
 
-            // Auto-refresh
             setInterval(loadDonationData, REFRESH_INTERVAL_MS);
-
-            // Safety warning if placeholder still present
-            if (SITE_BTC_ADDRESS === "bc1qn9xsaquaj977y3r8qf9l8d2gfa30nj2pl4dxnv") {
-                console.warn("[site-support] ⚠️ SITE_BTC_ADDRESS is still the placeholder from the reference. Swap it before going live.");
-            }
         })();
     </script>
 

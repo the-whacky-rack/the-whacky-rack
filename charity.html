@@ -144,6 +144,141 @@
             .wrap { padding: 16px 15px 55px; }
             .charity-card { padding: 18px; }
         }
+                /* ═══ Site Support Section (Bitcoin) ═══ */
+        .site-support-section {
+            background: #fff;
+            border-top: 3px dashed var(--border);
+            margin-top: 50px;
+            padding: 60px 22px 70px;
+        }
+        .support-inner { max-width: 1100px; margin: auto; }
+
+        .support-hero { text-align: center; margin-bottom: 30px; }
+        .support-kicker {
+            display: inline-block; padding: 7px 13px; background: #f7931a; color: #fff;
+            border-radius: 50px; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+            text-transform: uppercase; margin-bottom: 16px;
+        }
+        .support-hero h2 {
+            margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.05;
+            letter-spacing: -1.5px; font-weight: 950;
+        }
+        .support-hero h2 span { color: #f7931a; }
+        .support-hero p {
+            max-width: 620px; margin: 18px auto 0; color: #555; font-size: 15px; line-height: 1.7;
+        }
+        .support-hero .support-divider-note {
+            display: inline-block; margin-top: 12px; padding: 5px 12px; border-radius: 50px;
+            background: #fff8e6; color: #8a6b12; font-size: 11px; font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .donation-grid {
+            display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; margin-bottom: 20px;
+        }
+        @media (max-width: 800px) { .donation-grid { grid-template-columns: 1fr; } }
+
+        .qr-box {
+            background: #fafafa; border: 2px solid #f7931a; border-radius: 16px;
+            padding: 22px; text-align: center;
+        }
+        .qr-label { font-size: 11px; font-weight: 800; letter-spacing: .5px;
+            text-transform: uppercase; color: #f7931a; margin-bottom: 14px; }
+        .qr-wrap {
+            display: flex; align-items: center; justify-content: center;
+            background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+            min-height: 220px;
+        }
+        .qr-wrap img, .qr-wrap canvas { display: block; }
+        .qr-loading, .qr-fallback {
+            font-size: 12px; color: var(--muted); font-style: italic; padding: 20px 10px;
+        }
+        .btc-address {
+            background: #fff; border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px; text-align: left; margin-bottom: 10px;
+        }
+        .addr-label { font-size: 10px; font-weight: 800; letter-spacing: .4px;
+            text-transform: uppercase; color: #888; margin-bottom: 5px; }
+        .addr-value {
+            font-family: ui-monospace, "Courier Prime", monospace; font-size: 11px;
+            word-break: break-all; line-height: 1.4; color: #222; margin-bottom: 8px;
+        }
+        .copy-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #fff; border: 1px solid var(--border);
+            padding: 6px 12px; border-radius: 50px; font-family: inherit;
+            font-size: 11px; font-weight: 800; cursor: pointer;
+            transition: .15s ease; color: #444;
+        }
+        .copy-btn:hover { border-color: #f7931a; color: #f7931a; }
+
+        .stats-box {
+            background: #fafafa; border: 1px solid var(--border); border-radius: 16px;
+            padding: 22px;
+        }
+        .stats-label {
+            font-size: 11px; font-weight: 800; letter-spacing: .5px;
+            text-transform: uppercase; color: #888; margin-bottom: 14px;
+        }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px; margin-bottom: 14px;
+        }
+        .stat-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px 14px; text-align: center;
+        }
+        .stat-card .stat-label {
+            font-size: 9px; letter-spacing: .4px; color: #888; margin-bottom: 6px;
+        }
+        .stat-card .stat-value {
+            font-size: 17px; font-weight: 950; color: #f7931a;
+            letter-spacing: -.5px; font-variant-numeric: tabular-nums;
+        }
+        .stat-card .stat-value.balance { color: #16a34a; }
+
+        .refresh-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #f7931a; color: #fff; border: 0;
+            padding: 9px 18px; border-radius: 50px; font-family: inherit;
+            font-weight: 800; font-size: 12px; cursor: pointer; transition: .2s ease;
+        }
+        .refresh-btn:hover:not(:disabled) { background: #d97d0f; }
+        .refresh-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+        .support-loading, .support-error {
+            text-align: center; padding: 30px 20px; font-size: 13px; color: var(--muted);
+            font-style: italic;
+        }
+        .support-error { color: #991b1b; font-style: normal; }
+
+        .tx-list-box {
+            background: #fafafa; border: 1px solid var(--border); border-radius: 16px;
+            padding: 22px;
+        }
+        .tx-list-label {
+            font-size: 11px; font-weight: 800; letter-spacing: .5px;
+            text-transform: uppercase; color: #888; margin-bottom: 14px;
+        }
+        .tx-row {
+            display: grid; grid-template-columns: 1fr auto auto; gap: 12px;
+            align-items: center; padding: 10px 0;
+            border-bottom: 1px solid #f0ede5; font-size: 12px;
+        }
+        .tx-row:last-child { border-bottom: 0; }
+        .tx-id {
+            font-family: ui-monospace, monospace; font-size: 11px; color: #666;
+            text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .tx-id:hover { color: #f7931a; text-decoration: underline; }
+        .tx-amount { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tx-amount.incoming { color: #16a34a; }
+        .tx-amount.outgoing { color: #dc2626; }
+        .tx-date { font-size: 10px; color: var(--muted); white-space: nowrap; }
+        @media (max-width: 600px) {
+            .site-support-section { padding: 40px 15px 55px; }
+            .tx-row { grid-template-columns: 1fr; gap: 4px; }
+        }
     </style>
 </head>
 
@@ -178,6 +313,51 @@
             <div class="loading" style="grid-column: 1 / -1;">Loading charities…</div>
         </div>
     </main>
+        <!-- ═══ SITE SUPPORT — Bitcoin donations to The Whacky Rack itself ═══ -->
+    <section class="site-support-section" id="site-support-section">
+        <div class="support-inner">
+
+            <div class="support-hero">
+                <div class="support-kicker">Support the site</div>
+                <h2>Help keep <span>The Rack</span> running</h2>
+                <p>
+                    Bitcoin donations here go to The Whacky Rack itself — covering hosting,
+                    API costs, and ongoing development. Separate from the charity votes above.
+                    Members, visitors, and vendors are all welcome.
+                </p>
+                <span class="support-divider-note">🛠 Site support · not a charity</span>
+            </div>
+
+            <div class="donation-grid">
+                <div class="qr-box">
+                    <div class="qr-label">Scan to donate BTC</div>
+                    <div class="qr-wrap" id="siteBtcQr">
+                        <div class="qr-loading">Generating QR…</div>
+                    </div>
+                    <div class="btc-address">
+                        <div class="addr-label">Bitcoin address</div>
+                        <div class="addr-value" id="siteBtcAddress">—</div>
+                        <button class="copy-btn" id="siteBtcCopy" type="button">📋 Copy address</button>
+                    </div>
+                    <p style="margin: 8px 0 0; font-size: 11px; color: #888; line-height: 1.5;">
+                        Verify the address above before sending. Any amount appreciated.
+                    </p>
+                </div>
+
+                <div class="stats-box">
+                    <div class="stats-label">Live on-chain stats</div>
+                    <div id="siteSupportStats" class="support-loading">Loading blockchain data…</div>
+                    <button class="refresh-btn" id="siteSupportRefresh" type="button">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <div class="tx-list-box">
+                <div class="tx-list-label">Recent transactions</div>
+                <div id="siteSupportTxs" class="support-loading">Loading transactions…</div>
+            </div>
+
+        </div>
+    </section>
 
     <div class="toast-container" id="toast-container"></div>
 
@@ -204,6 +384,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="header.js"></script>
     <script src="auth.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/qrcodejs2-fix/qrcode.min.js"></script>
     <script>
         (function () {
             const sb = window.wr.sb;
@@ -331,6 +512,208 @@
                 await loadSession();
                 await Promise.all([loadCharities(), loadAggregate()]);
             })();
+        })();
+    </script>
+        <script>
+        /* ═══════════════════════════════════════════════════════════════
+           SITE SUPPORT — Bitcoin donations to The Whacky Rack itself
+           ═══════════════════════════════════════════════════════════════ */
+        (function () {
+                       // The address below is a placeholder copied from the reference template.
+            const SITE_BTC_ADDRESS = "bc1qn9xsaquaj977y3r8qf9l8d2gfa30nj2pl4dxnv";
+
+            const REFRESH_INTERVAL_MS = 5 * 60 * 1000;  // 5 minutes
+            const API = "https://blockstream.info/api/address/" + SITE_BTC_ADDRESS;
+
+            const qrEl       = document.getElementById("siteBtcQr");
+            const addrEl     = document.getElementById("siteBtcAddress");
+            const copyBtn    = document.getElementById("siteBtcCopy");
+            const statsEl    = document.getElementById("siteSupportStats");
+            const refreshBtn = document.getElementById("siteSupportRefresh");
+            const txsEl      = document.getElementById("siteSupportTxs");
+
+            function fmtBtc(sat) { return (Number(sat || 0) / 1e8).toFixed(8); }
+            function shortId(id) { return id ? id.substring(0, 14) + "…" : ""; }
+            function fmtTime(ts) {
+                if (!ts) return "Pending";
+                return new Date(ts * 1000).toLocaleString(undefined, {
+                    year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit"
+                });
+            }
+
+            // ── QR code ──
+            function renderQr() {
+                addrEl.textContent = SITE_BTC_ADDRESS;
+                if (!qrEl) return;
+
+                if (typeof QRCode === "undefined") {
+                    qrEl.innerHTML = '<div class="qr-fallback">QR unavailable — copy the address above instead.</div>';
+                    return;
+                }
+                qrEl.innerHTML = "";
+                try {
+                    new QRCode(qrEl, {
+                        text: "bitcoin:" + SITE_BTC_ADDRESS,
+                        width: 200, height: 200,
+                        colorDark: "#000000", colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } catch (e) {
+                    qrEl.innerHTML = '<div class="qr-fallback">QR generation failed — copy the address above.</div>';
+                }
+            }
+
+            // ── Copy button ──
+            function wireCopy() {
+                if (!copyBtn) return;
+                copyBtn.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(SITE_BTC_ADDRESS);
+                        const old = copyBtn.textContent;
+                        copyBtn.textContent = "✓ Copied";
+                        setTimeout(() => { copyBtn.textContent = old; }, 1800);
+                    } catch (e) {
+                        copyBtn.textContent = "Copy failed";
+                        setTimeout(() => { copyBtn.textContent = "📋 Copy address"; }, 1800);
+                    }
+                });
+            }
+
+            // ── Stats render ──
+            function renderStats(data) {
+                const chain   = data.chain_stats   || {};
+                const mempool = data.mempool_stats || {};
+                const received = (chain.funded_txo_sum || 0) + (mempool.funded_txo_sum || 0);
+                const sent     = (chain.spent_txo_sum  || 0) + (mempool.spent_txo_sum  || 0);
+                const balance  = received - sent;
+                const txCount  = (chain.tx_count || 0) + (mempool.tx_count || 0);
+
+                statsEl.className = "";
+                statsEl.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total received</div>
+                            <div class="stat-value">${fmtBtc(received)} BTC</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total sent</div>
+                            <div class="stat-value">${fmtBtc(sent)} BTC</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Current balance</div>
+                            <div class="stat-value balance">${fmtBtc(balance)} BTC</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Transactions</div>
+                            <div class="stat-value">${txCount}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ── Tx list render ──
+            function renderTxs(txs) {
+                if (!Array.isArray(txs) || txs.length === 0) {
+                    txsEl.className = "support-loading";
+                    txsEl.textContent = "No transactions yet — be the first!";
+                    return;
+                }
+                const rows = txs.slice(0, 12).map(tx => {
+                    let received = 0, sent = 0;
+                    (tx.vout || []).forEach(v => {
+                        if (v.scriptpubkey_address === SITE_BTC_ADDRESS) received += (v.value || 0);
+                    });
+                    (tx.vin || []).forEach(v => {
+                        if (v.prevout && v.prevout.scriptpubkey_address === SITE_BTC_ADDRESS) {
+                            sent += (v.prevout.value || 0);
+                        }
+                    });
+                    const net = received - sent;
+                    const isIncoming = net > 0;
+                    const isOutgoing = net < 0;
+                    const cls  = isIncoming ? "incoming" : isOutgoing ? "outgoing" : "";
+                    const sign = isIncoming ? "+" : isOutgoing ? "−" : "";
+                    const when = tx.status && tx.status.block_time
+                        ? fmtTime(tx.status.block_time)
+                        : "Unconfirmed";
+
+                    return `
+                        <div class="tx-row">
+                            <a class="tx-id" href="https://blockstream.info/tx/${encodeURIComponent(tx.txid)}"
+                               target="_blank" rel="noopener noreferrer">
+                                ${shortId(tx.txid)}
+                            </a>
+                            <div class="tx-amount ${cls}">${sign}${fmtBtc(Math.abs(net))} BTC</div>
+                            <div class="tx-date">${when}</div>
+                        </div>
+                    `;
+                }).join("");
+
+                txsEl.className = "";
+                txsEl.innerHTML = rows;
+            }
+
+            function renderStatsError(msg) {
+                statsEl.className = "support-error";
+                statsEl.textContent = "Could not load stats: " + (msg || "unknown error");
+            }
+            function renderTxsError(msg) {
+                txsEl.className = "support-error";
+                txsEl.textContent = "Could not load transactions: " + (msg || "unknown error");
+            }
+
+            // ── Main loader ──
+            async function loadDonationData() {
+                if (refreshBtn) {
+                    refreshBtn.disabled = true;
+                    refreshBtn.textContent = "🔄 Loading…";
+                }
+                statsEl.className = "support-loading";
+                statsEl.textContent = "Loading blockchain data…";
+                txsEl.className = "support-loading";
+                txsEl.textContent = "Loading transactions…";
+
+                try {
+                    const [statsRes, txsRes] = await Promise.all([
+                        fetch(API, { cache: "no-store" }),
+                        fetch(API + "/txs", { cache: "no-store" })
+                    ]);
+                    if (!statsRes.ok) throw new Error("address request " + statsRes.status);
+                    if (!txsRes.ok)   throw new Error("txs request " + txsRes.status);
+
+                    const [statsData, txsData] = await Promise.all([
+                        statsRes.json(),
+                        txsRes.json()
+                    ]);
+
+                    renderStats(statsData);
+                    renderTxs(txsData);
+                } catch (e) {
+                    console.error("[site-support]", e);
+                    renderStatsError(e.message);
+                    renderTxsError(e.message);
+                } finally {
+                    if (refreshBtn) {
+                        refreshBtn.disabled = false;
+                        refreshBtn.textContent = "🔄 Refresh";
+                    }
+                }
+            }
+
+            // ── Init ──
+            renderQr();
+            wireCopy();
+            loadDonationData();
+
+            if (refreshBtn) refreshBtn.addEventListener("click", loadDonationData);
+
+            // Auto-refresh
+            setInterval(loadDonationData, REFRESH_INTERVAL_MS);
+
+            // Safety warning if placeholder still present
+            if (SITE_BTC_ADDRESS === "bc1qn9xsaquaj977y3r8qf9l8d2gfa30nj2pl4dxnv") {
+                console.warn("[site-support] ⚠️ SITE_BTC_ADDRESS is still the placeholder from the reference. Swap it before going live.");
+            }
         })();
     </script>
 

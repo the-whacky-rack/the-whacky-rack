@@ -1680,22 +1680,32 @@
             Community Activity Split
           </h3>
           <div id="npc-vs-real-panel">
-            ${npcVsRealStats ? `
-              <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
-                <div style="background:#fafafa; padding:16px; border-radius:12px; border:1px solid var(--border);">
+                        ${npcVsRealStats ? `
+              <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 12px;">
+                <div style="background:#fafafa; padding:14px; border-radius:12px; border:1px solid var(--border);">
                   <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">YAPS</div>
-                  <div style="font-size:20px; font-weight:900; color:var(--text);">${npcVsRealStats.real_yaps} <span style="font-size:12px; color:#888; font-weight:400;">real</span></div>
-                  <div style="font-size:14px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_yaps} <span style="font-size:12px; color:#888; font-weight:400;">npc</span></div>
+                  <div style="font-size:18px; font-weight:900; color:var(--text);">${npcVsRealStats.real_yaps} <span style="font-size:11px; color:#888; font-weight:400;">real</span></div>
+                  <div style="font-size:13px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_yaps} <span style="font-size:11px; color:#888; font-weight:400;">npc</span></div>
                 </div>
-                <div style="background:#fafafa; padding:16px; border-radius:12px; border:1px solid var(--border);">
+                <div style="background:#fafafa; padding:14px; border-radius:12px; border:1px solid var(--border);">
                   <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">TAPES</div>
-                  <div style="font-size:20px; font-weight:900; color:var(--text);">${npcVsRealStats.real_tapes} <span style="font-size:12px; color:#888; font-weight:400;">real</span></div>
-                  <div style="font-size:14px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_tapes} <span style="font-size:12px; color:#888; font-weight:400;">npc</span></div>
+                  <div style="font-size:18px; font-weight:900; color:var(--text);">${npcVsRealStats.real_tapes} <span style="font-size:11px; color:#888; font-weight:400;">real</span></div>
+                  <div style="font-size:13px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_tapes} <span style="font-size:11px; color:#888; font-weight:400;">npc</span></div>
                 </div>
-                <div style="background:#fafafa; padding:16px; border-radius:12px; border:1px solid var(--border);">
+                <div style="background:#fafafa; padding:14px; border-radius:12px; border:1px solid var(--border);">
                   <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">LETTERS</div>
-                  <div style="font-size:20px; font-weight:900; color:var(--text);">${npcVsRealStats.real_letters} <span style="font-size:12px; color:#888; font-weight:400;">real</span></div>
-                  <div style="font-size:14px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_letters} <span style="font-size:12px; color:#888; font-weight:400;">npc</span></div>
+                  <div style="font-size:18px; font-weight:900; color:var(--text);">${npcVsRealStats.real_letters} <span style="font-size:11px; color:#888; font-weight:400;">real</span></div>
+                  <div style="font-size:13px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_letters} <span style="font-size:11px; color:#888; font-weight:400;">npc</span></div>
+                </div>
+                <div style="background:#fafafa; padding:14px; border-radius:12px; border:1px solid var(--border);">
+                  <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">PAGES</div>
+                  <div style="font-size:18px; font-weight:900; color:var(--text);">${npcVsRealStats.real_pages} <span style="font-size:11px; color:#888; font-weight:400;">real</span></div>
+                  <div style="font-size:13px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_pages} <span style="font-size:11px; color:#888; font-weight:400;">npc</span></div>
+                </div>
+                <div style="background:#fafafa; padding:14px; border-radius:12px; border:1px solid var(--border);">
+                  <div style="font-size:11px; font-weight:800; color:#888; margin-bottom:8px;">JOTS</div>
+                  <div style="font-size:18px; font-weight:900; color:var(--text);">${npcVsRealStats.real_jots} <span style="font-size:11px; color:#888; font-weight:400;">real</span></div>
+                  <div style="font-size:13px; font-weight:700; color:var(--accent-dark); margin-top:4px;">${npcVsRealStats.npc_jots} <span style="font-size:11px; color:#888; font-weight:400;">npc</span></div>
                 </div>
               </div>
             ` : `
@@ -4786,10 +4796,14 @@ Morgan,R.,34,"Chronic lurker, occasional poster.",US,Female,America/New_York,lur
       <h3>Queue NPC content</h3>
       <p class="modal-sub">Paste a CSV of NPC activities. Only the payload columns relevant to each <code>action_type</code> are required.</p>
 
-      <div class="csv-hint">npc_username,action_type,delay_hours,title,body,target_type,target_id,target_user_id
-Kooky_Durian_42,yap,2,"Wow, spain's tomato festival is wild","I can't believe 160 tons…",world,spain-la-tomatina,
-Morgan_R,lurker,24,,,,,,,
-Sneaky_Mango_11,follow,1,,,,,,,<admin-uuid-here></div>
+            <div class="csv-hint">npc_username,action_type,delay_hours,title,body,caption,mode,page_id,profile_id,jot_id,comment_id,sticker_id,target_type,target_id,target_user_id,vote
+Kooky_Durian_42,yap,2,"Spain's tomato festival","160 tons of tomatoes…",,,,,,,world,spain-la-tomatina,,
+Kooky_Durian_42,page_create,0,Weird Finds Daily,Curated weirdness,weird_finds,daily_weird,,,,,,,,,
+Sneaky_Mango_11,page_post,2,"Today's find","Telescope made of cheese",,,<page-uuid>,,,,,,,,
+Zany_Papaya_7,page_follow,1,,,,,<page-uuid>,,,,,,,
+Kooky_Durian_42,profile_jot,1,"Nice profile","Loved this wall",,,,<profile-uuid>,,,,,,,
+Sneaky_Mango_11,profile_jot_comment,2,"Great take","Agreed!",,,,,<jot-uuid>,,,,,,
+Zany_Papaya_7,profile_jot_comment_vote,3,,,,,,,<comment-uuid>,,,,,1</div>
 
    <div class="check-row" style="margin-bottom: 12px; background: #fafafa; padding: 12px; border-radius: 10px; border: 1px solid var(--border);">
      <input type="checkbox" id="npc-spread-checkbox" checked>
@@ -5000,16 +5014,16 @@ Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dr
         <li>interests: comma-separated inside quotes (e.g. <code>"world,history"</code>)</li>
         <li>activity_weight: 0.1–10.0 (default 1.0)</li>
       </ul>
-
       <h4 style="margin:16px 0 6px; font-size:13px;">Queue CSV</h4>
-      <div class="csv-hint">npc_username,action_type,delay_hours,title,body,caption,product_id,target_type,target_id,yap_id,tape_id,parent_id,letter_id,conversation_id,gift_catalog_id,target_user_id,vote,message,mode</div>
+      <div class="csv-hint">npc_username,action_type,delay_hours,title,body,caption,product_id,target_type,target_id,yap_id,tape_id,parent_id,letter_id,conversation_id,gift_catalog_id,target_user_id,vote,message,mode,page_id,profile_id,jot_id,comment_id,sticker_id</div>
+    
       <p style="font-size:12px; color:#555; line-height:1.6; margin:8px 0;">
         Only the columns relevant to each action_type are required. Empty cells are ignored.
       </p>
       <table style="width:100%; border-collapse:collapse; font-size:11px;">
         <thead><tr style="text-align:left; border-bottom:1px solid #e8e4dc;"><th style="padding:6px;">action_type</th><th style="padding:6px;">Required columns</th></tr></thead>
         <tbody>
-          ${[
+         ${[
             ["yap","title, body + (product_id OR (target_type + target_id))"],
             ["tape","product_id, caption (opt)"],
             ["yap_comment","yap_id, body, parent_id (opt)"],
@@ -5020,7 +5034,14 @@ Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dr
             ["gift","conversation_id, gift_catalog_id, message (opt)"],
             ["follow","target_user_id"],
             ["yap_vote","yap_id, vote (1|-1)"],
-            ["tape_comment_vote","comment_id, vote (1|-1)"]
+            ["tape_comment_vote","comment_id, vote (1|-1)"],
+            ["page_create","title=name, caption=handle, mode=category, body=description"],
+            ["page_post","page_id, title, body, product_id (opt)"],
+            ["page_follow","page_id"],
+            ["page_unfollow","page_id"],
+            ["profile_jot","profile_id, body"],
+            ["profile_jot_comment","jot_id, body, parent_id (opt), sticker_id (opt)"],
+            ["profile_jot_comment_vote","comment_id, vote (1|-1)"]
           ].map(([a, req]) => `<tr style="border-bottom:1px solid #f5f2ea;"><td style="padding:6px; font-family:ui-monospace,monospace; color:#7a2b12;">${a}</td><td style="padding:6px;">${req}</td></tr>`).join("")}
         </tbody>
       </table>
@@ -5237,11 +5258,12 @@ Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dr
                         error: `Missing required column: ${r}`
                     };
                 }
-                const payloadCols = [
+                               const payloadCols = [
                     "title", "body", "caption",
                     "product_id", "target_type", "target_id", "yap_id", "tape_id", "parent_id",
                     "letter_id", "conversation_id", "gift_catalog_id", "target_user_id",
-                    "vote", "message", "mode"
+                    "vote", "message", "mode",
+                    "page_id", "profile_id", "jot_id", "comment_id", "sticker_id"
                 ];
                 const items = [];
                 const errors = [];

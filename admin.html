@@ -1861,7 +1861,7 @@
           <h3 style="margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.4px; color:#555;">
             CSV columns
           </h3>
-          <div class="csv-hint" style="font-size:11px;">npc_username,action_type,delay_hours,title,body,caption,product_id,target_type,target_id,yap_id,tape_id,parent_id,letter_id,conversation_id,gift_catalog_id,target_user_id,vote,message,mode</div>
+                    <div class="csv-hint" style="font-size:11px;">npc_username,action_type,delay_hours,title,body,caption,mode,page_id,profile_id,jot_id,comment_id,sticker_id,target_type,target_id,target_user_id,vote</div>
           <p style="margin:10px 0 0; color:#666; font-size:12px; line-height:1.6;">
             Only the columns relevant to each <code style="background:#f1eee8; padding:1px 5px; border-radius:3px;">action_type</code> are required —
             leave the rest empty. See the CSV format help for per-type requirements.
@@ -5085,72 +5085,7 @@ Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dr
                     toast(e.message || "Failed.", "err");
                 }
             }
-            /* ═══════════════════════════════════════════════════════════
-             NPC WIRING — additional functions to append before boot()
-             ═══════════════════════════════════════════════════════════ */
-
-            /* 1. Complete the help modal (you had it truncated) */
-            function openNpcHelpModal() {
-                const body = document.getElementById("npc-help-modal-body");
-                body.innerHTML = `
-      <button class="modal-close" type="button" id="npc-help-close">×</button>
-      <h3>CSV formats</h3>
-      <p class="modal-sub">Reference for pasting content.</p>
-
-      <h4 style="margin:16px 0 6px; font-size:13px;">Personas CSV</h4>
-      <div class="csv-hint">first_name,last_name,age,bio,country,gender,timezone,tier,voice_notes,interests,activity_weight
-Aarav,S.,28,"Loves weird festivals and old maps.",IN,Male,Asia/Kolkata,power,"Dry, cynical.","world,history",1.5</div>
-      <ul style="font-size:12px; line-height:1.7; color:#555; padding-left:20px; margin:8px 0;">
-        <li><strong>Required:</strong> age (18–120), bio (≥20 chars)</li>
-        <li>tier: <code>power</code> | <code>regular</code> | <code>lurker</code> (default regular)</li>
-        <li>gender: Male | Female | Other | Prefer not to say (or blank)</li>
-        <li>country: 2-letter code (IN, US, GB, etc.) — needed for letter-writing NPCs</li>
-        <li>interests: comma-separated inside quotes (e.g. <code>"world,history"</code>)</li>
-        <li>activity_weight: 0.1–10.0 (default 1.0)</li>
-      </ul>
-
-      <h4 style="margin:16px 0 6px; font-size:13px;">Queue CSV</h4>
-      <div class="csv-hint">npc_username,action_type,delay_hours,title,body,caption,product_id,target_type,target_id,yap_id,tape_id,parent_id,letter_id,conversation_id,gift_catalog_id,target_user_id,vote,message,mode</div>
-      <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:8px;">
-        <thead><tr style="text-align:left; border-bottom:1px solid #e8e4dc;"><th style="padding:6px;">action_type</th><th style="padding:6px;">Required columns</th></tr></thead>
-        <tbody>
-          ${[
-            ["yap","title, body + (product_id OR (target_type + target_id))"],
-            ["tape","product_id, caption (opt)"],
-            ["yap_comment","yap_id, body, parent_id (opt)"],
-            ["tape_comment","tape_id, body, parent_id (opt)"],
-            ["letter","body, mode (static|bottle)"],
-            ["letter_reply","letter_id, body"],
-            ["letter_exchange","conversation_id, body"],
-            ["gift","conversation_id, gift_catalog_id, message (opt)"],
-            ["follow","target_user_id"],
-            ["yap_vote","yap_id, vote (1|-1)"],
-            ["tape_comment_vote","comment_id, vote (1|-1)"]
-          ].map(([a, req]) => `<tr style="border-bottom:1px solid #f5f2ea;"><td style="padding:6px; font-family:ui-monospace,monospace; color:#7a2b12;">${a}</td><td style="padding:6px;">${req}</td></tr>`).join("")}
-        </tbody>
-      </table>
-
-      <h4 style="margin:16px 0 6px; font-size:13px;">Notes</h4>
-      <ul style="font-size:12px; line-height:1.7; color:#555; padding-left:20px; margin:8px 0;">
-        <li><strong>delay_hours</strong> = hours from now until publish (0 = next cron run)</li>
-        <li>NPCs are rate-limited like real users (5 yaps/hr, 20 comments/hr, 5 letters/hr, 3 gifts/week). Spread per-NPC activity across the day.</li>
-        <li>Targets are validated at queue time. Bad rows are rejected with a per-row message so you can fix and re-paste just those.</li>
-      </ul>
-
-      <div class="modal-actions" style="margin-top:22px;">
-        <button class="rep-btn approve" type="button" id="npc-help-close2">Got it</button>
-      </div>
-    `;
-                const modal = document.getElementById("npc-help-modal");
-                modal.classList.add("open");
-                modal.setAttribute("aria-hidden", "false");
-                const close = () => {
-                    modal.classList.remove("open");
-                    modal.setAttribute("aria-hidden", "true");
-                };
-                document.getElementById("npc-help-close").onclick = close;
-                document.getElementById("npc-help-close2").onclick = close;
-            }
+            
 
             /* 2. NPC active toggle */
             async function handleNpcToggleActive(npcId) {

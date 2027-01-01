@@ -1963,10 +1963,12 @@
     `;
             }
             function renderNpcReplyTemplates() {
-                const filters = [
+                                const filters = [
                     ["all", "All"],
                     ["yap", "Yap replies"],
-                    ["letter", "Letter replies"]
+                    ["letter", "Letter replies"],
+                    ["page_post", "Page post replies"],
+                    ["profile_jot", "Jot replies"]
                 ];
                 const filterBar = `
                     <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
@@ -1988,9 +1990,13 @@
                 }
 
                 const rows = replyTemplates.map(t => {
-                    const typeBadge = t.action_type === "yap"
-                        ? `<span class="country-pill" style="font-size:9px; background:#fff0eb; color:#e84625;">YAP</span>`
-                        : `<span class="country-pill" style="font-size:9px; background:#e0f2fe; color:#0369a1;">LETTER</span>`;
+                                        const badges = {
+                        yap:         `<span class="country-pill" style="font-size:9px; background:#fff0eb; color:#e84625;">YAP</span>`,
+                        letter:      `<span class="country-pill" style="font-size:9px; background:#e0f2fe; color:#0369a1;">LETTER</span>`,
+                        page_post:   `<span class="country-pill" style="font-size:9px; background:#f3e8ff; color:#7c3aed;">PAGE POST</span>`,
+                        profile_jot: `<span class="country-pill" style="font-size:9px; background:#fef3c7; color:#92400e;">JOT</span>`
+                    };
+                    const typeBadge = badges[t.action_type] || `<span class="country-pill" style="font-size:9px;">${esc(t.action_type)}</span>`;
                     const usedInfo = t.last_used_at
                         ? `used ${t.use_count}× · last ${timeAgo(t.last_used_at)}`
                         : `never used`;
@@ -4918,9 +4924,11 @@ Zany_Papaya_7,profile_jot_comment_vote,3,,,,,,,<comment-uuid>,,,,,1</div>
                     <p class="modal-sub">${isEdit ? "Update the body text. Type can't be changed." : "Choose the type and write the body. Templates are picked least-recently-used."}</p>
 
                     <label for="rt-type">Type</label>
-                    <select id="rt-type" ${isEdit ? "disabled" : ""}>
+                                        <select id="rt-type" ${isEdit ? "disabled" : ""}>
                         <option value="yap"${(isEdit && template.action_type === "yap") || (!isEdit && defaultType === "yap") ? " selected" : ""}>Yap reply</option>
                         <option value="letter"${(isEdit && template.action_type === "letter") || (!isEdit && defaultType === "letter") ? " selected" : ""}>Letter reply</option>
+                        <option value="page_post"${(isEdit && template.action_type === "page_post") || (!isEdit && defaultType === "page_post") ? " selected" : ""}>Page post reply</option>
+                        <option value="profile_jot"${(isEdit && template.action_type === "profile_jot") || (!isEdit && defaultType === "profile_jot") ? " selected" : ""}>Jot reply</option>
                     </select>
 
                     <label for="rt-body">Body</label>

@@ -999,6 +999,31 @@
             .modal-inner { padding: 22px 20px 18px; border-radius: 16px; }
             .modal h3 { font-size: 19px; }
         }
+                .post-body-html { white-space: normal; }
+        .post-body-html p { margin: 0 0 8px; }
+        .post-body-html p:last-child { margin-bottom: 0; }
+        .post-body-html img { max-width: 100%; height: auto; border-radius: 10px; margin: 6px 0; display: block; }
+        .post-body-html a { color: var(--accent-dark); font-weight: 700; text-decoration: underline; }
+        .post-body-html ul, .post-body-html ol { padding-left: 22px; margin: 6px 0; }
+        .post-body-html blockquote { border-left: 3px solid var(--border); padding: 4px 12px; margin: 8px 0; color: #555; font-style: italic; }
+        .post-body-html h1, .post-body-html h2, .post-body-html h3 { margin: 8px 0 4px; font-weight: 900; letter-spacing: -.3px; }
+
+        .format-toggle { display: flex; gap: 8px; }
+        .format-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            background: #fff;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #555;
+            transition: .15s ease;
+        }
+        .format-btn:hover { border-color: #bbb; color: #202020; }
+        .format-btn.active { background: #222; color: #fff; border-color: #222; }
     </style>
 </head>
 
@@ -1031,6 +1056,15 @@
             <form id="create-post-form" novalidate>
                 <label for="cp-title">Title</label>
                 <input id="cp-title" type="text" maxlength="120" placeholder="A short, punchy title" required>
+
+                                <label>Body format</label>
+                <div class="format-toggle">
+                    <button type="button" class="format-btn active" id="cp-format-text" data-format="text">Plain text</button>
+                    <button type="button" class="format-btn" id="cp-format-html" data-format="html">Rich HTML</button>
+                </div>
+                <div class="hint" id="cp-format-hint" style="margin-top:6px; font-size:11px; color:#777; line-height:1.5;">
+                    Plain text: characters render as typed.
+                </div>
 
                 <label for="cp-body">Body</label>
                 <textarea id="cp-body" maxlength="5000" placeholder="What's on your mind?"></textarea>
@@ -1078,7 +1112,7 @@
                 <label for="ef-description">Description <span class="optional">(optional)</span></label>
                 <textarea id="ef-description" maxlength="500"></textarea>
 
-                <div class="field-grid">
+                              <div class="field-grid">
                     <div>
                         <label for="ef-avatar-emoji">Avatar emoji <span class="optional">(optional)</span></label>
                         <input id="ef-avatar-emoji" type="text" maxlength="8">
@@ -1088,6 +1122,12 @@
                         <input id="ef-cover-emoji" type="text" maxlength="8">
                     </div>
                 </div>
+
+                <label for="ef-avatar-url">Avatar image URL <span class="optional">(optional — overrides emoji)</span></label>
+                <input id="ef-avatar-url" type="url" maxlength="500" placeholder="https://...">
+
+                <label for="ef-cover-url">Cover image URL <span class="optional">(optional — overrides emoji + color)</span></label>
+                <input id="ef-cover-url" type="url" maxlength="500" placeholder="https://...">
 
                 <label>Cover color</label>
                 <div class="color-picker" id="ef-colors"></div>
@@ -1126,7 +1166,8 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
     <script src="header.js"></script>
     <script src="auth.js"></script>
     <script src="consent.js"></script>
@@ -1160,6 +1201,37 @@
                 return String(s ?? "").replace(/[&<>"']/g, c => ({
                     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
                 }[c]));
+            }
+                        // DOMPurify sanitization for rich HTML bodies
+            const SANITIZE_TAGS = [
+                "p","br","strong","b","em","i","u","s","a","img",
+                "ul","ol","li","h1","h2","h3","blockquote","code","pre","hr","div","span"
+            ];
+            const SANITIZE_ATTRS = ["href","target","rel","title","src","alt"];
+
+            if (window.DOMPurify) {
+                DOMPurify.addHook("afterSanitizeAttributes", function (node) {
+                    if (node.tagName === "A" && node.getAttribute("href")) {
+                        const href = node.getAttribute("href") || "";
+                        if (/^https?:\/\//i.test(href)) {
+                            node.setAttribute("target", "_blank");
+                            node.setAttribute("rel", "noopener nofollow");
+                        }
+                    }
+                });
+            }
+
+            function sanitizeHtml(raw) {
+                if (typeof DOMPurify === "undefined") return null;
+                try {
+                    return DOMPurify.sanitize(String(raw || ""), {
+                        ALLOWED_TAGS: SANITIZE_TAGS,
+                        ALLOWED_ATTR: SANITIZE_ATTRS
+                    });
+                } catch (e) {
+                    console.error("[sanitize]", e);
+                    return null;
+                }
             }
             function toast(msg, kind = "ok") {
                 const el = document.createElement("div");
@@ -1238,14 +1310,26 @@
                 return row || null;
             }
 
-            async function loadPosts() {
+                        async function loadPosts() {
                 const { data, error } = await sb.rpc("list_page_posts", {
                     p_page_id: pageId,
                     p_limit: 30,
                     p_offset: 0
                 });
                 if (error) { console.error("list_page_posts:", error); return []; }
-                return data || [];
+                const rows = data || [];
+
+                // RPC doesn't return body_format — fetch separately for loaded post IDs
+                if (rows.length > 0) {
+                    const ids = rows.map(p => p.id).filter(Boolean);
+                    const { data: fmts } = await sb.from("yaps")
+                        .select("id, body_format")
+                        .in("id", ids);
+                    const fmtMap = {};
+                    (fmts || []).forEach(f => { fmtMap[f.id] = f.body_format || "text"; });
+                    rows.forEach(p => { p.body_format = fmtMap[p.id] || "text"; });
+                }
+                return rows;
             }
 
             async function loadFollowers() {
@@ -1282,8 +1366,10 @@
 
             /* ---------------- Render: hero ---------------- */
             function renderHeroHtml() {
-                const coverEmoji = page.cover_emoji || page.avatar_emoji || "📄";
+                               const coverEmoji = page.cover_emoji || page.avatar_emoji || "📄";
                 const coverClass = getCoverClass(page.cover_color);
+                const hasCoverImage = page.cover_url && String(page.cover_url).startsWith("http");
+                const coverStyle = hasCoverImage ? `background-image:url('${esc(page.cover_url)}'); background-size: cover; background-position: center;` : "";
                 const avatarEmoji = page.avatar_emoji || coverEmoji;
                 const avatarHtml = page.avatar_url && page.avatar_url.startsWith("http")
                     ? `<img src="${esc(page.avatar_url)}" alt="${esc(page.name)}">`
@@ -1314,9 +1400,9 @@
 
                 return `
                     <section class="page-hero">
-                        <div class="page-cover ${coverClass}">
-                            <span class="page-cover-emoji">${esc(coverEmoji)}</span>
-                        </div>
+                        <div class="page-cover ${coverClass}" style="${coverStyle}">
+    <span class="page-cover-emoji" style="${hasCoverImage ? "display:none;" : ""}">${esc(coverEmoji)}</span>
+</div>
 
                         <div class="page-id-row">
                             <div class="page-avatar">${avatarHtml}</div>
@@ -1400,9 +1486,19 @@
                     `;
                 }
 
-                const bodyHtml = p.body
-                    ? `<p class="post-body">${esc(p.body)}</p>`
-                    : "";
+                                let bodyHtml = "";
+                if (p.body) {
+                    if (p.body_format === "html") {
+                        const clean = sanitizeHtml(p.body);
+                        if (clean !== null && clean.trim() !== "") {
+                            bodyHtml = `<div class="post-body post-body-html">${clean}</div>`;
+                        } else {
+                            bodyHtml = `<p class="post-body">${esc(p.body)}</p>`;
+                        }
+                    } else {
+                        bodyHtml = `<p class="post-body">${esc(p.body)}</p>`;
+                    }
+                }
 
                 const titleHtml = p.title
                     ? `<h2 class="post-title">${esc(p.title)}</h2>`
@@ -1665,8 +1761,10 @@
                     `<option value="${esc(c.slug)}"${c.slug === page.category ? " selected" : ""}>${esc(c.label)}</option>`
                 ).join("");
                 document.getElementById("ef-description").value = page.description || "";
-                document.getElementById("ef-avatar-emoji").value = page.avatar_emoji || "";
+                                document.getElementById("ef-avatar-emoji").value = page.avatar_emoji || "";
                 document.getElementById("ef-cover-emoji").value = page.cover_emoji || "";
+                document.getElementById("ef-avatar-url").value = page.avatar_url || "";
+                document.getElementById("ef-cover-url").value = page.cover_url || "";
                 editSelectedColor = page.cover_color || "";
                 renderEditColorSwatches();
 
@@ -1725,15 +1823,31 @@
                     submitBtn.textContent = "Saving…";
 
                     try {
-                        const { error } = await sb.rpc("update_page", {
-                            p_page_id: pageId,
-                            p_name: name,
-                            p_category: category,
-                            p_description: description || null,
-                            p_avatar_emoji: avatarEmoji || null,
-                            p_cover_emoji: coverEmoji || null,
-                            p_cover_color: coverColor
-                        });
+                                           const avatarUrlRaw = (document.getElementById("ef-avatar-url").value || "").trim();
+                    const coverUrlRaw  = (document.getElementById("ef-cover-url").value  || "").trim();
+
+                    if (avatarUrlRaw && !/^https?:\/\//i.test(avatarUrlRaw)) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Avatar URL must start with http:// or https://";
+                        return;
+                    }
+                    if (coverUrlRaw && !/^https?:\/\//i.test(coverUrlRaw)) {
+                        statusEl.className = "modal-status show err";
+                        statusEl.textContent = "Cover URL must start with http:// or https://";
+                        return;
+                    }
+
+                    const { error } = await sb.rpc("update_page", {
+                        p_page_id: pageId,
+                        p_name: name,
+                        p_category: category,
+                        p_description: description || null,
+                        p_avatar_emoji: avatarEmoji || null,
+                        p_cover_emoji: coverEmoji || null,
+                        p_cover_color: coverColor,
+                        p_avatar_url: avatarUrlRaw || null,
+                        p_cover_url: coverUrlRaw || null
+                    });
                         if (error) throw error;
 
                         toast("Page updated.", "ok");
@@ -1754,6 +1868,7 @@
             /* ---------------- Create post modal ---------------- */
             let cpProductsLoaded = false;
             let cpProducts = [];
+                        let cpBodyFormat = "text";
 
             async function loadProductsForPicker() {
                 if (cpProductsLoaded) return;
@@ -1810,9 +1925,20 @@
                 document.getElementById("create-post-sub").textContent =
                     `Write something for your followers as "${page.name}". Optionally attach a product.`;
 
-                document.getElementById("cp-title").value = "";
+                               document.getElementById("cp-title").value = "";
                 document.getElementById("cp-body").value = "";
                 document.getElementById("cp-attach-product").checked = false;
+
+                // Reset format toggle to Plain text
+                cpBodyFormat = "text";
+                const fbText = document.getElementById("cp-format-text");
+                const fbHtml = document.getElementById("cp-format-html");
+                if (fbText && fbHtml) {
+                    fbText.classList.add("active");
+                    fbHtml.classList.remove("active");
+                }
+                const fHint = document.getElementById("cp-format-hint");
+                if (fHint) fHint.textContent = "Plain text: characters render as typed.";
                 document.getElementById("cp-product-picker").hidden = true;
                 document.getElementById("cp-product-search").value = "";
                 document.getElementById("cp-product-select").innerHTML = `<option value="">— pick a product —</option>`;
@@ -1834,7 +1960,24 @@
             }
 
             function wireCreatePostModal() {
-                document.getElementById("create-post-close").addEventListener("click", closeCreatePostModal);
+                // Format toggle
+                const fTextBtn = document.getElementById("cp-format-text");
+                const fHtmlBtn = document.getElementById("cp-format-html");
+                const fHintEl  = document.getElementById("cp-format-hint");
+                if (fTextBtn && fHtmlBtn) {
+                    fTextBtn.addEventListener("click", () => {
+                        cpBodyFormat = "text";
+                        fTextBtn.classList.add("active");
+                        fHtmlBtn.classList.remove("active");
+                        if (fHintEl) fHintEl.textContent = "Plain text: characters render as typed.";
+                    });
+                    fHtmlBtn.addEventListener("click", () => {
+                        cpBodyFormat = "html";
+                        fHtmlBtn.classList.add("active");
+                        fTextBtn.classList.remove("active");
+                        if (fHintEl) fHintEl.textContent = "Rich HTML: paste formatted content. Supports <p>, <strong>, <em>, <a>, <img>, lists, headings, blockquote, code, and more.";
+                    });
+                }
                 document.getElementById("create-post-cancel").addEventListener("click", closeCreatePostModal);
                 document.getElementById("create-post-modal").addEventListener("click", (e) => {
                     if (e.target.id === "create-post-modal") closeCreatePostModal();
@@ -1901,13 +2044,35 @@
                     submitBtn.textContent = "Posting…";
 
                     try {
-                        const args = {
-                            p_page_id: page.id,
-                            p_title: title,
-                            p_body: body,
-                            p_product_id: attachProduct ? parseInt(productIdRaw, 10) : null
-                        };
-                        const { error } = await sb.rpc("create_page_post", args);
+                                            // Sanitize if rich HTML mode
+                    let finalBody = body;
+                    if (cpBodyFormat === "html") {
+                        const clean = sanitizeHtml(body);
+                        if (clean === null) {
+                            statusEl.className = "modal-status show err";
+                            statusEl.textContent = "Rich text sanitizer failed to load. Please refresh and retry.";
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Post";
+                            return;
+                        }
+                        if (clean.trim() === "") {
+                            statusEl.className = "modal-status show err";
+                            statusEl.textContent = "Content is empty after sanitization (only disallowed tags?).";
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = "Post";
+                            return;
+                        }
+                        finalBody = clean;
+                    }
+
+                    const args = {
+                        p_page_id: page.id,
+                        p_title: title,
+                        p_body: finalBody,
+                        p_product_id: attachProduct ? parseInt(productIdRaw, 10) : null,
+                        p_body_format: cpBodyFormat
+                    };
+                    const { error } = await sb.rpc("create_page_post", args);
                         if (error) throw error;
 
                         toast("Posted!", "ok");

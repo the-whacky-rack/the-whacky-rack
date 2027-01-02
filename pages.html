@@ -637,6 +637,12 @@
             .modal-inner { padding: 22px 20px 18px; border-radius: 16px; }
             .modal h3 { font-size: 19px; }
         }
+                .page-cover.has-image {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .page-cover.has-image .page-cover-emoji { display: none; }
     </style>
 </head>
 
@@ -719,16 +725,24 @@
                 <label for="cf-description">Description <span class="optional">(optional)</span></label>
                 <textarea id="cf-description" maxlength="500" placeholder="What is your page about?"></textarea>
 
-                <div class="field-grid">
-                    <div>
-                        <label for="cf-avatar-emoji">Avatar emoji <span class="optional">(optional)</span></label>
-                        <input id="cf-avatar-emoji" type="text" maxlength="8" placeholder="📓">
-                    </div>
-                    <div>
-                        <label for="cf-cover-emoji">Cover emoji <span class="optional">(optional)</span></label>
-                        <input id="cf-cover-emoji" type="text" maxlength="8" placeholder="📓">
-                    </div>
-                </div>
+                       <div class="field-grid">
+            <div>
+                <label for="cf-avatar-emoji">Avatar emoji <span class="optional">(optional)</span></label>
+                <input id="cf-avatar-emoji" type="text" maxlength="8" placeholder="📓">
+            </div>
+            <div>
+                <label for="cf-cover-emoji">Cover emoji <span class="optional">(optional)</span></label>
+                <input id="cf-cover-emoji" type="text" maxlength="8" placeholder="📓">
+            </div>
+        </div>
+
+        <label for="cf-avatar-url">Avatar image URL <span class="optional">(optional — overrides emoji)</span></label>
+        <input id="cf-avatar-url" type="url" maxlength="500" placeholder="https://...">
+        <div class="handle-hint">Must start with https:// — displayed as a round profile image on the page hero.</div>
+
+        <label for="cf-cover-url">Cover image URL <span class="optional">(optional — overrides emoji + color)</span></label>
+        <input id="cf-cover-url" type="url" maxlength="500" placeholder="https://...">
+        <div class="handle-hint">Must start with https:// — displayed as the banner on the page card and hero.</div>
 
                 <label>Cover color</label>
                 <div class="color-picker" id="cf-colors"></div>
@@ -993,7 +1007,9 @@
 
                 els.grid.innerHTML = pages.map(p => {
                     const coverEmoji = p.cover_emoji || p.avatar_emoji || "📄";
-                    const coverClass = getCoverClass(p.cover_color);
+const coverClass = getCoverClass(p.cover_color);
+const hasCoverImage = p.cover_url && String(p.cover_url).startsWith("http");
+const coverStyle = hasCoverImage ? `background-image:url('${esc(p.cover_url)}');` : "";
                     const ownerInitials = initials(p.owner_username || "?");
 
                     // Action button depends on ownership / follow state
@@ -1011,9 +1027,9 @@
                     return `
                         <article class="page-card">
                             <a class="page-cover-link" href="page.html?id=${esc(p.id)}" aria-label="Open ${esc(p.name)}">
-                                <div class="page-cover ${coverClass}">
-                                    <span class="page-cover-emoji">${esc(coverEmoji)}</span>
-                                </div>
+                                <div class="page-cover ${coverClass}${hasCoverImage ? " has-image" : ""}" style="${coverStyle}">
+    <span class="page-cover-emoji">${esc(coverEmoji)}</span>
+</div>
                             </a>
                             <div class="page-body">
                                 <a href="page.html?id=${esc(p.id)}">
@@ -1203,15 +1219,29 @@
                     els.createSubmit.textContent = "Creating…";
 
                     try {
-                        const { data, error } = await sb.rpc("create_page", {
-                            p_name: name,
-                            p_handle: handle,
-                            p_category: category,
-                            p_description: description || null,
-                            p_avatar_emoji: avatarEmoji || null,
-                            p_cover_emoji: coverEmoji || null,
-                            p_cover_color: coverColor
-                        });
+                        const avatarUrlRaw = (document.getElementById("cf-avatar-url").value || "").trim();
+const coverUrlRaw  = (document.getElementById("cf-cover-url").value  || "").trim();
+
+if (avatarUrlRaw && !/^https?:\/\//i.test(avatarUrlRaw)) {
+    showCreateErr("Avatar URL must start with http:// or https://");
+    return;
+}
+if (coverUrlRaw && !/^https?:\/\//i.test(coverUrlRaw)) {
+    showCreateErr("Cover URL must start with http:// or https://");
+    return;
+}
+
+const { data, error } = await sb.rpc("create_page", {
+    p_name: name,
+    p_handle: handle,
+    p_category: category,
+    p_description: description || null,
+    p_avatar_emoji: avatarEmoji || null,
+    p_cover_emoji: coverEmoji || null,
+    p_cover_color: coverColor,
+    p_avatar_url: avatarUrlRaw || null,
+    p_cover_url: coverUrlRaw || null
+});
                         if (error) throw error;
 
                                                 toast("Page created!", "ok");

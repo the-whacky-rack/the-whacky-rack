@@ -980,6 +980,14 @@
                 border-radius: 14px;
             }
         }
+                .yap-full-body-html { white-space: normal; }
+        .yap-full-body-html p { margin: 0 0 10px; }
+        .yap-full-body-html p:last-child { margin-bottom: 0; }
+        .yap-full-body-html img { max-width: 100%; height: auto; border-radius: 10px; margin: 8px 0; display: block; }
+        .yap-full-body-html a { color: var(--accent-dark); font-weight: 700; text-decoration: underline; }
+        .yap-full-body-html ul, .yap-full-body-html ol { padding-left: 22px; margin: 8px 0; }
+        .yap-full-body-html blockquote { border-left: 3px solid var(--border); padding: 6px 14px; margin: 10px 0; color: #555; font-style: italic; }
+        .yap-full-body-html h1, .yap-full-body-html h2, .yap-full-body-html h3 { margin: 10px 0 6px; font-weight: 900; letter-spacing: -.3px; }
     </style>
 </head>
 
@@ -1030,7 +1038,8 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
     <script src="header.js"></script>
     <script src="auth.js"></script>
     <script src="report.js"></script>
@@ -1065,6 +1074,36 @@
                     '"': "&quot;",
                     "'": "&#39;"
                 } [c]));
+            }
+                        const SANITIZE_TAGS = [
+                "p","br","strong","b","em","i","u","s","a","img",
+                "ul","ol","li","h1","h2","h3","blockquote","code","pre","hr","div","span"
+            ];
+            const SANITIZE_ATTRS = ["href","target","rel","title","src","alt"];
+
+            if (window.DOMPurify) {
+                DOMPurify.addHook("afterSanitizeAttributes", function (node) {
+                    if (node.tagName === "A" && node.getAttribute("href")) {
+                        const href = node.getAttribute("href") || "";
+                        if (/^https?:\/\//i.test(href)) {
+                            node.setAttribute("target", "_blank");
+                            node.setAttribute("rel", "noopener nofollow");
+                        }
+                    }
+                });
+            }
+
+            function sanitizeHtml(raw) {
+                if (typeof DOMPurify === "undefined") return null;
+                try {
+                    return DOMPurify.sanitize(String(raw || ""), {
+                        ALLOWED_TAGS: SANITIZE_TAGS,
+                        ALLOWED_ATTR: SANITIZE_ATTRS
+                    });
+                } catch (e) {
+                    console.error("[sanitize]", e);
+                    return null;
+                }
             }
 
             function timeAgo(iso) {
@@ -1121,13 +1160,13 @@
             }
 
             async function loadYap() {
-               const {
+                         const {
     data,
     error
 } = await sb.from("yaps")
     .select(`
         id, product_id, target_type, target_id, page_id,
-        title, body, upvotes, downvotes, net_votes,
+        title, body, body_format, upvotes, downvotes, net_votes,
         comment_count, is_deleted, edited_at, created_at,
         author:profiles!yaps_author_id_fkey(id, username),
         product:products!yaps_product_id_fkey(id, name, image, category, vendor_id),
@@ -1348,7 +1387,15 @@ function renderAuthorLink(yap) {
                     <div class="yap-body-col">
                         <h1 class="yap-title">${esc(yap.title)}</h1>
                                                ${targetChipHtml}
-                        <div class="yap-full-body" id="yap-full-body">${esc(yap.body)}</div>
+                                                ${(() => {
+                            if (yap.body_format === "html") {
+                                const clean = sanitizeHtml(yap.body);
+                                if (clean !== null && clean.trim() !== "") {
+                                    return `<div class="yap-full-body yap-full-body-html" id="yap-full-body">${clean}</div>`;
+                                }
+                            }
+                            return `<div class="yap-full-body" id="yap-full-body">${esc(yap.body)}</div>`;
+                        })()}
 
                         <div class="edit-panel" id="edit-panel">
                             <label for="edit-title">Title</label>
@@ -1890,9 +1937,9 @@ function renderAuthorLink(yap) {
                 document.getElementById("yap-full-body").style.display = "";
             }
 
-            async function saveEditYap() {
+                        async function saveEditYap() {
                 const title = document.getElementById("edit-title").value.trim();
-                const body = document.getElementById("edit-body").value.trim();
+                let body = document.getElementById("edit-body").value.trim();
                 if (title.length < 3) {
                     toast("Title must be at least 3 characters.", "err");
                     return;
@@ -1902,6 +1949,20 @@ function renderAuthorLink(yap) {
                     return;
                 }
 
+                // If editing an HTML post, sanitize the edited HTML
+                if (yap && yap.body_format === "html") {
+                    const clean = sanitizeHtml(body);
+                    if (clean === null) {
+                        toast("Sanitizer failed to load. Please refresh.", "err");
+                        return;
+                    }
+                    if (clean.trim() === "") {
+                        toast("Content is empty after sanitization.", "err");
+                        return;
+                    }
+                    body = clean;
+                }
+
                 try {
                     const {
                         error
@@ -1909,6 +1970,7 @@ function renderAuthorLink(yap) {
                         p_yap_id: yapId,
                         p_title: title,
                         p_body: body
+                        // p_body_format not passed → COALESCE preserves existing format
                     });
                     if (error) throw error;
                     toast("Yap updated.", "ok");
